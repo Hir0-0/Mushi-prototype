@@ -79,17 +79,18 @@ func to_dict() -> Dictionary:
 
 ## Aplica um dicionário (ex.: vindo de um arquivo de save) respeitando limites seguros.
 func apply_dict(data: Dictionary) -> void:
-	max_hp = maxi(1, int(data.get("max_hp", DEFAULT_MAX_HP)))
-	hp = clampi(int(data.get("hp", max_hp)), 0, max_hp)
+	# Causa raiz (fix): evita erro de runtime ao converter campos nulos ou não numéricos vindos de JSON.
+	max_hp = maxi(1, _read_int(data, "max_hp", DEFAULT_MAX_HP))
+	hp = clampi(_read_int(data, "hp", max_hp), 0, max_hp)
 
-	max_stamina = maxi(1, int(data.get("max_stamina", DEFAULT_MAX_STAMINA)))
-	stamina = clampi(int(data.get("stamina", max_stamina)), 0, max_stamina)
+	max_stamina = maxi(1, _read_int(data, "max_stamina", DEFAULT_MAX_STAMINA))
+	stamina = clampi(_read_int(data, "stamina", max_stamina), 0, max_stamina)
 
-	max_sanity = maxi(1, int(data.get("max_sanity", DEFAULT_MAX_SANITY)))
-	sanity = clampi(int(data.get("sanity", max_sanity)), 0, max_sanity)
+	max_sanity = maxi(1, _read_int(data, "max_sanity", DEFAULT_MAX_SANITY))
+	sanity = clampi(_read_int(data, "sanity", max_sanity), 0, max_sanity)
 
-	max_ap = maxi(1, int(data.get("max_ap", DEFAULT_MAX_AP)))
-	ap = clampi(int(data.get("ap", max_ap)), 0, max_ap)
+	max_ap = maxi(1, _read_int(data, "max_ap", DEFAULT_MAX_AP))
+	ap = clampi(_read_int(data, "ap", max_ap), 0, max_ap)
 
 	stats_changed.emit(to_dict())
 
@@ -99,3 +100,12 @@ static func from_dict(data: Dictionary) -> PlayerStats:
 	var stats: PlayerStats = PlayerStats.new()
 	stats.apply_dict(data)
 	return stats
+
+
+func _read_int(data: Dictionary, key: String, fallback: int) -> int:
+	if not data.has(key):
+		return fallback
+	var raw: Variant = data[key]
+	if raw is int or (raw is float and is_finite(raw as float)):
+		return int(raw)
+	return fallback

@@ -130,6 +130,64 @@ func test_unified_input_normalizes_touch_move_and_look() -> void:
 	assert_eq(_input.consume_look_delta(), Vector2.ZERO, "Delta de câmera deve ser zerado após o consumo.")
 
 
+func test_save_slot_from_dict_and_player_stats_reject_invalid_field_types() -> void:
+	# 1) JSON sintaticamente válido, porém com tipos inválidos (null / array / string) não pode crashar.
+	var bad_version: Dictionary = SaveSlotData.from_dict({
+		"schema_version": null,
+		"slot_id": 1,
+		"scene_id": "test_room",
+		"player_position": {"x": 0.0, "y": 0.0, "z": 0.0},
+		"stats": {},
+	})
+	assert_false(bool(bad_version.get("ok", true)), "schema_version nulo deve falhar explicitamente.")
+
+	var bad_slot_id: Dictionary = SaveSlotData.from_dict({
+		"schema_version": 1,
+		"slot_id": [],
+		"scene_id": "test_room",
+		"player_position": {"x": 0.0, "y": 0.0, "z": 0.0},
+		"stats": {},
+	})
+	assert_false(bool(bad_slot_id.get("ok", true)), "slot_id não numérico deve falhar explicitamente.")
+
+	var bad_scene: Dictionary = SaveSlotData.from_dict({
+		"schema_version": 1,
+		"slot_id": 1,
+		"scene_id": "",
+		"player_position": {"x": 0.0, "y": 0.0, "z": 0.0},
+		"stats": {},
+	})
+	assert_false(bool(bad_scene.get("ok", true)), "scene_id vazio deve falhar explicitamente.")
+
+	var bad_pos: Dictionary = SaveSlotData.from_dict({
+		"schema_version": 1,
+		"slot_id": 1,
+		"scene_id": "test_room",
+		"player_position": {"x": null, "y": 0.0, "z": 0.0},
+		"stats": {},
+	})
+	assert_false(bool(bad_pos.get("ok", true)), "Coordenada nula em player_position deve falhar sem crash.")
+
+	# 2) SaveManager.load_slot e list_slots devem marcar o slot como corrompido sem lançar erro de runtime.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TEST_SAVE_DIR))
+	var f: FileAccess = FileAccess.open(_save_manager.get_slot_path(1), FileAccess.WRITE)
+	f.store_string('{"schema_version":1,"slot_id":1,"scene_id":"test_room","player_position":{"x":null,"y":0,"z":0},"stats":{}}')
+	f.close()
+
+	var loaded: Dictionary = _save_manager.load_slot(1)
+	assert_false(bool(loaded.get("ok", true)))
+	var summaries: Array[Dictionary] = _save_manager.list_slots()
+	assert_true(bool(summaries[0]["corrupted"]))
+
+	# 3) PlayerStats.apply_dict deve tolerar valores nulos/não-numéricos usando fallback seguro.
+	var stats: PlayerStats = PlayerStats.new()
+	stats.apply_dict({"hp": null, "max_hp": [], "stamina": "bad", "sanity": null, "ap": {}})
+	assert_eq(stats.max_hp, PlayerStats.DEFAULT_MAX_HP)
+	assert_eq(stats.hp, PlayerStats.DEFAULT_MAX_HP)
+	assert_eq(stats.stamina, PlayerStats.DEFAULT_MAX_STAMINA)
+	assert_eq(stats.ap, PlayerStats.DEFAULT_MAX_AP)
+
+
 func _clean_test_save_dir() -> void:
 	for slot_id: int in range(1, 4):
 		if _save_manager != null and _save_manager.slot_exists(slot_id):

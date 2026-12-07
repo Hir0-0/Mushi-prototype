@@ -58,11 +58,39 @@ static func from_dict(raw: Variant) -> Dictionary:
 				"data": null,
 			}
 
+	# Causa raiz (fix): validar tipos antes de converter com int()/float() evita erros de runtime com JSON corrompido.
+	if not _is_number(dict["schema_version"]):
+		return {
+			"ok": false,
+			"error": "INVALID_SCHEMA_VERSION",
+			"data": null,
+		}
 	var version: int = int(dict["schema_version"])
 	if version != CURRENT_SCHEMA_VERSION:
 		return {
 			"ok": false,
 			"error": "UNSUPPORTED_SCHEMA_VERSION:" + str(version),
+			"data": null,
+		}
+
+	if not _is_number(dict["slot_id"]) or int(dict["slot_id"]) < 1:
+		return {
+			"ok": false,
+			"error": "INVALID_SLOT_ID",
+			"data": null,
+		}
+
+	if dict.has("saved_at_unix") and not _is_number(dict["saved_at_unix"]):
+		return {
+			"ok": false,
+			"error": "INVALID_TIMESTAMP",
+			"data": null,
+		}
+
+	if not (dict["scene_id"] is String) or (dict["scene_id"] as String).is_empty():
+		return {
+			"ok": false,
+			"error": "INVALID_SCENE_ID",
 			"data": null,
 		}
 
@@ -80,6 +108,12 @@ static func from_dict(raw: Variant) -> Dictionary:
 			"error": "INCOMPLETE_PLAYER_POSITION",
 			"data": null,
 		}
+	if not (_is_number(pos_dict["x"]) and _is_number(pos_dict["y"]) and _is_number(pos_dict["z"])):
+		return {
+			"ok": false,
+			"error": "INVALID_PLAYER_POSITION_COORDS",
+			"data": null,
+		}
 
 	var stats_raw: Variant = dict["stats"]
 	if not (stats_raw is Dictionary):
@@ -93,7 +127,7 @@ static func from_dict(raw: Variant) -> Dictionary:
 	slot.schema_version = version
 	slot.slot_id = int(dict["slot_id"])
 	slot.saved_at_unix = int(dict.get("saved_at_unix", 0))
-	slot.scene_id = str(dict["scene_id"])
+	slot.scene_id = dict["scene_id"] as String
 	slot.player_position = Vector3(
 		float(pos_dict["x"]),
 		float(pos_dict["y"]),
@@ -106,3 +140,7 @@ static func from_dict(raw: Variant) -> Dictionary:
 		"error": "",
 		"data": slot,
 	}
+
+
+static func _is_number(value: Variant) -> bool:
+	return (value is int) or (value is float and is_finite(value as float))
