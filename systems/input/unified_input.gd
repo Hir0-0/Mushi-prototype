@@ -17,6 +17,12 @@ signal quick_save_pressed
 signal quick_load_pressed
 signal touch_stick_updated(origin: Vector2, current: Vector2, active: bool)
 
+# Sinais aditivos do Ciclo 2 (combate 1vN + mira FPS) — sem quebrar contratos do Ciclo 1.
+signal primary_fire_pressed
+signal combat_toggle_pressed
+signal end_turn_pressed
+signal combat_card_pressed(slot_index: int)
+
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
 const ACTION_MOVE_LEFT: StringName = &"move_left"
@@ -63,7 +69,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look_delta_accumulator += mouse_motion.relative * mouse_sensitivity
 		return
 
-	# 2) Eventos de toque (Mobile)
+	# 2) Clique esquerdo com cursor capturado dispara a ação primária (tiro FPS em combate).
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+				primary_fire_pressed.emit()
+		return
+
+	# 3) Eventos de toque (Mobile)
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		var viewport_width: float = 1280.0
 		var vp: Viewport = get_viewport()
@@ -72,17 +86,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		handle_touch_event(event, viewport_width)
 		return
 
-	# 3) Ações discretas (teclado)
+	# 4) Ações discretas (InputMap do Ciclo 1)
 	if _is_action_just_pressed(event, ACTION_INTERACT):
 		interact_pressed.emit()
-	elif _is_action_just_pressed(event, ACTION_TOGGLE_CURSOR):
+		return
+	if _is_action_just_pressed(event, ACTION_TOGGLE_CURSOR):
 		toggle_cursor_pressed.emit()
-	elif _is_action_just_pressed(event, ACTION_SWITCH_ROOM):
+		return
+	if _is_action_just_pressed(event, ACTION_SWITCH_ROOM):
 		switch_room_pressed.emit()
-	elif _is_action_just_pressed(event, ACTION_QUICK_SAVE):
+		return
+	if _is_action_just_pressed(event, ACTION_QUICK_SAVE):
 		quick_save_pressed.emit()
-	elif _is_action_just_pressed(event, ACTION_QUICK_LOAD):
+		return
+	if _is_action_just_pressed(event, ACTION_QUICK_LOAD):
 		quick_load_pressed.emit()
+		return
+
+	# 5) Atalhos de combate do Ciclo 2 (sem alterar project.godot)
+	if event is InputEventKey:
+		var key_ev: InputEventKey = event as InputEventKey
+		if key_ev.pressed and not key_ev.echo:
+			match key_ev.physical_keycode:
+				KEY_C:
+					combat_toggle_pressed.emit()
+				KEY_SPACE:
+					end_turn_pressed.emit()
+				KEY_1:
+					combat_card_pressed.emit(0)
+				KEY_2:
+					combat_card_pressed.emit(1)
+				KEY_3:
+					combat_card_pressed.emit(2)
+				KEY_4:
+					combat_card_pressed.emit(3)
 
 
 ## Processa eventos de toque separando a tela ao meio:
