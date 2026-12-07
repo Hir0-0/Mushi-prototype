@@ -28,13 +28,13 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 3 — Investigação, 12 Skills Mentais e Diálogo Stub
-- [ ] Modelo das 12 skills mentais (Intelecto, Psique, Físico, Motor) em `systems/investigation/`.
-- [ ] Objetos investigáveis clicáveis/interagíveis na cena (raycast + point-and-click).
-- [ ] Coleta de pistas e quadro simples de dedução (combinar 2 pistas).
-- [ ] Motor básico de diálogo ramificado com testes de skill em `systems/dialogue/`.
-- [ ] Persistência de pistas e progresso de skills integrada ao `SaveSlotData` (migração de schema v1 → v2).
-- [ ] Testes GUT de rolagem/checagem de skills, coleta/combinação de pistas e diálogos.
+## Ciclo 3 — Investigação, 12 Skills Mentais e Diálogo Stub *(Concluído)*
+- [x] Modelo das 12 skills mentais (Intelecto, Psique, Físico, Motor) em `systems/investigation/`.
+- [x] Objetos investigáveis clicáveis/interagíveis na cena (raycast em camada isolada + botão contextual).
+- [x] Coleta de pistas e quadro simples de dedução (combinar 2 pistas, corretas e incorretas).
+- [x] Motor básico de diálogo ramificado com testes de skill em `systems/dialogue/`.
+- [x] Persistência de pistas e progresso de skills integrada ao `SaveSlotData` (migração fail-closed `v1 → v2` via `SaveSchemaMigrator` — Issue #5).
+- [x] Testes GUT de rolagem/checagem de skills, coleta/combinação de pistas, diálogos e migração v1→v2.
 
 ---
 

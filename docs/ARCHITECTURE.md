@@ -35,16 +35,21 @@ flowchart TD
     Input["systems/input/unified_input.gd"]
     Save["systems/save/save_manager.gd"]
     SlotData["systems/save/save_slot_data.gd"]
+    Migrator["systems/save/save_schema_migrator.gd"]
     CombatMgr["systems/combat/combat_manager.gd"]
     CombatDomain["combat_types / combat_card / combat_enemy"]
     AimCaster["systems/combat/fps_aim_caster.gd"]
     Enemy3D["systems/combat/enemy_target_3d.gd"]
+    InvDomain["mental_skills / clue_data / investigation_journal"]
+    Inv3D["investigable_object_3d / interaction_caster"]
+    Dialogue["dialogue_engine / sample_case_data"]
     Stats["scripts/player_stats.gd"]
     Player["scripts/player_controller.gd"]
     Router["scripts/scene_router.gd"]
     Room["levels/test_room_builder.gd"]
     HUD["ui/game_hud.gd"]
     CombatUI["ui/combat_hud.gd"]
+    InvUI["ui/investigation_hud.gd"]
 
     Main --> Input
     Main --> Save
@@ -53,15 +58,22 @@ flowchart TD
     Main --> Router
     Main --> HUD
     Main --> CombatUI
+    Main --> InvUI
     Main --> Room
     Main --> CombatMgr
     Main --> AimCaster
     Main --> Enemy3D
+    Main --> InvDomain
+    Main --> Inv3D
+    Main --> Dialogue
 
     Save --> SlotData
+    SlotData --> Migrator
     CombatMgr --> CombatDomain
     CombatMgr --> Stats
     Enemy3D --> CombatDomain
+    Dialogue --> InvDomain
+    Dialogue --> Stats
     Player --> Input
     Player --> Stats
     HUD --> Stats
@@ -74,14 +86,14 @@ flowchart TD
 | Diretório | Responsabilidade |
 |---|---|
 | `systems/input/` | Abstração de entrada unificada (mouse/teclado + touch). |
-| `systems/save/` | Persistência multi-slot em JSON com versionamento de schema. |
+| `systems/save/` | Persistência multi-slot em JSON (`SaveManager`, `SaveSlotData` v2, `SaveSchemaMigrator` v1→v2). |
 | `systems/combat/` | Combate 1vN por AP, deck leve, afinidade elemental, mira FPS (`FpsAimCaster`) e alvos 3D (`EnemyTarget3D`). |
-| `systems/investigation/` | Reservado para Ciclo 3 (12 skills mentais, pistas, dedução). |
+| `systems/investigation/` | 12 skills mentais (`MentalSkills`), pistas/dedução (`ClueData`, `InvestigationJournal`), objetos 3D (`InvestigableObject3D`) e raycast (`InteractionCaster`). |
 | `systems/roguelike/` | Reservado para Ciclo 4 (geração procedural de salas, encontros, loot). |
-| `systems/dialogue/` | Reservado para Ciclos 3/5 (diálogos ramificados e localização JSON). |
+| `systems/dialogue/` | Motor de diálogo ramificado orientado a dados (`DialogueEngine`) e caso demonstrativo (`SampleCaseData`). |
 | `scripts/` | Controladores reutilizáveis (`PlayerController`, `PlayerStats`, `SceneRouter`). |
 | `levels/` | Construtores de salas/ambientes 3D via código (`TestRoomBuilder`). |
-| `ui/` | Interfaces construídas via código (`GameHUD`, `CombatHUD`). |
+| `ui/` | Interfaces construídas via código (`GameHUD`, `CombatHUD`, `InvestigationHUD`). |
 | `scenes/` | Ponto de entrada mínimo (`main.tscn` + `main.gd`). |
 | `assets/placeholders/` | Texturas/sprites temporários commitados para fácil substituição futura. |
 | `tests/unit/` e `tests/integration/` | Suítes automatizadas executadas pelo GUT. |
@@ -98,15 +110,16 @@ flowchart TD
 - **Métodos**: `set_hp(int)`, `set_stamina(int)`, `set_sanity(int)`, `set_ap(int)`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`, `PlayerStats.from_dict(Dictionary) -> PlayerStats`.
 
 #### `UnifiedInput` (`systems/input/unified_input.gd`)
-- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)`).
+- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)`) e Ciclo 3 (`journal_toggle_pressed`).
 - **Métodos**: `get_move_vector() -> Vector2`, `consume_look_delta() -> Vector2`, `inject_move_vector(Vector2)`, `inject_look_delta(Vector2)`, `clear_injected_input()`, `handle_touch_event(InputEvent, float)`, `is_touch_active() -> bool`, `reset_state()`.
 
-#### `SaveManager` (`systems/save/save_manager.gd`)
+#### `SaveManager` (`systems/save/save_manager.gd`) & `SaveSchemaMigrator` (`systems/save/save_schema_migrator.gd`)
 - **Construtor**: `_init(save_dir: String = "user://saves", slot_limit: int = 3)`
-- **Métodos**: `is_valid_slot(int) -> bool`, `get_slot_path(int) -> String`, `slot_exists(int) -> bool`, `save_slot(int, SaveSlotData) -> Dictionary`, `load_slot(int) -> Dictionary`, `delete_slot(int) -> Dictionary`, `list_slots() -> Array[Dictionary]`.
+- **Métodos (`SaveManager`)**: `is_valid_slot(int) -> bool`, `get_slot_path(int) -> String`, `slot_exists(int) -> bool`, `save_slot(int, SaveSlotData) -> Dictionary`, `load_slot(int) -> Dictionary`, `delete_slot(int) -> Dictionary`, `list_slots() -> Array[Dictionary]`, `migrate_slot_on_disk(int) -> Dictionary`.
+- **Métodos (`SaveSchemaMigrator`)**: `migrate_to_latest(Variant) -> Dictionary`, `validate_base_v1_fields(Dictionary) -> Dictionary`, `is_integer_number(Variant) -> bool`, `is_finite_number(Variant) -> bool`, `is_primitive_flag_value(Variant) -> bool`.
 
 #### `PlayerController` (`scripts/player_controller.gd`)
-- **Métodos**: `configure(UnifiedInput, PlayerStats = null)`, `ensure_rig_built()`, `step_movement(float)`, `apply_look_delta(Vector2)`, `set_spawn_position(Vector3, float = 0.0)`, `get_camera() -> Camera3D`, `get_pitch_radians() -> float`.
+- **Métodos**: `configure(UnifiedInput, PlayerStats = null)`, `set_movement_locked(bool)`, `is_movement_locked() -> bool`, `set_look_locked(bool)`, `is_look_locked() -> bool`, `ensure_rig_built()`, `step_movement(float)`, `apply_look_delta(Vector2)`, `set_spawn_position(Vector3, float = 0.0)`, `get_camera() -> Camera3D`, `get_pitch_radians() -> float`.
 
 #### `SceneRouter` (`scripts/scene_router.gd`)
 - **Sinais**: `scene_changed(previous_scene_id: String, new_scene_id: String, scene_node: Node)`
@@ -138,6 +151,26 @@ flowchart TD
 #### `CombatHUD` (`ui/combat_hud.gd`)
 - **Sinais**: `card_button_pressed(int)`, `end_turn_button_pressed`, `toggle_combat_button_pressed`.
 - **Métodos**: `ensure_ui_built()`, `update_from_snapshot(Dictionary)`, `update_aim_indicator(Dictionary)`, `get_displayed_combat_state() -> Dictionary`, `press_card_button(int) -> bool`, `press_end_turn_button() -> bool`.
+
+### Ciclo 3 (Investigação, 12 Skills Mentais e Diálogo Stub)
+
+#### `MentalSkills` (`systems/investigation/mental_skills.gd`)
+- **Sinais**: `skills_changed(snapshot: Dictionary)`
+- **Enums**: `Category` (`INTELLECT`, `PSYCHE`, `PHYSIQUE`, `MOTORICS`).
+- **Métodos**: `get_all_skill_ids() -> Array[String]`, `is_valid_skill(String) -> bool`, `get_skill_label(String) -> String`, `get_category_label(int) -> String`, `get_skills_in_category(int) -> Array[String]`, `get_sanity_check_penalty(int) -> int`, `get_skill(String) -> int`, `set_skill(String, int) -> bool`, `check_passive(String, int, int = 100) -> Dictionary`, `roll_active_check(String, int, int = 100, int = -1) -> Dictionary`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`.
+
+#### `ClueData` (`systems/investigation/clue_data.gd`) & `InvestigationJournal` (`systems/investigation/investigation_journal.gd`)
+- **Sinais (`InvestigationJournal`)**: `clue_added(ClueData)`, `deduction_unlocked(Dictionary)`, `journal_reset`.
+- **Métodos**: `register_clue_definition(ClueData) -> bool`, `register_deduction_recipe(Dictionary) -> bool`, `add_clue(ClueData) -> Dictionary`, `add_clue_by_id(String) -> Dictionary`, `has_clue(String) -> bool`, `has_deduction(String) -> bool`, `get_collected_clues() -> Array[ClueData]`, `get_collected_clue_ids() -> Array[String]`, `get_unlocked_deductions() -> Array[Dictionary]`, `get_unlocked_deduction_ids() -> Array[String]`, `combine_clues(String, String) -> Dictionary`, `clear_progress()`, `export_state() -> Dictionary`, `import_state(Array[String], Array[String])`.
+
+#### `DialogueEngine` (`systems/dialogue/dialogue_engine.gd`)
+- **Sinais**: `dialogue_started(Dictionary)`, `node_entered(Dictionary)`, `check_resolved(Dictionary)`, `dialogue_ended(String, Dictionary)`.
+- **Métodos**: `configure(MentalSkills, PlayerStats, InvestigationJournal = null)`, `start_dialogue(Dictionary) -> Dictionary`, `choose_option(int, int = -1) -> Dictionary`, `end_dialogue()`, `is_active() -> bool`, `get_flags() -> Dictionary`, `set_flags(Dictionary)`, `get_current_snapshot() -> Dictionary`.
+
+#### `InvestigableObject3D`, `InteractionCaster` & `InvestigationHUD`
+- `InvestigableObject3D` (`systems/investigation/investigable_object_3d.gd`): `configure(Dictionary)`, `ensure_rig_built()`, `set_interaction_enabled(bool)`, `get_world_center() -> Vector3` (camada de colisão isolada `2`, desligada durante combate).
+- `InteractionCaster` (`systems/investigation/interaction_caster.gd`): `cast_from_camera(Camera3D, float = 4.5, Array[RID] = []) -> Dictionary`, `cast_ray(World3D, Vector3, Vector3, float = 4.5, Array[RID] = []) -> Dictionary`.
+- `InvestigationHUD` (`ui/investigation_hud.gd`): `update_interaction_prompt(Dictionary)`, `update_dialogue_from_snapshot(Dictionary)`, `set_journal_visible(bool)`, `update_journal(MentalSkills, InvestigationJournal, int = 100)`, `set_journal_feedback(String)`, `is_modal_open() -> bool`, `close_all_modals()`, `get_displayed_state() -> Dictionary`, `press_dialogue_choice(int) -> bool`, `select_clue_for_deduction(String) -> bool`, `press_combine_button() -> bool`, `are_all_buttons_focus_none() -> bool`.
 
 ---
 
