@@ -164,6 +164,16 @@ func delete_slot(slot_id: int) -> Dictionary:
 	}
 
 
+## Carrega um slot existente, aplica migração de schema se necessário e regrava no formato atual (v2).
+## Retorna { "ok": bool, "error": String, "data": SaveSlotData }.
+func migrate_slot_on_disk(slot_id: int) -> Dictionary:
+	var loaded: Dictionary = load_slot(slot_id)
+	if not bool(loaded.get("ok", false)):
+		return loaded
+	var slot_data: SaveSlotData = loaded["data"] as SaveSlotData
+	return save_slot(slot_id, slot_data)
+
+
 ## Lista o resumo de todos os slots configurados (1..max_slots), útil para tela de Load/Save.
 func list_slots() -> Array[Dictionary]:
 	var summaries: Array[Dictionary] = []
@@ -173,6 +183,7 @@ func list_slots() -> Array[Dictionary]:
 				"slot_id": slot_id,
 				"exists": false,
 				"corrupted": false,
+				"schema_version": 0,
 				"saved_at_unix": 0,
 				"scene_id": "",
 				"error": "",
@@ -186,6 +197,7 @@ func list_slots() -> Array[Dictionary]:
 				"slot_id": slot_id,
 				"exists": true,
 				"corrupted": false,
+				"schema_version": data.schema_version,
 				"saved_at_unix": data.saved_at_unix,
 				"scene_id": data.scene_id,
 				"error": "",
@@ -195,6 +207,7 @@ func list_slots() -> Array[Dictionary]:
 				"slot_id": slot_id,
 				"exists": true,
 				"corrupted": true,
+				"schema_version": 0,
 				"saved_at_unix": 0,
 				"scene_id": "",
 				"error": str(loaded["error"]),
