@@ -229,9 +229,8 @@ func update_dialogue_from_snapshot(snapshot: Dictionary) -> void:
 	var active: bool = bool(snapshot.get("active", false))
 	_dialogue_panel.visible = active
 	if not active:
-		_clear_container(_choices_vbox)
-		_choice_buttons.clear()
-		_last_interjection_texts.clear()
+		# Causa raiz (fix): limpa também rótulos de fala e interjeições para não reter texto do diálogo anterior.
+		_clear_dialogue_widgets()
 		return
 
 	_prompt_button.visible = false
@@ -277,8 +276,7 @@ func set_journal_visible(is_visible: bool) -> void:
 	if is_visible:
 		_prompt_button.visible = false
 	else:
-		_selected_clue_ids.clear()
-		_update_combine_button_state()
+		_clear_clue_selection()
 
 
 ## Atualiza as listas de 12 skills, pistas coletadas e deduções no painel de Diário.
@@ -307,8 +305,10 @@ func close_all_modals() -> void:
 	_dialogue_panel.visible = false
 	_journal_panel.visible = false
 	_prompt_button.visible = false
-	_selected_clue_ids.clear()
-	_update_combine_button_state()
+	# Causa raiz (fix): limpa feedback, botões de diálogo e prefixos [X] de seleção para evitar estado obsoleto após load/troca de sala.
+	_clear_dialogue_widgets()
+	_clear_clue_selection()
+	_journal_feedback_label.text = ""
 
 
 ## Expõe o estado visual atual para asserções limpas no GUT.
@@ -503,6 +503,25 @@ func _create_panel(panel_name: String) -> PanelContainer:
 	style.content_margin_bottom = 12.0
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
+
+
+func _clear_dialogue_widgets() -> void:
+	_clear_container(_choices_vbox)
+	_clear_container(_interjections_vbox)
+	_choice_buttons.clear()
+	_last_interjection_texts.clear()
+	_speaker_label.text = ""
+	_dialogue_text_label.text = ""
+	_check_summary_label.text = ""
+
+
+func _clear_clue_selection() -> void:
+	_selected_clue_ids.clear()
+	for id_key: Variant in _clue_buttons.keys():
+		var btn: Button = _clue_buttons[id_key] as Button
+		if is_instance_valid(btn) and btn.text.begins_with("[X] "):
+			btn.text = "[ ] " + btn.text.substr(4)
+	_update_combine_button_state()
 
 
 func _clear_container(container: Node) -> void:

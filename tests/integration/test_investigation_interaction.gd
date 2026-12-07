@@ -116,6 +116,45 @@ func test_v2_quick_save_and_quick_load_restore_skills_clues_deductions_and_flags
 	assert_true(bool(_main.dialogue_engine.get_flags().get("survivor_cooperated", false)))
 
 
+func test_investigation_hud_clears_stale_dialogue_and_journal_state_on_close() -> void:
+	# 1) Inicia diálogo com interjeições passivas e depois encerra.
+	_main.mental_skills.set_skill("perception", 5)
+	_main.dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
+	assert_true(bool(_main.investigation_hud.get_displayed_state()["dialogue_visible"]))
+	assert_gt((_main.investigation_hud.get_displayed_state()["interjections"] as Array).size(), 0)
+
+	_main.dialogue_engine.end_dialogue()
+	var after_dlg: Dictionary = _main.investigation_hud.get_displayed_state()
+	assert_false(bool(after_dlg["dialogue_visible"]))
+	assert_eq(str(after_dlg["speaker_text"]), "", "speaker_text deve ser limpo ao encerrar diálogo.")
+	assert_eq(str(after_dlg["dialogue_text"]), "", "dialogue_text deve ser limpo ao encerrar diálogo.")
+	var interj_box: VBoxContainer = _main.investigation_hud.find_child("InterjectionsVBox", true, false) as VBoxContainer
+	assert_eq(interj_box.get_child_count(), 0, "InterjectionsVBox deve remover rótulos antigos ao fechar diálogo.")
+
+	# 2) Seleciona pista no Diário, define feedback e fecha via set_journal_visible(false) / close_all_modals().
+	_main.investigation_journal.add_clue_by_id("mycelium_sample")
+	_main.investigation_hud.set_journal_visible(true)
+	assert_true(_main.investigation_hud.select_clue_for_deduction("mycelium_sample"))
+	_main.investigation_hud.set_journal_feedback("Feedback temporário")
+
+	var clue_btn: Button = _main.investigation_hud.find_child("ClueBtn_mycelium_sample", true, false) as Button
+	assert_not_null(clue_btn)
+	assert_true(clue_btn.text.begins_with("[X] "))
+
+	_main.investigation_hud.set_journal_visible(false)
+	assert_true(
+		clue_btn.text.begins_with("[ ] "),
+		"Fechar o Diário deve resetar visualmente o prefixo [X] dos botões de pista para [ ]."
+	)
+
+	_main.investigation_hud.close_all_modals()
+	assert_eq(
+		str(_main.investigation_hud.get_displayed_state()["feedback_text"]),
+		"",
+		"close_all_modals deve limpar feedback_text obsoleto (ex.: antes de quick-load)."
+	)
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
