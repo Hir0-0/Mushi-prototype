@@ -1,0 +1,44 @@
+name: GUT Headless Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  gut-tests:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.7.2-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2 binary
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/godot
+          key: godot-linux-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot 4.7.2 Linux x86_64
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -o /tmp/godot.zip -d ~/.local/godot
+          chmod +x ~/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+
+      - name: Import Godot project resources (headless)
+        run: |
+          ~/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64 \
+            --headless --rendering-driver dummy --path . --import
+
+      - name: Run GUT test suite (headless)
+        run: |
+          ~/.local/godot/Godot_v${GODOT_VERSION}_linux.x86_64 \
+            --headless --rendering-driver dummy --path . \
+            -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit

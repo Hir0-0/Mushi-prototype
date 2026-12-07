@@ -1,0 +1,20 @@
+# Arquivos gerados pelo Godot 4
+.godot/
+*.translation
+
+# Arquivos de exportação e builds locais
+export_presets.cfg
+builds/
+*.apk
+*.aab
+*.exe
+*.pck
+*.x86_64
+
+# Logs e arquivos temporários do GUT/SO
+.gut_editor_config.json
+.gut_editor_shortcuts.cfg
+gut_results.xml
+*.log
+.DS_Store
+Thumbs.db
