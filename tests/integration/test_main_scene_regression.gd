@@ -98,6 +98,22 @@ func test_combat_toggle_restarts_encounter_from_defeat_with_restored_hp() -> voi
 	assert_eq(_main.combat_targets_container.get_child_count(), 2)
 
 
+func test_cursor_capture_is_blocked_while_investigation_modal_is_open() -> void:
+	# Fora de modais, captura de cursor é permitida.
+	assert_true(_main._can_capture_cursor(), "Fora de modais de investigação, o cursor pode ser capturado.")
+
+	# Com o Diário aberto, ESC não pode recapturar o cursor.
+	_main.unified_input.journal_toggle_pressed.emit()
+	assert_true(_main.investigation_hud.is_modal_open())
+	assert_false(_main._can_capture_cursor(), "Com Diário aberto, captura de cursor deve ser bloqueada.")
+	_main.unified_input.journal_toggle_pressed.emit()
+
+	# Com Diálogo aberto, ESC também não pode recapturar o cursor.
+	_main.dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
+	assert_true(_main.investigation_hud.is_modal_open())
+	assert_false(_main._can_capture_cursor(), "Com Diálogo aberto, captura de cursor deve ser bloqueada.")
+
+
 func _clean_test_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return

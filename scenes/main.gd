@@ -181,12 +181,17 @@ func _connect_signals() -> void:
 	scene_router.scene_changed.connect(_on_scene_changed)
 
 
+func _can_capture_cursor() -> bool:
+	return not (investigation_hud != null and investigation_hud.is_modal_open())
+
+
 func _on_toggle_cursor_pressed() -> void:
 	if _is_headless():
 		return
 	if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	else:
+	elif _can_capture_cursor():
+		# Causa raiz (fix): nunca recapturar o cursor enquanto Diário/Diálogo estiverem abertos.
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
