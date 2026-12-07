@@ -106,11 +106,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		quick_load_pressed.emit()
 		return
 
-	# 5) Atalhos de combate (Ciclo 2) e investigação (Ciclo 3) sem alterar project.godot
+	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3) e quick-load alternativo sem alterar project.godot
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
 			match key_ev.physical_keycode:
+				KEY_F6:
+					# Causa raiz (fix): no Godot 4.7 com Game Embedding ativo, F9 é interceptado pelo editor (Pause/Suspend).
+					quick_load_pressed.emit()
 				KEY_C:
 					combat_toggle_pressed.emit()
 				KEY_J:

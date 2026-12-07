@@ -188,6 +188,25 @@ func test_save_slot_from_dict_and_player_stats_reject_invalid_field_types() -> v
 	assert_eq(stats.ap, PlayerStats.DEFAULT_MAX_AP)
 
 
+func test_unified_input_f6_triggers_quick_load_without_echo() -> void:
+	watch_signals(_input)
+
+	var f6_press: InputEventKey = InputEventKey.new()
+	f6_press.pressed = true
+	f6_press.echo = false
+	f6_press.physical_keycode = KEY_F6
+	_input._unhandled_input(f6_press)
+	assert_signal_emit_count(_input, "quick_load_pressed", 1, "F6 deve disparar quick_load_pressed (evitando conflito com F9 Pause do editor).")
+
+	# Repetição por tecla segurada (echo = true) não deve disparar múltiplos loads.
+	var f6_echo: InputEventKey = InputEventKey.new()
+	f6_echo.pressed = true
+	f6_echo.echo = true
+	f6_echo.physical_keycode = KEY_F6
+	_input._unhandled_input(f6_echo)
+	assert_signal_emit_count(_input, "quick_load_pressed", 1, "Evento echo de F6 deve ser ignorado.")
+
+
 func _clean_test_save_dir() -> void:
 	for slot_id: int in range(1, 4):
 		if _save_manager != null and _save_manager.slot_exists(slot_id):

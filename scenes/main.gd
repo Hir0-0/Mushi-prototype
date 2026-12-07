@@ -609,7 +609,7 @@ func _update_status_for_room(room_id: String) -> void:
 		var sz: Vector2 = _viewport.get_visible_rect().size
 		viewport_info = " | %dx%d" % [int(sz.x), int(sz.y)]
 	hud.set_status_message(
-		"Sala: %s%s | WASD: Mover | E: Examinar | J: Diário | C: Combate | Tab: Sala | F5/F9: Save/Load"
+		"Sala: %s%s | WASD: Mover | E: Examinar | J: Diário | C: Combate | Tab: Sala | F5/F6: Save/Load"
 		% [room_id, viewport_info]
 	)
 

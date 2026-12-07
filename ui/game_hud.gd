@@ -116,7 +116,7 @@ func ensure_ui_built() -> void:
 	_status_label.offset_top = -40.0
 	_status_label.offset_right = 760.0
 	_status_label.offset_bottom = -12.0
-	_status_label.text = "WASD: Mover | Mouse: Olhar | Tab: Trocar Sala | F5/F9: Save/Load | ESC: Cursor"
+	_status_label.text = "WASD: Mover | Mouse: Olhar | Tab: Trocar Sala | F5/F6: Save/Load | ESC: Cursor"
 	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_status_label)
 
