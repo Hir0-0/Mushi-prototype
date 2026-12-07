@@ -31,8 +31,24 @@ func start_combat(
 ) -> Dictionary:
 	if player_stats == null:
 		return _fail("NULL_PLAYER_STATS")
+	# Causa raiz (fix): validações fail-closed antes de mutar estado evitam soft-lock (sem inimigos vivos/jogador morto) e crashes com entradas nulas.
+	if player_stats.hp <= 0:
+		return _fail("PLAYER_ALREADY_DEFEATED")
 	if enemies.is_empty():
 		return _fail("EMPTY_ENEMY_LIST")
+
+	var has_alive_enemy: bool = false
+	for enemy: CombatEnemy in enemies:
+		if enemy == null:
+			return _fail("NULL_ENEMY_ENTRY")
+		if enemy.is_alive():
+			has_alive_enemy = true
+	if not has_alive_enemy:
+		return _fail("NO_ALIVE_ENEMIES")
+
+	for card: CombatCard in deck:
+		if card == null:
+			return _fail("NULL_CARD_ENTRY")
 
 	_player_stats = player_stats
 	_enemies = enemies.duplicate()

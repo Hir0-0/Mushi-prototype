@@ -109,3 +109,37 @@ func test_defeat_triggers_when_player_hp_reaches_zero() -> void:
 	assert_eq(_manager.get_state(), CombatTypes.CombatState.DEFEAT)
 	assert_eq(_stats.hp, 0)
 	assert_signal_emitted(_manager, "combat_ended")
+
+
+func test_start_combat_rejects_dead_player_dead_enemies_and_null_entries() -> void:
+	# 1) Protagonista com HP <= 0 não pode iniciar turno ativo.
+	_stats.set_hp(0)
+	var alive_enemy: CombatEnemy = CombatEnemy.create_sporling_worker("alive_1")
+	var dead_player_res: Dictionary = _manager.start_combat(_stats, [alive_enemy])
+	assert_false(dead_player_res["ok"], "start_combat deve falhar quando player_stats.hp <= 0.")
+	assert_eq(dead_player_res["error"], "PLAYER_ALREADY_DEFEATED")
+	assert_eq(_manager.get_state(), CombatTypes.CombatState.INACTIVE)
+
+	# Restaura HP do protagonista para validar entradas de inimigos e cartas.
+	_stats.set_hp(100)
+
+	# 2) Lista contendo inimigo null deve falhar explicitamente sem crash.
+	var enemies_with_null: Array[CombatEnemy] = [null]
+	var null_enemy_res: Dictionary = _manager.start_combat(_stats, enemies_with_null)
+	assert_false(null_enemy_res["ok"], "start_combat deve rejeitar entrada nula na lista de inimigos.")
+	assert_eq(null_enemy_res["error"], "NULL_ENEMY_ENTRY")
+	assert_eq(_manager.get_state(), CombatTypes.CombatState.INACTIVE)
+
+	# 3) Lista sem nenhum inimigo vivo deve falhar explicitamente (evita soft-lock).
+	var dead_enemy: CombatEnemy = CombatEnemy.new({"enemy_id": "dead_1", "max_hp": 30, "hp": 0})
+	var no_alive_res: Dictionary = _manager.start_combat(_stats, [dead_enemy])
+	assert_false(no_alive_res["ok"], "start_combat deve rejeitar encontro sem inimigos vivos.")
+	assert_eq(no_alive_res["error"], "NO_ALIVE_ENEMIES")
+	assert_eq(_manager.get_state(), CombatTypes.CombatState.INACTIVE)
+
+	# 4) Baralho contendo carta null deve falhar explicitamente sem crash.
+	var deck_with_null: Array[CombatCard] = [null]
+	var null_card_res: Dictionary = _manager.start_combat(_stats, [alive_enemy], deck_with_null)
+	assert_false(null_card_res["ok"], "start_combat deve rejeitar entrada nula no baralho.")
+	assert_eq(null_card_res["error"], "NULL_CARD_ENTRY")
+	assert_eq(_manager.get_state(), CombatTypes.CombatState.INACTIVE)
