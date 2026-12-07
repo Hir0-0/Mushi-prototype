@@ -188,7 +188,12 @@ func _on_quick_load_pressed() -> void:
 
 ## Alterna o encontro de combate 1v2 de demonstração dentro da sala atual.
 func _on_combat_toggle_pressed() -> void:
-	if combat_manager.get_state() != CombatTypes.CombatState.INACTIVE:
+	var current_state: int = combat_manager.get_state()
+	# Causa raiz (fix): em DEFEAT, a UI instrui "Pressione C para reiniciar"; encerrar deixava o jogador com HP 0 na sala.
+	if current_state == CombatTypes.CombatState.DEFEAT:
+		_start_test_encounter()
+		return
+	if current_state != CombatTypes.CombatState.INACTIVE:
 		_stop_test_encounter()
 		_update_status_for_room(scene_router.get_current_scene_id())
 		return

@@ -83,6 +83,21 @@ func test_non_fps_card_falls_back_to_alive_enemy_after_fps_kill() -> void:
 	assert_lt(stalker.hp, stalker.max_hp, "Frasco Incendiário deve cair para o inimigo vivo restante (stalker_1).")
 
 
+func test_combat_toggle_restarts_encounter_from_defeat_with_restored_hp() -> void:
+	_main.unified_input.combat_toggle_pressed.emit()
+	_main.player_stats.set_hp(1)
+	_main.unified_input.end_turn_pressed.emit()
+
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.DEFEAT)
+	assert_eq(_main.player_stats.hp, 0)
+
+	# Conforme instrução da UI ("DERROTA! (Pressione C para reiniciar)"), C em DEFEAT deve reiniciar o encontro com HP restaurado.
+	_main.unified_input.combat_toggle_pressed.emit()
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.PLAYER_TURN, "Pressionar C em DEFEAT deve reiniciar o combate.")
+	assert_eq(_main.player_stats.hp, PlayerStats.DEFAULT_MAX_HP, "Reinicio a partir de DEFEAT deve restaurar o HP do protagonista.")
+	assert_eq(_main.combat_targets_container.get_child_count(), 2)
+
+
 func _clean_test_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
