@@ -1,0 +1,76 @@
+{
+  "version": "1.0.0",
+  "last_sync": "2026-12-07T17:21:00Z",
+  "assets": [
+    {
+      "id": "floor_grid",
+      "category": "environment",
+      "repo_path": "assets/placeholders/floor_grid.png",
+      "drive_placeholder": "01_PLACEHOLDERS/environment/floor_grid.png",
+      "drive_final": "02_FINAL/environment/floor_grid.png",
+      "status": "placeholder",
+      "format": "png",
+      "dimensions": "1024x1024",
+      "used_in": [
+        "levels/test_room_builder.gd"
+      ],
+      "notes": "Placeholder atual: 64x64 PNG (grade cinza-esverdeada). Asset final esperado: textura PBR de piso úmido/madeira com esporos fúngicos (tileable 1024x1024)."
+    },
+    {
+      "id": "wall_grid",
+      "category": "environment",
+      "repo_path": "assets/placeholders/wall_grid.png",
+      "drive_placeholder": "01_PLACEHOLDERS/environment/wall_grid.png",
+      "drive_final": "02_FINAL/environment/wall_grid.png",
+      "status": "placeholder",
+      "format": "png",
+      "dimensions": "1024x1024",
+      "used_in": [
+        "levels/test_room_builder.gd"
+      ],
+      "notes": "Placeholder atual: 64x64 PNG (grade azul-acinzentada). Asset final esperado: textura PBR de parede de concreto/papel de parede deteriorado (tileable 1024x1024)."
+    },
+    {
+      "id": "ceiling_grid",
+      "category": "environment",
+      "repo_path": "assets/placeholders/ceiling_grid.png",
+      "drive_placeholder": "01_PLACEHOLDERS/environment/ceiling_grid.png",
+      "drive_final": "02_FINAL/environment/ceiling_grid.png",
+      "status": "placeholder",
+      "format": "png",
+      "dimensions": "1024x1024",
+      "used_in": [
+        "levels/test_room_builder.gd"
+      ],
+      "notes": "Placeholder atual: 64x64 PNG (grade grafite escuro). Asset final esperado: textura PBR de teto com infiltrações e micélio (tileable 1024x1024)."
+    },
+    {
+      "id": "door_marker",
+      "category": "environment",
+      "repo_path": "assets/placeholders/door_marker.png",
+      "drive_placeholder": "01_PLACEHOLDERS/environment/door_marker.png",
+      "drive_final": "02_FINAL/environment/door_marker.png",
+      "status": "placeholder",
+      "format": "png",
+      "dimensions": "1024x1024",
+      "used_in": [
+        "levels/test_room_builder.gd"
+      ],
+      "notes": "Placeholder atual: 64x64 PNG (retângulo marrom indicando porta Norte, projetado via uv1_triplanar). Asset final esperado: textura 1024x1024 de porta de madeira/metal com batente (ou modelo 3D futuro após suporte no código)."
+    },
+    {
+      "id": "project_icon",
+      "category": "ui",
+      "repo_path": "assets/placeholders/project_icon.png",
+      "drive_placeholder": "01_PLACEHOLDERS/ui/project_icon.png",
+      "drive_final": "02_FINAL/ui/project_icon.png",
+      "status": "placeholder",
+      "format": "png",
+      "dimensions": "512x512",
+      "used_in": [
+        "project.godot"
+      ],
+      "notes": "Placeholder atual: 64x64 PNG. Asset final esperado: ícone oficial do jogo (512x512 PNG)."
+    }
+  ]
+}
