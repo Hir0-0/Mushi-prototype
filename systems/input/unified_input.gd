@@ -23,6 +23,9 @@ signal combat_toggle_pressed
 signal end_turn_pressed
 signal combat_card_pressed(slot_index: int)
 
+# Sinal aditivo do Ciclo 3 (investigação / diário & 12 skills).
+signal journal_toggle_pressed
+
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
 const ACTION_MOVE_LEFT: StringName = &"move_left"
@@ -103,13 +106,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		quick_load_pressed.emit()
 		return
 
-	# 5) Atalhos de combate do Ciclo 2 (sem alterar project.godot)
+	# 5) Atalhos de combate (Ciclo 2) e investigação (Ciclo 3) sem alterar project.godot
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
 			match key_ev.physical_keycode:
 				KEY_C:
 					combat_toggle_pressed.emit()
+				KEY_J:
+					journal_toggle_pressed.emit()
 				KEY_SPACE:
 					end_turn_pressed.emit()
 				KEY_1:

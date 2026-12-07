@@ -20,6 +20,10 @@ var move_speed: float = DEFAULT_MOVE_SPEED
 var gravity: float = DEFAULT_GRAVITY
 var input_source: UnifiedInput = null
 var stats: PlayerStats = null
+## Quando true (combate ou modais abertos), bloqueia deslocamento WASD/touch.
+var movement_locked: bool = false
+## Quando true (diálogo ou diário aberto), pausa rotação de câmera FPS para clique/touch limpo.
+var look_locked: bool = false
 
 var _collision_shape: CollisionShape3D = null
 var _head_pivot: Node3D = null
@@ -36,6 +40,29 @@ func _ready() -> void:
 func configure(unified_input: UnifiedInput, player_stats: PlayerStats = null) -> void:
 	input_source = unified_input
 	stats = player_stats if player_stats != null else PlayerStats.new()
+
+
+## Ativa ou desativa o bloqueio de deslocamento horizontal (WASD/touch).
+func set_movement_locked(locked: bool) -> void:
+	movement_locked = locked
+	if locked:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+## Indica se a locomoção horizontal do personagem está travada no momento.
+func is_movement_locked() -> bool:
+	return movement_locked
+
+
+## Ativa ou desativa a pausa da rotação da câmera FPS (usado em modais de Diálogo/Diário).
+func set_look_locked(locked: bool) -> void:
+	look_locked = locked
+
+
+## Indica se a rotação de câmera FPS está pausada no momento.
+func is_look_locked() -> bool:
+	return look_locked
 
 
 ## Constrói a hierarquia interna do personagem via código (CollisionShape3D + HeadPivot + Camera3D).
@@ -83,10 +110,12 @@ func step_movement(delta: float) -> void:
 
 	var move_input: Vector2 = Vector2.ZERO
 	if input_source != null:
+		# Sempre consome look_delta para evitar acúmulo e salto súbito ao fechar modais.
 		var look_delta: Vector2 = input_source.consume_look_delta()
-		if look_delta != Vector2.ZERO:
+		if not look_locked and look_delta != Vector2.ZERO:
 			apply_look_delta(look_delta)
-		move_input = input_source.get_move_vector()
+		if not movement_locked:
+			move_input = input_source.get_move_vector()
 
 	# Aplica gravidade vertical quando o jogador não está apoiado no chão.
 	if not is_on_floor():
