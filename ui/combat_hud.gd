@@ -46,6 +46,8 @@ func ensure_ui_built() -> void:
 	_toggle_button = Button.new()
 	_toggle_button.name = "ToggleCombatButton"
 	_toggle_button.text = "[C] Testar Combate 1v2"
+	# Causa raiz (fix): desabilita foco de teclado para não sequestrar Espaço (ui_accept) e Tab (ui_focus_next).
+	_toggle_button.focus_mode = Control.FOCUS_NONE
 	_toggle_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_toggle_button.offset_left = -220.0
 	_toggle_button.offset_top = 16.0
@@ -134,6 +136,8 @@ func ensure_ui_built() -> void:
 	_end_turn_button = Button.new()
 	_end_turn_button.name = "EndTurnButton"
 	_end_turn_button.text = "[Espaço] Passar Turno"
+	# Causa raiz (fix): evita retenção de foco de teclado após clique no botão.
+	_end_turn_button.focus_mode = Control.FOCUS_NONE
 	_end_turn_button.custom_minimum_size = Vector2(180.0, 42.0)
 	_end_turn_button.pressed.connect(func() -> void: end_turn_button_pressed.emit())
 	controls_row.add_child(_end_turn_button)
@@ -279,6 +283,8 @@ func _rebuild_card_buttons(deck: Array, enabled: bool) -> void:
 		var card_dict: Dictionary = item as Dictionary
 		var btn: Button = Button.new()
 		btn.name = "CardButton_%d" % idx
+		# Causa raiz (fix): botões de carta usam clique/touch e não devem capturar foco de teclado.
+		btn.focus_mode = Control.FOCUS_NONE
 		btn.custom_minimum_size = Vector2(150.0, 42.0)
 		btn.disabled = not enabled
 

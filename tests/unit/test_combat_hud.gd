@@ -49,3 +49,21 @@ func test_combat_hud_buttons_emit_signals_for_card_and_end_turn() -> void:
 
 	assert_true(_hud.press_end_turn_button())
 	assert_signal_emitted(_hud, "end_turn_button_pressed")
+
+
+func test_combat_hud_buttons_disable_keyboard_focus_to_preserve_shortcuts() -> void:
+	var enemies: Array[CombatEnemy] = [CombatEnemy.create_sporling_worker("e1")]
+	_manager.start_combat(_stats, enemies)
+	_hud.update_from_snapshot(_manager.get_state_snapshot())
+
+	var toggle_btn: Button = _hud.find_child("ToggleCombatButton", true, false) as Button
+	var end_btn: Button = _hud.find_child("EndTurnButton", true, false) as Button
+	assert_not_null(toggle_btn)
+	assert_not_null(end_btn)
+	assert_eq(toggle_btn.focus_mode, Control.FOCUS_NONE, "ToggleCombatButton não pode capturar foco e sequestrar Espaço/Tab.")
+	assert_eq(end_btn.focus_mode, Control.FOCUS_NONE, "EndTurnButton não pode capturar foco e sequestrar Espaço/Tab.")
+
+	for idx: int in range(4):
+		var card_btn: Button = _hud.find_child("CardButton_%d" % idx, true, false) as Button
+		assert_not_null(card_btn)
+		assert_eq(card_btn.focus_mode, Control.FOCUS_NONE, "Botões de carta não podem capturar foco de teclado.")
