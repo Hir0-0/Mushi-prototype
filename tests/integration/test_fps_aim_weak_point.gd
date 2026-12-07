@@ -73,3 +73,39 @@ func test_fps_raycast_miss_still_consumes_ap_in_combat() -> void:
 	assert_true(bool(shot["data"]["missed"]))
 	assert_eq(_stats.ap, 2, "Mesmo errando o tiro FPS, os 2 AP do disparo devem ser gastos.")
 	assert_eq(_enemy_data.hp, 60, "Inimigo não deve sofrer dano quando o tiro erra.")
+
+
+func test_unbound_enemy_target_disables_collision_and_updates_body_color_on_rebind() -> void:
+	# 1) Rebind após _ready() deve atualizar a cor do material do corpo.
+	var custom_color: Color = Color(0.9, 0.15, 0.25)
+	_enemy_target.bind_enemy(_enemy_data, custom_color)
+	var body_mesh: MeshInstance3D = _enemy_target.find_child("BodyHitboxMesh", true, false) as MeshInstance3D
+	assert_not_null(body_mesh)
+	var body_mat: StandardMaterial3D = body_mesh.material_override as StandardMaterial3D
+	assert_not_null(body_mat)
+	assert_eq(body_mat.albedo_color, custom_color, "bind_enemy após _ready deve aplicar a cor customizada ao corpo.")
+
+	# 2) bind_enemy(null) deve ocultar o alvo e desativar colisões, impedindo hit com enemy_id vazio.
+	_enemy_target.bind_enemy(null)
+	await get_tree().physics_frame
+	assert_false(_enemy_target.visible, "EnemyTarget3D sem inimigo vinculado deve ficar oculto.")
+	_camera.look_at(_enemy_target.get_body_world_center(), Vector3.UP)
+	var null_aim: Dictionary = FpsAimCaster.cast_from_camera(_camera)
+	assert_false(bool(null_aim["hit"]), "Alvo sem inimigo vinculado não pode ser acertado pelo raycast FPS.")
+
+	# 3) Mesmo se um colisor tiver meta enemy_id vazia, FpsAimCaster deve ignorar (hit = false).
+	var dummy_body: StaticBody3D = StaticBody3D.new()
+	dummy_body.set_meta("enemy_id", "")
+	var dummy_col: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(2.0, 2.0, 2.0)
+	dummy_col.shape = box
+	dummy_body.add_child(dummy_col)
+	add_child_autofree(dummy_body)
+	dummy_body.global_position = Vector3(0.0, 1.6, -4.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	_camera.look_at(dummy_body.global_position, Vector3.UP)
+	var empty_id_aim: Dictionary = FpsAimCaster.cast_from_camera(_camera)
+	assert_false(bool(empty_id_aim["hit"]), "FpsAimCaster não deve reportar hit quando enemy_id for vazio.")

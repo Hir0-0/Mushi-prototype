@@ -20,6 +20,7 @@ var weak_point_color: Color = Color(1.0, 0.52, 0.14)
 var _enemy_data: CombatEnemy = null
 var _body_hitbox: StaticBody3D = null
 var _weak_point_hitbox: StaticBody3D = null
+var _body_material: StandardMaterial3D = null
 var _hp_label_3d: Label3D = null
 var _rig_built: bool = false
 
@@ -36,6 +37,9 @@ func bind_enemy(enemy: CombatEnemy, custom_body_color: Color = Color(0.28, 0.38,
 	body_color = custom_body_color
 	name = "EnemyTarget_" + (enemy_id if not enemy_id.is_empty() else "Stub")
 	ensure_rig_built()
+	# Causa raiz (fix): reaplica a cor do corpo quando bind_enemy é chamado após o rig já ter sido construído.
+	if _body_material != null:
+		_body_material.albedo_color = body_color
 	_apply_metadata()
 	sync_from_enemy()
 
@@ -46,15 +50,15 @@ func ensure_rig_built() -> void:
 		return
 
 	# 1) Hitbox do corpo principal (dano normal).
-	var body_mat: StandardMaterial3D = StandardMaterial3D.new()
-	body_mat.albedo_color = body_color
-	body_mat.roughness = 0.8
+	_body_material = StandardMaterial3D.new()
+	_body_material.albedo_color = body_color
+	_body_material.roughness = 0.8
 
 	_body_hitbox = _create_hitbox_part(
 		"BodyHitbox",
 		BODY_SIZE,
 		Vector3(0.0, BODY_CENTER_Y, 0.0),
-		body_mat,
+		_body_material,
 		false
 	)
 	add_child(_body_hitbox)
@@ -93,6 +97,13 @@ func ensure_rig_built() -> void:
 func sync_from_enemy() -> void:
 	ensure_rig_built()
 	if _enemy_data == null:
+		# Causa raiz (fix): sem CombatEnemy vinculado, desativa visibilidade e colisão para evitar hitbox fantasma.
+		visible = false
+		_body_hitbox.collision_layer = 0
+		_body_hitbox.collision_mask = 0
+		_weak_point_hitbox.collision_layer = 0
+		_weak_point_hitbox.collision_mask = 0
+		_hp_label_3d.text = ""
 		return
 
 	var alive: bool = _enemy_data.is_alive()

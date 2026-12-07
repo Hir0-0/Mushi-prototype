@@ -61,10 +61,15 @@ static func cast_ray(
 	if not collider.has_meta("enemy_id"):
 		return _empty_result()
 
+	# Causa raiz (fix): rejeita metadado enemy_id vazio para não reportar hit inválido na mira FPS.
+	var enemy_id: String = str(collider.get_meta("enemy_id"))
+	if enemy_id.is_empty():
+		return _empty_result()
+
 	var hit_pos: Vector3 = hit.get("position", origin) as Vector3
 	return {
 		"hit": true,
-		"enemy_id": str(collider.get_meta("enemy_id")),
+		"enemy_id": enemy_id,
 		"is_weak_point": bool(collider.get_meta("is_weak_point", false)),
 		"hit_position": hit_pos,
 		"distance": origin.distance_to(hit_pos),
