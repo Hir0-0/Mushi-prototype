@@ -59,8 +59,10 @@ func start_dialogue(dialogue_data: Dictionary) -> Dictionary:
 	_active = true
 	_last_check_summary = ""
 
-	var snapshot: Dictionary = _enter_node(start_id)
+	# Causa raiz (fix): prepara o nó inicial e emite dialogue_started antes de node_entered (ordem lógica de eventos).
+	var snapshot: Dictionary = _enter_node(start_id, false)
 	dialogue_started.emit(snapshot)
+	node_entered.emit(snapshot)
 	return _ok(snapshot)
 
 
@@ -77,38 +79,48 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 	var choice: Dictionary = choices[option_index] as Dictionary
 	var next_id: String = str(choice.get("next_node_id", ""))
 	var check_info: Dictionary = {}
+	var has_active_check: bool = choice.has("active_check") and choice["active_check"] is Dictionary
+	var fail_sanity: int = 0
+	var check_summary: String = ""
 
-	# Aplica efeitos imediatos da escolha (ex.: flags e alteração de Sanidade).
-	_apply_flags(choice.get("set_flags", {}) as Dictionary)
+	# Causa raiz (fix): valida skill_id e nó de destino ANTES de mutar flags ou Sanidade (princípio fail-closed).
 	var choice_sanity_delta: int = int(choice.get("sanity_delta", 0))
-	if choice_sanity_delta != 0:
-		_stats.set_sanity(_stats.sanity + choice_sanity_delta)
+	var effective_sanity: int = clampi(_stats.sanity + choice_sanity_delta, 0, _stats.max_sanity)
 
-	# Se a escolha exigir teste ativo de skill, resolve e escolhe a ramificação correspondente.
-	if choice.has("active_check") and choice["active_check"] is Dictionary:
+	if has_active_check:
 		var req: Dictionary = choice["active_check"] as Dictionary
 		var skill_id: String = str(req.get("skill_id", ""))
 		var difficulty: int = int(req.get("difficulty", 10))
-		check_info = _skills.roll_active_check(skill_id, difficulty, _stats.sanity, fixed_roll)
+		check_info = _skills.roll_active_check(skill_id, difficulty, effective_sanity, fixed_roll)
 		if not bool(check_info.get("ok", false)):
 			return _fail(str(check_info.get("error", "INVALID_SKILL_CHECK")))
 
 		var passed: bool = bool(check_info["passed"])
-		_last_check_summary = "[%s: %s (%d vs %d)]" % [
+		check_summary = "[%s: %s (%d vs %d)]" % [
 			str(check_info["skill_label"]),
 			"SUCESSO" if passed else "FALHA",
 			int(check_info["total"]),
 			difficulty,
 		]
-		check_resolved.emit(check_info)
-
 		if passed:
 			next_id = str(choice.get("success_next_id", next_id))
 		else:
 			next_id = str(choice.get("failure_next_id", next_id))
-			var fail_sanity: int = int(req.get("failure_sanity_delta", 0))
-			if fail_sanity != 0:
-				_stats.set_sanity(_stats.sanity + fail_sanity)
+			fail_sanity = int(req.get("failure_sanity_delta", 0))
+
+	if not next_id.is_empty() and not _nodes.has(next_id):
+		return _fail("UNKNOWN_NEXT_NODE:" + next_id)
+
+	# Todas as validações passaram: aplica efeitos colaterais de forma consistente.
+	_apply_flags(choice.get("set_flags", {}) as Dictionary)
+	if choice_sanity_delta != 0:
+		_stats.set_sanity(_stats.sanity + choice_sanity_delta)
+
+	if has_active_check:
+		_last_check_summary = check_summary
+		check_resolved.emit(check_info)
+		if fail_sanity != 0:
+			_stats.set_sanity(_stats.sanity + fail_sanity)
 	else:
 		_last_check_summary = ""
 
@@ -122,9 +134,6 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 			"check_result": check_info,
 			"snapshot": get_current_snapshot(),
 		})
-
-	if not _nodes.has(next_id):
-		return _fail("UNKNOWN_NEXT_NODE:" + next_id)
 
 	var next_snapshot: Dictionary = _enter_node(next_id)
 	return _ok({
@@ -143,6 +152,8 @@ func end_dialogue() -> void:
 	_active = false
 	_current_node_id = ""
 	_current_interjections.clear()
+	# Causa raiz (fix): limpa o resumo do último teste ao encerrar para não vazar no snapshot inativo.
+	_last_check_summary = ""
 	dialogue_ended.emit(finished_id, _flags.duplicate(true))
 
 
@@ -207,7 +218,7 @@ func get_current_snapshot() -> Dictionary:
 	}
 
 
-func _enter_node(node_id: String) -> Dictionary:
+func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 	_current_node_id = node_id
 	_current_interjections.clear()
 	var node: Dictionary = _nodes[node_id] as Dictionary
@@ -244,7 +255,8 @@ func _enter_node(node_id: String) -> Dictionary:
 					_journal.add_clue_by_id(bonus_clue)
 
 	var snapshot: Dictionary = get_current_snapshot()
-	node_entered.emit(snapshot)
+	if emit_signal:
+		node_entered.emit(snapshot)
 	return snapshot
 
 
