@@ -155,7 +155,17 @@ func update_from_snapshot(snapshot: Dictionary) -> void:
 	_toggle_button.text = "[C] Sair do Combate" if visible_combat else "[C] Testar Combate 1v2"
 
 	if not visible_combat:
+		# Causa raiz (fix): limpa indicador de mira, botões e lista de inimigos ao sair do combate para não reter estado obsoleto.
+		for child: Node in _enemies_vbox.get_children():
+			_enemies_vbox.remove_child(child)
+			child.queue_free()
 		_last_enemy_lines.clear()
+		for child: Node in _cards_hbox.get_children():
+			_cards_hbox.remove_child(child)
+			child.queue_free()
+		_card_buttons.clear()
+		_end_turn_button.disabled = true
+		update_aim_indicator({})
 		return
 
 	var turn_num: int = int(snapshot.get("turn_number", 1))
@@ -171,8 +181,11 @@ func update_from_snapshot(snapshot: Dictionary) -> void:
 			_turn_label.text = "TURNO DOS INIMIGOS #%d" % turn_num
 		CombatTypes.CombatState.VICTORY:
 			_turn_label.text = "VITÓRIA! (Pressione C para encerrar)"
+			# Causa raiz (fix): em VICTORY/DEFEAT o raycast em _physics_process para; limpa o rótulo para não congelar alvo morto.
+			update_aim_indicator({})
 		CombatTypes.CombatState.DEFEAT:
 			_turn_label.text = "DERROTA! (Pressione C para reiniciar)"
+			update_aim_indicator({})
 
 	_log_label.text = str(snapshot.get("last_log", ""))
 	_rebuild_enemy_list(snapshot.get("enemies", []) as Array)

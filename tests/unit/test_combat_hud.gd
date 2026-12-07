@@ -67,3 +67,29 @@ func test_combat_hud_buttons_disable_keyboard_focus_to_preserve_shortcuts() -> v
 		var card_btn: Button = _hud.find_child("CardButton_%d" % idx, true, false) as Button
 		assert_not_null(card_btn)
 		assert_eq(card_btn.focus_mode, Control.FOCUS_NONE, "Botões de carta não podem capturar foco de teclado.")
+
+
+func test_combat_hud_clears_aim_indicator_on_end_and_buttons_on_inactive() -> void:
+	var weak_enemy: CombatEnemy = CombatEnemy.new({"enemy_id": "solo", "display_name": "Esporo", "max_hp": 20})
+	_manager.start_combat(_stats, [weak_enemy])
+	_hud.update_from_snapshot(_manager.get_state_snapshot())
+	_hud.update_aim_indicator({"hit": true, "enemy_id": "solo", "is_weak_point": true})
+	assert_string_contains(str(_hud.get_displayed_combat_state()["aim_text"]), "PONTO FRACO")
+
+	# Ao vencer (VICTORY), o indicador de mira não pode permanecer congelado no alvo abatido.
+	_manager.execute_fps_shot(0, {"hit": true, "enemy_id": "solo", "is_weak_point": false})
+	_hud.update_from_snapshot(_manager.get_state_snapshot())
+	var victory_state: Dictionary = _hud.get_displayed_combat_state()
+	assert_eq(str(victory_state["aim_text"]), "[SEM ALVO]", "Indicador de mira deve ser limpo ao entrar em VICTORY.")
+
+	# Ao voltar para INACTIVE, botões e listas devem ser limpos/desabilitados.
+	_manager.stop_combat()
+	_hud.update_from_snapshot(_manager.get_state_snapshot())
+	var inactive_state: Dictionary = _hud.get_displayed_combat_state()
+	assert_false(bool(inactive_state["combat_visible"]))
+	assert_eq(str(inactive_state["aim_text"]), "[SEM ALVO]")
+	assert_eq(int(inactive_state["card_button_count"]), 0, "Botões de carta devem ser limpos quando o combate fica INACTIVE.")
+	assert_true(bool(inactive_state["end_turn_disabled"]), "Botão Passar Turno deve ficar desabilitado quando INACTIVE.")
+	assert_false(_hud.press_card_button(0), "Não deve ser possível acionar carta com o combate inativo.")
+	assert_false(_hud.press_end_turn_button(), "Não deve ser possível passar turno com o combate inativo.")
+	await get_tree().process_frame
