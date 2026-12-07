@@ -1,0 +1,264 @@
+class_name DialogueEngine
+extends RefCounted
+
+## Motor de diálogo ramificado orientado a dados (compatível com JSON do Ciclo 5).
+##
+## Suporta:
+## - Interjeições passivas das 12 skills mentais ao entrar em cada nó (Disco Elysium-like).
+## - Escolhas com testes ativos de skill (2d6 + nível - penalidade de Sanidade) ramificando
+##   entre success_next_id e failure_next_id.
+## - Concessão automática de pistas no InvestigationJournal, flags narrativas e impacto em Sanidade.
+
+signal dialogue_started(snapshot: Dictionary)
+signal node_entered(snapshot: Dictionary)
+signal check_resolved(check_result: Dictionary)
+signal dialogue_ended(dialogue_id: String, flags: Dictionary)
+
+var _active: bool = false
+var _dialogue_id: String = ""
+var _nodes: Dictionary = {}
+var _current_node_id: String = ""
+var _skills: MentalSkills = null
+var _stats: PlayerStats = null
+var _journal: InvestigationJournal = null
+var _flags: Dictionary = {}
+var _current_interjections: Array[Dictionary] = []
+var _last_check_summary: String = ""
+
+
+## Configura as referências de domínio injetadas (dependências fluem para dentro).
+func configure(
+	skills: MentalSkills,
+	stats: PlayerStats,
+	journal: InvestigationJournal = null
+) -> void:
+	_skills = skills
+	_stats = stats
+	_journal = journal
+
+
+## Inicia uma árvore de diálogo a partir de um Dictionary estruturado.
+## Formato esperado: { "dialogue_id": String, "start_node": String, "nodes": Dictionary }.
+func start_dialogue(dialogue_data: Dictionary) -> Dictionary:
+	if _skills == null or _stats == null:
+		return _fail("DIALOGUE_ENGINE_NOT_CONFIGURED")
+
+	var d_id: String = str(dialogue_data.get("dialogue_id", ""))
+	var start_id: String = str(dialogue_data.get("start_node", ""))
+	var nodes_raw: Variant = dialogue_data.get("nodes", null)
+
+	if d_id.is_empty() or start_id.is_empty() or not (nodes_raw is Dictionary):
+		return _fail("INVALID_DIALOGUE_PAYLOAD")
+
+	var nodes_dict: Dictionary = nodes_raw as Dictionary
+	if not nodes_dict.has(start_id):
+		return _fail("MISSING_START_NODE:" + start_id)
+
+	_dialogue_id = d_id
+	_nodes = nodes_dict.duplicate(true)
+	_active = true
+	_last_check_summary = ""
+
+	var snapshot: Dictionary = _enter_node(start_id)
+	dialogue_started.emit(snapshot)
+	return _ok(snapshot)
+
+
+## Seleciona uma opção do nó atual. Aceita fixed_roll (2..12) para testes GUT determinísticos.
+func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
+	if not _active:
+		return _fail("DIALOGUE_NOT_ACTIVE")
+
+	var node: Dictionary = _nodes.get(_current_node_id, {}) as Dictionary
+	var choices: Array = node.get("choices", []) as Array
+	if option_index < 0 or option_index >= choices.size():
+		return _fail("INVALID_CHOICE_INDEX")
+
+	var choice: Dictionary = choices[option_index] as Dictionary
+	var next_id: String = str(choice.get("next_node_id", ""))
+	var check_info: Dictionary = {}
+
+	# Aplica efeitos imediatos da escolha (ex.: flags e alteração de Sanidade).
+	_apply_flags(choice.get("set_flags", {}) as Dictionary)
+	var choice_sanity_delta: int = int(choice.get("sanity_delta", 0))
+	if choice_sanity_delta != 0:
+		_stats.set_sanity(_stats.sanity + choice_sanity_delta)
+
+	# Se a escolha exigir teste ativo de skill, resolve e escolhe a ramificação correspondente.
+	if choice.has("active_check") and choice["active_check"] is Dictionary:
+		var req: Dictionary = choice["active_check"] as Dictionary
+		var skill_id: String = str(req.get("skill_id", ""))
+		var difficulty: int = int(req.get("difficulty", 10))
+		check_info = _skills.roll_active_check(skill_id, difficulty, _stats.sanity, fixed_roll)
+		if not bool(check_info.get("ok", false)):
+			return _fail(str(check_info.get("error", "INVALID_SKILL_CHECK")))
+
+		var passed: bool = bool(check_info["passed"])
+		_last_check_summary = "[%s: %s (%d vs %d)]" % [
+			str(check_info["skill_label"]),
+			"SUCESSO" if passed else "FALHA",
+			int(check_info["total"]),
+			difficulty,
+		]
+		check_resolved.emit(check_info)
+
+		if passed:
+			next_id = str(choice.get("success_next_id", next_id))
+		else:
+			next_id = str(choice.get("failure_next_id", next_id))
+			var fail_sanity: int = int(req.get("failure_sanity_delta", 0))
+			if fail_sanity != 0:
+				_stats.set_sanity(_stats.sanity + fail_sanity)
+	else:
+		_last_check_summary = ""
+
+	# Se o destino for vazio, encerra o diálogo normalmente.
+	if next_id.is_empty():
+		var finished_id: String = _dialogue_id
+		end_dialogue()
+		return _ok({
+			"ended": true,
+			"dialogue_id": finished_id,
+			"check_result": check_info,
+			"snapshot": get_current_snapshot(),
+		})
+
+	if not _nodes.has(next_id):
+		return _fail("UNKNOWN_NEXT_NODE:" + next_id)
+
+	var next_snapshot: Dictionary = _enter_node(next_id)
+	return _ok({
+		"ended": false,
+		"dialogue_id": _dialogue_id,
+		"check_result": check_info,
+		"snapshot": next_snapshot,
+	})
+
+
+## Encerra o diálogo atual preservando as flags narrativas acumuladas na campanha.
+func end_dialogue() -> void:
+	if not _active:
+		return
+	var finished_id: String = _dialogue_id
+	_active = false
+	_current_node_id = ""
+	_current_interjections.clear()
+	dialogue_ended.emit(finished_id, _flags.duplicate(true))
+
+
+func is_active() -> bool:
+	return _active
+
+
+func get_flags() -> Dictionary:
+	return _flags.duplicate(true)
+
+
+## Restaura flags narrativas (ex.: ao carregar SaveSlotData v2), aceitando apenas primitivos válidos.
+func set_flags(saved_flags: Dictionary) -> void:
+	_flags.clear()
+	for key_variant: Variant in saved_flags.keys():
+		if key_variant is String and not (key_variant as String).is_empty():
+			var val: Variant = saved_flags[key_variant]
+			if SaveSchemaMigrator.is_primitive_flag_value(val):
+				_flags[key_variant as String] = val
+
+
+## Retorna o estado atual do diálogo pronto para renderização no InvestigationHUD e testes GUT.
+func get_current_snapshot() -> Dictionary:
+	if not _active or not _nodes.has(_current_node_id):
+		return {
+			"active": false,
+			"dialogue_id": "",
+			"node_id": "",
+			"speaker": "",
+			"text": "",
+			"interjections": [],
+			"choices": [],
+			"last_check_summary": _last_check_summary,
+		}
+
+	var node: Dictionary = _nodes[_current_node_id] as Dictionary
+	var formatted_choices: Array[Dictionary] = []
+	var raw_choices: Array = node.get("choices", []) as Array
+	for idx: int in range(raw_choices.size()):
+		var c: Dictionary = raw_choices[idx] as Dictionary
+		var label_text: String = str(c.get("text", "Continuar"))
+		var has_check: bool = c.has("active_check") and c["active_check"] is Dictionary
+		if has_check:
+			var req: Dictionary = c["active_check"] as Dictionary
+			var sk_label: String = MentalSkills.get_skill_label(str(req.get("skill_id", "")))
+			label_text = "[%s Dif %d] %s" % [sk_label, int(req.get("difficulty", 10)), label_text]
+		formatted_choices.append({
+			"index": idx,
+			"text": label_text,
+			"has_active_check": has_check,
+		})
+
+	return {
+		"active": true,
+		"dialogue_id": _dialogue_id,
+		"node_id": _current_node_id,
+		"speaker": str(node.get("speaker", "")),
+		"text": str(node.get("text", "")),
+		"interjections": _current_interjections.duplicate(true),
+		"choices": formatted_choices,
+		"last_check_summary": _last_check_summary,
+	}
+
+
+func _enter_node(node_id: String) -> Dictionary:
+	_current_node_id = node_id
+	_current_interjections.clear()
+	var node: Dictionary = _nodes[node_id] as Dictionary
+
+	# 1) Aplica flags e impacto em Sanidade vinculados ao nó.
+	_apply_flags(node.get("set_flags", {}) as Dictionary)
+	var node_sanity_delta: int = int(node.get("sanity_delta", 0))
+	if node_sanity_delta != 0:
+		_stats.set_sanity(_stats.sanity + node_sanity_delta)
+
+	# 2) Entrega pistas vinculadas ao nó no diário de investigação.
+	if _journal != null and node.has("grant_clue_ids") and node["grant_clue_ids"] is Array:
+		for clue_id_variant: Variant in (node["grant_clue_ids"] as Array):
+			if clue_id_variant is String:
+				_journal.add_clue_by_id(clue_id_variant as String)
+
+	# 3) Avalia interjeições passivas das 12 skills mentais.
+	if node.has("passive_checks") and node["passive_checks"] is Array:
+		for check_variant: Variant in (node["passive_checks"] as Array):
+			if not (check_variant is Dictionary):
+				continue
+			var check_def: Dictionary = check_variant as Dictionary
+			var skill_id: String = str(check_def.get("skill_id", ""))
+			var difficulty: int = int(check_def.get("difficulty", 8))
+			var check_res: Dictionary = _skills.check_passive(skill_id, difficulty, _stats.sanity)
+			if bool(check_res.get("ok", false)) and bool(check_res.get("passed", false)):
+				_current_interjections.append({
+					"skill_id": skill_id,
+					"skill_label": str(check_res["skill_label"]),
+					"text": str(check_def.get("text", "")),
+				})
+				var bonus_clue: String = str(check_def.get("grant_clue_id", ""))
+				if _journal != null and not bonus_clue.is_empty():
+					_journal.add_clue_by_id(bonus_clue)
+
+	var snapshot: Dictionary = get_current_snapshot()
+	node_entered.emit(snapshot)
+	return snapshot
+
+
+func _apply_flags(new_flags: Dictionary) -> void:
+	for key_variant: Variant in new_flags.keys():
+		if key_variant is String and not (key_variant as String).is_empty():
+			var val: Variant = new_flags[key_variant]
+			if SaveSchemaMigrator.is_primitive_flag_value(val):
+				_flags[key_variant as String] = val
+
+
+func _ok(data: Variant) -> Dictionary:
+	return {"ok": true, "error": "", "data": data}
+
+
+func _fail(error_code: String) -> Dictionary:
+	return {"ok": false, "error": error_code, "data": null}
