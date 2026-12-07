@@ -68,3 +68,36 @@ func test_look_rotation_applies_yaw_and_clamps_pitch() -> void:
 		0.001,
 		"Pitch inferior deve ser limitado a -80 graus."
 	)
+
+
+func test_movement_and_look_locks_behave_independently() -> void:
+	# 1) Modo combate: movimento travado, mira FPS livre.
+	_player.set_movement_locked(true)
+	_player.set_look_locked(false)
+	_input.inject_move_vector(Vector2(1.0, -1.0))
+	_input.inject_look_delta(Vector2(0.3, -0.2))
+	for _step: int in range(12):
+		await get_tree().physics_frame
+
+	assert_almost_eq(_player.global_position.x, 0.0, 0.001, "WASD travado não deve alterar X.")
+	assert_almost_eq(_player.global_position.z, 0.0, 0.001, "WASD travado não deve alterar Z.")
+	assert_almost_eq(_player.rotation.y, -0.3, 0.001, "Mira FPS (yaw) deve continuar livre em combate.")
+	assert_almost_eq(_player.get_pitch_radians(), 0.2, 0.001, "Mira FPS (pitch) deve continuar livre em combate.")
+
+	# 2) Modo modal (Diálogo/Diário): ambos travados e look_delta descartado sem salto ao destravar.
+	_player.set_look_locked(true)
+	_input.inject_look_delta(Vector2(0.8, 0.5))
+	_player.step_movement(0.016)
+	assert_almost_eq(_player.rotation.y, -0.3, 0.001, "Com look travado, yaw não pode mudar.")
+	assert_almost_eq(_player.get_pitch_radians(), 0.2, 0.001, "Com look travado, pitch não pode mudar.")
+
+	# Destravar look não deve aplicar delta acumulado enquanto o modal estava aberto.
+	_player.set_look_locked(false)
+	_player.step_movement(0.016)
+	assert_almost_eq(_player.rotation.y, -0.3, 0.001, "Delta descartado durante modal não pode causar salto.")
+
+	# Destravar movimento devolve deslocamento normal.
+	_player.set_movement_locked(false)
+	for _step: int in range(15):
+		await get_tree().physics_frame
+	assert_lt(_player.global_position.z, -0.5, "Após destravar movimento, jogador deve voltar a andar.")
