@@ -18,13 +18,13 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 2 — Combate Stub (1vN por AP + Mira FPS)
-- [ ] Máquina de estados de turno em `systems/combat/` (turno do jogador vs múltiplos inimigos).
-- [ ] Consumo e recarga de AP, Stamina e efeitos básicos de queda de Sanidade em combate.
-- [ ] Mira FPS com raycast em alvos placeholder e detecção de pontos fracos (multiplicador de dano).
-- [ ] Ações não-FPS básicas (usar item stub, habilidade de carta stub, passar turno).
-- [ ] UI de combate em `ui/` acoplada ao HUD via sinais (sem quebrar contratos do Ciclo 1).
-- [ ] Testes GUT de fluxo de turno, gasto de AP, pontos fracos e regressão do Ciclo 1.
+## Ciclo 2 — Combate Stub (1vN por AP + Mira FPS) *(Concluído)*
+- [x] Máquina de estados de turno em `systems/combat/` (turno do jogador vs múltiplos inimigos).
+- [x] Consumo e recarga de AP, Stamina e efeitos básicos de queda de Sanidade em combate.
+- [x] Mira FPS com raycast em alvos placeholder e detecção de pontos fracos (multiplicador de dano).
+- [x] Ações não-FPS básicas (usar item stub, habilidade de carta stub, passar turno).
+- [x] UI de combate em `ui/` acoplada via sinais (sem quebrar contratos do Ciclo 1).
+- [x] Testes GUT de fluxo de turno, gasto de AP, pontos fracos e regressão do Ciclo 1.
 
 ---
 

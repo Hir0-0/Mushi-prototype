@@ -4,7 +4,7 @@ Este arquivo acompanha todos os **placeholders** em uso no repositório e a list
 
 ---
 
-## 1. Placeholders Atuais (Ciclo 1)
+## 1. Placeholders Atuais (Ciclos 1 e 2)
 
 | Arquivo Placeholder | Onde é usado | Descrição atual | Asset final esperado |
 |---|---|---|---|
@@ -15,6 +15,8 @@ Este arquivo acompanha todos os **placeholders** em uso no repositório e a list
 | `assets/placeholders/project_icon.png` | `project.godot` | Ícone placeholder 64×64 | Ícone oficial do jogo (512×512 PNG) |
 | Barras estilizadas via `StyleBoxFlat` | `ui/game_hud.gd` | Retângulos coloridos (HP vermelho, Stamina verde, Sanidade roxo, AP dourado) | Tema de UI definitivo (ícones das 4 barras, moldura noir/orgânica, fonte tipográfica) |
 | Mira central `ColorRect` 6×6 | `ui/game_hud.gd` | Quadrado branco centralizado | Sprite de retículo dinâmico (exploração vs mira FPS de combate) |
+| Caixas 3D `BodyHitbox` + `WeakPointHitbox` | `systems/combat/enemy_target_3d.gd` | Tronco colorido + cubo laranja emissivo no topo + `Label3D` | Modelos 3D/sprites dos infectados insetoides (*Operário Esporulado*, *Carapaça Espreitadora*) com ponto fraco anatômico |
+| Botões de carta/ação via `Button` padrão | `ui/combat_hud.gd` | Barra textual de ações (`[1]..[4]` e `Passar Turno`) | Cartas ilustradas com ícones elementais, custo de AP/Stamina e SFX de clique/disparo |
 
 ---
 
