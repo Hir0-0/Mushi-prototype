@@ -67,8 +67,8 @@ func _physics_process(_delta: float) -> void:
 		combat_hud.update_aim_indicator(_last_aim_result)
 		return
 
-	# Fora de combate e sem modais abertos: detecta objetos investigáveis sob a mira curta.
-	if investigation_hud != null and not investigation_hud.is_modal_open():
+	# Fora de combate (incluindo telas de VICTORY/DEFEAT) e sem modais abertos: detecta objetos investigáveis sob a mira curta.
+	if not _is_combat_ui_open() and investigation_hud != null and not investigation_hud.is_modal_open():
 		_last_interaction_result = InteractionCaster.cast_from_camera(
 			player.get_camera(),
 			InteractionCaster.DEFAULT_MAX_RANGE,
@@ -399,7 +399,7 @@ func _set_investigables_enabled(enabled: bool) -> void:
 
 
 func _on_interact_pressed() -> void:
-	if combat_manager.is_active() or investigation_hud.is_modal_open():
+	if _is_combat_ui_open() or investigation_hud.is_modal_open():
 		return
 
 	_last_interaction_result = InteractionCaster.cast_from_camera(
@@ -444,7 +444,7 @@ func _on_interact_pressed() -> void:
 
 
 func _on_journal_toggle_pressed() -> void:
-	if combat_manager.is_active() or dialogue_engine.is_active():
+	if _is_combat_ui_open() or dialogue_engine.is_active():
 		return
 	var next_visible: bool = not bool(investigation_hud.get_displayed_state()["journal_visible"])
 	if next_visible:
@@ -493,15 +493,20 @@ func _close_investigation_modals() -> void:
 	_sync_player_locks_and_cursor()
 
 
+func _is_combat_ui_open() -> bool:
+	return combat_manager != null and combat_manager.get_state() != CombatTypes.CombatState.INACTIVE
+
+
 ## Sincroniza travas do PlayerController e modo do cursor conforme estado atual:
 ## - Modal aberto (Diálogo/Diário): trava WASD + pausa câmera + cursor VISÍVEL.
-## - Combate ativo: trava WASD + câmera FPS LIVRE.
+## - Combate aberto (inclui VICTORY/DEFEAT até encerrar com C): trava WASD + câmera FPS LIVRE.
 ## - Exploração livre: WASD e câmera FPS livres + cursor capturado no PC.
 func _sync_player_locks_and_cursor() -> void:
 	if player == null:
 		return
 	var modal_open: bool = investigation_hud != null and investigation_hud.is_modal_open()
-	var in_combat: bool = combat_manager != null and combat_manager.is_active()
+	# Causa raiz (fix): VICTORY/DEFEAT ainda exibem CombatHUD; manter trava até sair do encontro impede andar com HP 0 ou sobrepor modais.
+	var in_combat: bool = _is_combat_ui_open()
 
 	if modal_open:
 		player.set_movement_locked(true)
@@ -587,7 +592,8 @@ func _on_combat_action_resolved(result: Dictionary) -> void:
 func _on_combat_ended(_victory: bool, snapshot: Dictionary) -> void:
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
-	_set_investigables_enabled(true)
+	# Causa raiz (fix): mantém objetos investigáveis desligados até o jogador encerrar a tela de VICTORY/DEFEAT.
+	_set_investigables_enabled(false)
 	_sync_player_locks_and_cursor()
 
 

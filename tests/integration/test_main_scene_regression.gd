@@ -98,6 +98,42 @@ func test_combat_toggle_restarts_encounter_from_defeat_with_restored_hp() -> voi
 	assert_eq(_main.combat_targets_container.get_child_count(), 2)
 
 
+func test_combat_end_keeps_movement_locked_and_blocks_investigation_until_exit() -> void:
+	_main.unified_input.combat_toggle_pressed.emit()
+	_main.player_stats.set_hp(1)
+	_main.unified_input.end_turn_pressed.emit()
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.DEFEAT)
+
+	# Em DEFEAT (tela final do CombatHUD ainda aberta), WASD deve continuar travado e modais/investigação bloqueados.
+	assert_true(_main.player.is_movement_locked(), "Em DEFEAT com CombatHUD aberto, WASD deve permanecer travado.")
+	_main.unified_input.journal_toggle_pressed.emit()
+	assert_false(
+		bool(_main.investigation_hud.get_displayed_state()["journal_visible"]),
+		"Diário não deve abrir por cima da tela de DEFEAT do CombatHUD."
+	)
+
+	# Ao vencer (VICTORY), também mantém travas até o jogador encerrar a tela de vitória com C.
+	_main.unified_input.combat_toggle_pressed.emit() # reinicia a partir de DEFEAT
+	var e1: CombatEnemy = _main.combat_manager.get_enemy_by_id("sporling_1")
+	var e2: CombatEnemy = _main.combat_manager.get_enemy_by_id("stalker_1")
+	e1.hp = 1
+	e2.hp = 1
+	_main.combat_manager.play_card(0, "sporling_1")
+	_main.combat_manager.play_card(0, "stalker_1")
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.VICTORY)
+	assert_true(_main.player.is_movement_locked(), "Em VICTORY com CombatHUD aberto, WASD deve permanecer travado até sair.")
+	_main.unified_input.journal_toggle_pressed.emit()
+	assert_false(
+		bool(_main.investigation_hud.get_displayed_state()["journal_visible"]),
+		"Diário não deve abrir por cima da tela de VICTORY do CombatHUD."
+	)
+
+	# Ao encerrar explicitamente o combate (C), devolve exploração livre.
+	_main.unified_input.combat_toggle_pressed.emit()
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.INACTIVE)
+	assert_false(_main.player.is_movement_locked(), "Ao sair do combate (INACTIVE), WASD deve destravar.")
+
+
 func test_cursor_capture_is_blocked_while_investigation_modal_is_open() -> void:
 	# Fora de modais, captura de cursor é permitida.
 	assert_true(_main._can_capture_cursor(), "Fora de modais de investigação, o cursor pode ser capturado.")
