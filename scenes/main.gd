@@ -168,8 +168,19 @@ func _on_quick_load_pressed() -> void:
 		return
 
 	var slot: SaveSlotData = result["data"] as SaveSlotData
-	if scene_router.has_scene(slot.scene_id) and scene_router.get_current_scene_id() != slot.scene_id:
-		scene_router.transition_to(slot.scene_id)
+	# Causa raiz (fix): validar scene_id antes de mutar estado (fail-closed) para não carregar stats na sala errada.
+	if not scene_router.has_scene(slot.scene_id):
+		hud.set_status_message("Falha ao carregar Slot %d (UNKNOWN_SCENE_ID:%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
+		return
+
+	# Causa raiz (fix): encerrar encontro de combate ativo evita alvos 3D órfãos e CombatHUD dessincronizado após load.
+	_stop_test_encounter()
+
+	if scene_router.get_current_scene_id() != slot.scene_id:
+		var transition_result: Dictionary = scene_router.transition_to(slot.scene_id)
+		if not transition_result["ok"]:
+			hud.set_status_message("Falha ao carregar Slot %d (%s)." % [QUICK_SAVE_SLOT, str(transition_result["error"])])
+			return
 	player.set_spawn_position(slot.player_position, player.rotation.y)
 	player_stats.apply_dict(slot.stats)
 	hud.set_status_message("Slot %d carregado (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
