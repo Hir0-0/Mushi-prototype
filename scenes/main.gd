@@ -273,6 +273,11 @@ func _on_combat_card_pressed(slot_index: int) -> void:
 			if bool(_last_aim_result.get("hit", false))
 			else ""
 		)
+		# Causa raiz (fix): descarta alvo obsoleto já abatido em _last_aim_result para permitir fallback ao próximo inimigo vivo.
+		if not aimed_id.is_empty():
+			var aimed_enemy: CombatEnemy = combat_manager.get_enemy_by_id(aimed_id)
+			if aimed_enemy == null or not aimed_enemy.is_alive():
+				aimed_id = ""
 		result = combat_manager.play_card(slot_index, aimed_id)
 
 	if not result["ok"]:

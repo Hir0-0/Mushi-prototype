@@ -56,6 +56,33 @@ func test_quick_load_stops_active_combat_and_rejects_unknown_scene() -> void:
 	assert_string_contains(str(_main.hud.get_displayed_values()["status_text"]), "UNKNOWN_SCENE_ID")
 
 
+func test_non_fps_card_falls_back_to_alive_enemy_after_fps_kill() -> void:
+	_main.unified_input.combat_toggle_pressed.emit()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	var sporling: CombatEnemy = _main.combat_manager.get_enemy_by_id("sporling_1")
+	var stalker: CombatEnemy = _main.combat_manager.get_enemy_by_id("stalker_1")
+	assert_not_null(sporling)
+	assert_not_null(stalker)
+
+	# Posiciona a mira da câmera diretamente sobre sporling_1 e deixa-o com 20 HP para ser abatido por 1 tiro FPS.
+	sporling.hp = 20
+	var sporling_target: EnemyTarget3D = _main.combat_targets_container.find_child("EnemyTarget_sporling_1", true, false) as EnemyTarget3D
+	assert_not_null(sporling_target)
+	_main.player.get_camera().look_at(sporling_target.get_body_world_center(), Vector3.UP)
+
+	# Disparo FPS [1] abate sporling_1 e deixa _last_aim_result apontando para ele.
+	_main.unified_input.combat_card_pressed.emit(0)
+	assert_false(sporling.is_alive(), "Tiro FPS deveria ter abatido sporling_1.")
+	assert_eq(_main.player_stats.ap, 2)
+
+	# Carta não-FPS [2] disparada em seguida não deve falhar com TARGET_ALREADY_DEAD; deve atingir stalker_1 vivo.
+	_main.unified_input.combat_card_pressed.emit(1)
+	assert_eq(_main.player_stats.ap, 0, "Carta não-FPS deve ter sido executada consumindo os 2 AP restantes.")
+	assert_lt(stalker.hp, stalker.max_hp, "Frasco Incendiário deve cair para o inimigo vivo restante (stalker_1).")
+
+
 func _clean_test_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
