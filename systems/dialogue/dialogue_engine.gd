@@ -21,6 +21,7 @@ var _current_node_id: String = ""
 var _skills: MentalSkills = null
 var _stats: PlayerStats = null
 var _journal: InvestigationJournal = null
+var _inventory: InventoryManager = null
 var _flags: Dictionary = {}
 var _current_interjections: Array[Dictionary] = []
 var _last_check_summary: String = ""
@@ -35,6 +36,11 @@ func configure(
 	_skills = skills
 	_stats = stats
 	_journal = journal
+
+
+## Injeta opcionalmente o InventoryManager para escolhas que exigem ou consomem itens (Ciclo 4).
+func set_inventory_provider(inventory: InventoryManager) -> void:
+	_inventory = inventory
 
 
 ## Inicia uma árvore de diálogo a partir de um Dictionary estruturado.
@@ -83,6 +89,14 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 	var fail_sanity: int = 0
 	var check_summary: String = ""
 
+	# Validação fail-closed de item exigido/consumido ANTES de mutar estado ou rolar skill.
+	var required_item_id: String = str(choice.get("required_item_id", ""))
+	var consume_item_id: String = str(choice.get("consume_item_id", ""))
+	var item_needed: String = consume_item_id if not consume_item_id.is_empty() else required_item_id
+	if not item_needed.is_empty():
+		if _inventory == null or not _inventory.has_item(item_needed, 1):
+			return _fail("MISSING_REQUIRED_ITEM:" + item_needed)
+
 	# Causa raiz (fix): valida skill_id e nó de destino ANTES de mutar flags ou Sanidade (princípio fail-closed).
 	var choice_sanity_delta: int = int(choice.get("sanity_delta", 0))
 	var effective_sanity: int = clampi(_stats.sanity + choice_sanity_delta, 0, _stats.max_sanity)
@@ -111,7 +125,10 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 	if not next_id.is_empty() and not _nodes.has(next_id):
 		return _fail("UNKNOWN_NEXT_NODE:" + next_id)
 
-	# Todas as validações passaram: aplica efeitos colaterais de forma consistente.
+	# Todas as validações passaram: consome item (se houver) e aplica efeitos colaterais de forma consistente.
+	if not consume_item_id.is_empty() and _inventory != null:
+		_inventory.remove_item(consume_item_id, 1)
+
 	_apply_flags(choice.get("set_flags", {}) as Dictionary)
 	if choice_sanity_delta != 0:
 		_stats.set_sanity(_stats.sanity + choice_sanity_delta)

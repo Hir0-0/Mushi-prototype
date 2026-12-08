@@ -13,6 +13,7 @@ var ap_cost: int = 1
 var stamina_cost: int = 0
 var base_damage: int = 0
 var heal_hp: int = 0
+var restore_stamina: int = 0
 var restore_sanity: int = 0
 var element: int = CombatTypes.Element.PHYSICAL
 var requires_aim: bool = false
@@ -26,6 +27,7 @@ func _init(config: Dictionary = {}) -> void:
 	stamina_cost = maxi(0, int(config.get("stamina_cost", 0)))
 	base_damage = maxi(0, int(config.get("base_damage", 0)))
 	heal_hp = maxi(0, int(config.get("heal_hp", 0)))
+	restore_stamina = maxi(0, int(config.get("restore_stamina", 0)))
 	restore_sanity = maxi(0, int(config.get("restore_sanity", 0)))
 	element = int(config.get("element", CombatTypes.Element.PHYSICAL))
 	requires_aim = bool(config.get("requires_aim", false))
@@ -41,6 +43,7 @@ func to_dict() -> Dictionary:
 		"stamina_cost": stamina_cost,
 		"base_damage": base_damage,
 		"heal_hp": heal_hp,
+		"restore_stamina": restore_stamina,
 		"restore_sanity": restore_sanity,
 		"element": element,
 		"element_label": CombatTypes.element_to_label(element),

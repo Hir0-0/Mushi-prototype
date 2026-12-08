@@ -184,22 +184,37 @@ func play_card(
 	var card: CombatCard = get_card_by_index(card_index)
 	if card == null:
 		return _fail("INVALID_CARD_INDEX")
+	return execute_external_card(card, target_enemy_id, hit_weak_point)
+
+
+## Executa uma CombatCard externa (ex.: item do InventoryManager) respeitando integralmente
+## as validações de turno/AP/Stamina, cálculo de dano/cura, detecção de VICTORY e sinais do combate.
+func execute_external_card(
+	card: CombatCard,
+	target_enemy_id: String = "",
+	hit_weak_point: bool = false
+) -> Dictionary:
+	if card == null:
+		return _fail("NULL_COMBAT_CARD")
 
 	var validation: Dictionary = _validate_player_action(card)
 	if not validation["ok"]:
 		return validation
 
-	# Itens de suporte (cura HP / restaura Sanidade) não exigem alvo inimigo.
+	# Itens de suporte (cura HP / restaura Stamina / restaura Sanidade) não exigem alvo inimigo.
 	if card.action_kind == CombatTypes.ActionKind.ITEM:
 		_consume_card_costs(card)
 		if card.heal_hp > 0:
 			_player_stats.set_hp(_player_stats.hp + card.heal_hp)
+		if card.restore_stamina > 0:
+			_player_stats.set_stamina(_player_stats.stamina + card.restore_stamina)
 		if card.restore_sanity > 0:
 			_player_stats.set_sanity(_player_stats.sanity + card.restore_sanity)
 
-		_last_log = "%s usado (+%d HP, +%d Sanidade, -%d AP)." % [
+		_last_log = "%s usado (+%d HP, +%d STM, +%d Sanidade, -%d AP)." % [
 			card.display_name,
 			card.heal_hp,
+			card.restore_stamina,
 			card.restore_sanity,
 			card.ap_cost,
 		]
@@ -207,6 +222,7 @@ func play_card(
 			"card_id": card.id,
 			"missed": false,
 			"heal_hp": card.heal_hp,
+			"restore_stamina": card.restore_stamina,
 			"restore_sanity": card.restore_sanity,
 			"log": _last_log,
 			"snapshot": get_state_snapshot(),

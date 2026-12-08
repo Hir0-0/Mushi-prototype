@@ -26,6 +26,29 @@ func register_scene(scene_id: String, builder: Callable) -> void:
 	_registry[scene_id] = builder
 
 
+## Remove um identificador específico do registro de cenas (sem alterar a sala ativa em exibição).
+func unregister_scene(scene_id: String) -> bool:
+	if not _registry.has(scene_id):
+		return false
+	_registry.erase(scene_id)
+	return true
+
+
+## Remove todas as cenas registradas cujo ID inicia com prefix (ex.: "proc_room_"),
+## evitando salas fantasma ao trocar de seed e preservando test_room/secondary_room.
+func unregister_scenes_with_prefix(prefix: String) -> int:
+	if prefix.is_empty():
+		return 0
+	var to_remove: Array[String] = []
+	for key_var: Variant in _registry.keys():
+		var key: String = str(key_var)
+		if key.begins_with(prefix):
+			to_remove.append(key)
+	for key: String in to_remove:
+		_registry.erase(key)
+	return to_remove.size()
+
+
 ## Verifica se determinado identificador de cena está registrado.
 func has_scene(scene_id: String) -> bool:
 	return _registry.has(scene_id)
