@@ -26,6 +26,10 @@ signal combat_card_pressed(slot_index: int)
 # Sinal aditivo do Ciclo 3 (investigação / diário & 12 skills).
 signal journal_toggle_pressed
 
+# Sinais aditivos do Ciclo 4 (inventário persistente e mapa procedural metroidvania).
+signal inventory_toggle_pressed
+signal map_toggle_pressed
+
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
 const ACTION_MOVE_LEFT: StringName = &"move_left"
@@ -106,7 +110,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		quick_load_pressed.emit()
 		return
 
-	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3) e quick-load alternativo sem alterar project.godot
+	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3), inventário/mapa (Ciclo 4) e quick-load F6
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
@@ -118,6 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					combat_toggle_pressed.emit()
 				KEY_J:
 					journal_toggle_pressed.emit()
+				KEY_I:
+					inventory_toggle_pressed.emit()
+				KEY_M:
+					map_toggle_pressed.emit()
 				KEY_SPACE:
 					end_turn_pressed.emit()
 				KEY_1:

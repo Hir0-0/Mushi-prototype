@@ -1,7 +1,7 @@
 class_name MainScene
 extends Node
 
-## Cena principal (Composition Root) do protótipo (Ciclos 1, 2 e 3).
+## Cena principal (Composition Root) do protótipo (Ciclos 1, 2, 3 e 4).
 ##
 ## Princípio REA: concentra a composição (wiring) entre domínio, adaptadores e UI
 ## em um único ponto, construindo todos os nós manualmente via código (Node.new / add_child).
@@ -10,6 +10,7 @@ const DEFAULT_SPAWN_POSITION: Vector3 = Vector3(0.0, 0.1, 3.0)
 const SCENE_TEST_ROOM: String = "test_room"
 const SCENE_SECONDARY_ROOM: String = "secondary_room"
 const QUICK_SAVE_SLOT: int = 1
+const DEFAULT_DUNGEON_SEED: int = 4201
 
 @onready var _viewport: Viewport = get_viewport()
 
@@ -23,11 +24,21 @@ var player_stats: PlayerStats = null
 var mental_skills: MentalSkills = null
 var investigation_journal: InvestigationJournal = null
 var dialogue_engine: DialogueEngine = null
+var inventory_manager: InventoryManager = null
+var encounter_director: EncounterDirector = null
 var hud: GameHUD = null
 var combat_hud: CombatHUD = null
 var investigation_hud: InvestigationHUD = null
+var roguelike_hud: RoguelikeHUD = null
 var save_manager: SaveManager = null
 var combat_manager: CombatManager = null
+
+var active_dungeon: Dictionary = {}
+var _dungeon_seed: int = 0
+var _dungeon_step_counter: int = 0
+var _visited_proc_rooms: Array[String] = []
+var _looted_proc_rooms: Array[String] = []
+var _cleared_proc_rooms: Array[String] = []
 
 var _enemy_targets: Dictionary = {}
 var _investigable_nodes: Dictionary = {}
@@ -40,12 +51,13 @@ func _ready() -> void:
 	_compose_scene_tree()
 	_connect_signals()
 
-	# Carrega a sala inicial fechada, posiciona o jogador e instancia objetos investigáveis.
+	# Carrega a sala inicial fixa (test_room) preservando regressão dos Ciclos 1, 2 e 3.
 	scene_router.transition_to(SCENE_TEST_ROOM)
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
 	_spawn_investigables_for_scene(SCENE_TEST_ROOM)
 	hud.set_touch_controls_visible(unified_input.is_touch_active())
 	investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity)
+	_refresh_roguelike_ui()
 	_update_status_for_room(SCENE_TEST_ROOM)
 
 	# Só captura o cursor em ambientes com janela gráfica (nunca em modo headless/CI).
@@ -57,7 +69,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 
-	# Em combate: atualiza a mira FPS contra inimigos 3D.
+	# Em combate ativo: atualiza a mira FPS contra inimigos 3D.
 	if combat_manager != null and combat_manager.is_active():
 		_last_aim_result = FpsAimCaster.cast_from_camera(
 			player.get_camera(),
@@ -67,8 +79,8 @@ func _physics_process(_delta: float) -> void:
 		combat_hud.update_aim_indicator(_last_aim_result)
 		return
 
-	# Fora de combate (incluindo telas de VICTORY/DEFEAT) e sem modais abertos: detecta objetos investigáveis sob a mira curta.
-	if not _is_combat_ui_open() and investigation_hud != null and not investigation_hud.is_modal_open():
+	# Fora de combate (incluindo telas VICTORY/DEFEAT) e sem modais abertos: raycast investigável/loot.
+	if not _is_combat_ui_open() and not _is_any_modal_open():
 		_last_interaction_result = InteractionCaster.cast_from_camera(
 			player.get_camera(),
 			InteractionCaster.DEFAULT_MAX_RANGE,
@@ -78,10 +90,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Permite recapturar o mouse ao clicar na janela no PC, exceto com modais de investigação abertos.
+	# Permite recapturar o mouse ao clicar na janela no PC, exceto com qualquer modal aberto.
 	if _is_headless() or unified_input == null or unified_input.is_touch_active():
 		return
-	if investigation_hud != null and investigation_hud.is_modal_open():
+	if not _can_capture_cursor():
 		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
@@ -97,8 +109,18 @@ func _compose_scene_tree() -> void:
 	investigation_journal = InvestigationJournal.new()
 	SampleCaseData.populate_journal_catalog(investigation_journal)
 
+	inventory_manager = InventoryManager.new()
+	LootTable.populate_default_catalog(inventory_manager)
+	# Kit inicial leve para testar uso no mundo/combate e combinação logo no boot.
+	inventory_manager.add_item("field_bandage", 1)
+	inventory_manager.add_item("alcohol_flask", 1)
+	inventory_manager.add_item("dry_cloth", 1)
+
+	encounter_director = EncounterDirector.new(1)
+
 	dialogue_engine = DialogueEngine.new()
 	dialogue_engine.configure(mental_skills, player_stats, investigation_journal)
+	dialogue_engine.set_inventory_provider(inventory_manager)
 
 	save_manager = SaveManager.new()
 	combat_manager = CombatManager.new()
@@ -140,8 +162,11 @@ func _compose_scene_tree() -> void:
 	investigation_hud = InvestigationHUD.new()
 	add_child(investigation_hud)
 
+	roguelike_hud = RoguelikeHUD.new()
+	add_child(roguelike_hud)
 
-## Conecta os sinais do input unificado, combate, investigação, diálogo e roteador de cenas.
+
+## Conecta os sinais do input unificado, combate, investigação, diálogo, roguelike e roteador.
 func _connect_signals() -> void:
 	unified_input.interact_pressed.connect(_on_interact_pressed)
 	unified_input.toggle_cursor_pressed.connect(_on_toggle_cursor_pressed)
@@ -153,6 +178,8 @@ func _connect_signals() -> void:
 	unified_input.combat_card_pressed.connect(_on_combat_card_pressed)
 	unified_input.end_turn_pressed.connect(_on_end_turn_pressed)
 	unified_input.journal_toggle_pressed.connect(_on_journal_toggle_pressed)
+	unified_input.inventory_toggle_pressed.connect(_on_inventory_toggle_pressed)
+	unified_input.map_toggle_pressed.connect(_on_map_toggle_pressed)
 
 	combat_hud.toggle_combat_button_pressed.connect(_on_combat_toggle_pressed)
 	combat_hud.card_button_pressed.connect(_on_combat_card_pressed)
@@ -169,6 +196,13 @@ func _connect_signals() -> void:
 	investigation_hud.dialogue_close_requested.connect(_on_dialogue_close_requested)
 	investigation_hud.deduction_combine_requested.connect(_on_deduction_combine_requested)
 
+	roguelike_hud.inventory_toggle_requested.connect(_on_inventory_toggle_pressed)
+	roguelike_hud.map_toggle_requested.connect(_on_map_toggle_pressed)
+	roguelike_hud.use_item_requested.connect(_on_use_inventory_item_requested)
+	roguelike_hud.combine_items_requested.connect(_on_combine_inventory_items_requested)
+	roguelike_hud.enter_or_exit_dungeon_requested.connect(_on_toggle_procedural_dungeon)
+	roguelike_hud.navigate_room_requested.connect(_on_navigate_procedural_room_requested)
+
 	dialogue_engine.dialogue_started.connect(_on_dialogue_updated)
 	dialogue_engine.node_entered.connect(_on_dialogue_updated)
 	dialogue_engine.dialogue_ended.connect(_on_dialogue_ended)
@@ -177,12 +211,19 @@ func _connect_signals() -> void:
 	investigation_journal.deduction_unlocked.connect(_on_journal_data_changed)
 	investigation_journal.journal_reset.connect(_refresh_journal_ui)
 	mental_skills.skills_changed.connect(_on_journal_data_changed)
+	inventory_manager.inventory_changed.connect(_on_inventory_data_changed)
 
 	scene_router.scene_changed.connect(_on_scene_changed)
 
 
+func _is_any_modal_open() -> bool:
+	var inv_open: bool = investigation_hud != null and investigation_hud.is_modal_open()
+	var rog_open: bool = roguelike_hud != null and roguelike_hud.is_modal_open()
+	return inv_open or rog_open
+
+
 func _can_capture_cursor() -> bool:
-	return not (investigation_hud != null and investigation_hud.is_modal_open())
+	return not _is_any_modal_open()
 
 
 func _on_toggle_cursor_pressed() -> void:
@@ -191,22 +232,26 @@ func _on_toggle_cursor_pressed() -> void:
 	if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	elif _can_capture_cursor():
-		# Causa raiz (fix): nunca recapturar o cursor enquanto Diário/Diálogo estiverem abertos.
+		# Causa raiz (fix d70522c): nunca recapturar cursor com qualquer modal aberto.
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 func _on_switch_room_pressed() -> void:
-	_close_investigation_modals()
-	_stop_test_encounter()
+	# Ressalva 4: bloquear troca de sala durante combate (incluindo VICTORY/DEFEAT) ou diálogo ativo.
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
+	_close_all_modals()
+	var current_id: String = scene_router.get_current_scene_id()
 	var next_scene: String = (
 		SCENE_SECONDARY_ROOM
-		if scene_router.get_current_scene_id() == SCENE_TEST_ROOM
+		if current_id == SCENE_TEST_ROOM
 		else SCENE_TEST_ROOM
 	)
 	var result: Dictionary = scene_router.transition_to(next_scene)
 	if result["ok"]:
 		player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
 		_spawn_investigables_for_scene(next_scene)
+		_refresh_roguelike_ui()
 
 
 func _on_quick_save_pressed() -> void:
@@ -219,14 +264,25 @@ func _on_quick_save_pressed() -> void:
 	slot.clues = investigation_journal.get_collected_clue_ids()
 	slot.deductions = investigation_journal.get_unlocked_deduction_ids()
 	slot.dialogue_flags = dialogue_engine.get_flags()
+	slot.inventory = inventory_manager.export_state()
+	slot.roguelike_state = {
+		"seed": _dungeon_seed,
+		"room_count": int(active_dungeon.get("room_count", DungeonGenerator.DEFAULT_ROOM_COUNT)),
+		"step_counter": _dungeon_step_counter,
+		"visited_rooms": _visited_proc_rooms.duplicate(),
+		"looted_rooms": _looted_proc_rooms.duplicate(),
+		"cleared_rooms": _cleared_proc_rooms.duplicate(),
+	}
 
 	var result: Dictionary = save_manager.save_slot(QUICK_SAVE_SLOT, slot)
 	if result["ok"]:
-		hud.set_status_message("Save rápido v2 gravado no Slot %d (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
+		hud.set_status_message("Save rápido v3 gravado no Slot %d (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
 	else:
 		hud.set_status_message("Falha ao salvar: %s" % str(result["error"]))
 
 
+## Quick-load transacional v3 (Ressalva 3 + hardening 833782d):
+## Valida cena fixa ou grafo procedural candidato ANTES de mutar qualquer estado vivo.
 func _on_quick_load_pressed() -> void:
 	var result: Dictionary = save_manager.load_slot(QUICK_SAVE_SLOT)
 	if not result["ok"]:
@@ -234,29 +290,183 @@ func _on_quick_load_pressed() -> void:
 		return
 
 	var slot: SaveSlotData = result["data"] as SaveSlotData
-	# Causa raiz (fix 833782d): validar scene_id antes de mutar estado (fail-closed).
-	if not scene_router.has_scene(slot.scene_id):
+	var rstate: Dictionary = slot.roguelike_state
+	var saved_seed: int = int(rstate.get("seed", 0))
+	var saved_room_count: int = int(rstate.get("room_count", DungeonGenerator.DEFAULT_ROOM_COUNT))
+	var candidate_dungeon: Dictionary = {}
+
+	# 1) Fase de preparação/validação (sem mutar SceneRouter, masmorra ativa, inventário ou stats).
+	if saved_seed > 0:
+		var gen_res: Dictionary = DungeonGenerator.generate(saved_seed, saved_room_count)
+		if not bool(gen_res.get("ok", false)):
+			hud.set_status_message(
+				"Falha ao carregar Slot %d (%s)." % [QUICK_SAVE_SLOT, str(gen_res.get("error", "INVALID_DUNGEON"))]
+			)
+			return
+		candidate_dungeon = gen_res["data"] as Dictionary
+
+	var scene_valid: bool = false
+	if DungeonTypes.is_procedural_room_id(slot.scene_id):
+		scene_valid = (
+			not candidate_dungeon.is_empty()
+			and (candidate_dungeon["rooms"] as Dictionary).has(slot.scene_id)
+		)
+	else:
+		scene_valid = scene_router.has_scene(slot.scene_id)
+
+	if not scene_valid:
 		hud.set_status_message("Falha ao carregar Slot %d (UNKNOWN_SCENE_ID:%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
 		return
 
-	# Encerra combate ativo e fecha modais de investigação antes de restaurar estado salvo.
-	_close_investigation_modals()
+	# 2) Fase de commit transacional: só executa após 100% das validações passarem.
+	_close_all_modals()
 	_stop_test_encounter()
+
+	_apply_dungeon_to_router(candidate_dungeon, saved_seed, rstate)
 
 	if scene_router.get_current_scene_id() != slot.scene_id:
 		var transition_result: Dictionary = scene_router.transition_to(slot.scene_id)
 		if not transition_result["ok"]:
 			hud.set_status_message("Falha ao carregar Slot %d (%s)." % [QUICK_SAVE_SLOT, str(transition_result["error"])])
 			return
-	_spawn_investigables_for_scene(slot.scene_id)
 
+	_spawn_investigables_for_scene(slot.scene_id)
 	player.set_spawn_position(slot.player_position, player.rotation.y)
 	player_stats.apply_dict(slot.stats)
 	mental_skills.apply_dict(slot.skills)
 	investigation_journal.import_state(slot.clues, slot.deductions)
 	dialogue_engine.set_flags(slot.dialogue_flags)
+	inventory_manager.import_state(slot.inventory)
 	_refresh_journal_ui()
+	_refresh_roguelike_ui()
 	hud.set_status_message("Slot %d carregado (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
+
+
+## Gera e entra em uma masmorra procedural determinística por seed (preservando salas fixas).
+func start_procedural_dungeon(
+	seed_value: int = DEFAULT_DUNGEON_SEED,
+	room_count: int = DungeonGenerator.DEFAULT_ROOM_COUNT
+) -> Dictionary:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return {"ok": false, "error": "BLOCKED_BY_ACTIVE_STATE", "data": null}
+
+	var gen_res: Dictionary = DungeonGenerator.generate(seed_value, room_count)
+	if not bool(gen_res.get("ok", false)):
+		return gen_res
+
+	_close_all_modals()
+	var dungeon: Dictionary = gen_res["data"] as Dictionary
+	var start_id: String = str(dungeon["start_room_id"])
+	var initial_state: Dictionary = {
+		"seed": seed_value,
+		"room_count": room_count,
+		"step_counter": 0,
+		"visited_rooms": [start_id],
+		"looted_rooms": [],
+		"cleared_rooms": [],
+	}
+	_apply_dungeon_to_router(dungeon, seed_value, initial_state)
+
+	var tr: Dictionary = scene_router.transition_to(start_id)
+	if not bool(tr.get("ok", false)):
+		return tr
+
+	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
+	_spawn_investigables_for_scene(start_id)
+	_refresh_roguelike_ui()
+	return {"ok": true, "error": "", "data": dungeon}
+
+
+## Navega para uma sala vizinha conectada dentro da masmorra procedural ativa.
+func navigate_to_procedural_room(target_room_id: String) -> Dictionary:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return {"ok": false, "error": "BLOCKED_BY_ACTIVE_STATE", "data": null}
+	if active_dungeon.is_empty() or not (active_dungeon["rooms"] as Dictionary).has(target_room_id):
+		return {"ok": false, "error": "UNKNOWN_PROCEDURAL_ROOM:" + target_room_id, "data": null}
+
+	var current_id: String = scene_router.get_current_scene_id()
+	if DungeonTypes.is_procedural_room_id(current_id) and (active_dungeon["rooms"] as Dictionary).has(current_id):
+		var cur_exits: Dictionary = ((active_dungeon["rooms"] as Dictionary)[current_id] as Dictionary).get("exits", {}) as Dictionary
+		if not cur_exits.values().has(target_room_id):
+			return {"ok": false, "error": "ROOM_NOT_ADJACENT", "data": null}
+
+	_close_all_modals()
+	var tr: Dictionary = scene_router.transition_to(target_room_id)
+	if not bool(tr.get("ok", false)):
+		return tr
+
+	_dungeon_step_counter += 1
+	if not _visited_proc_rooms.has(target_room_id):
+		_visited_proc_rooms.append(target_room_id)
+
+	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
+	_spawn_investigables_for_scene(target_room_id)
+
+	var room_data: Dictionary = (active_dungeon["rooms"] as Dictionary)[target_room_id] as Dictionary
+	var encounter_res: Dictionary = encounter_director.evaluate_room_entry(
+		room_data,
+		_dungeon_seed,
+		_dungeon_step_counter,
+		_cleared_proc_rooms.has(target_room_id)
+	)
+	if bool(encounter_res.get("triggered", false)):
+		var enemies: Array[CombatEnemy] = encounter_res["enemies"] as Array[CombatEnemy]
+		_start_combat_with_enemies(enemies)
+
+	_refresh_roguelike_ui()
+	return {
+		"ok": true,
+		"error": "",
+		"data": {
+			"room_id": target_room_id,
+			"encounter": encounter_res,
+		},
+	}
+
+
+func _apply_dungeon_to_router(dungeon: Dictionary, seed_val: int, rstate: Dictionary) -> void:
+	# Ressalva 2: limpa sempre as salas proc_room_* antigas antes de registrar nova seed.
+	scene_router.unregister_scenes_with_prefix(DungeonTypes.PROC_ROOM_PREFIX)
+	active_dungeon = dungeon.duplicate(true)
+	_dungeon_seed = seed_val
+	_dungeon_step_counter = int(rstate.get("step_counter", 0))
+	_visited_proc_rooms = _to_typed_string_array(rstate.get("visited_rooms", []))
+	_looted_proc_rooms = _to_typed_string_array(rstate.get("looted_rooms", []))
+	_cleared_proc_rooms = _to_typed_string_array(rstate.get("cleared_rooms", []))
+	encounter_director.reset_cooldown()
+
+	if active_dungeon.has("rooms") and active_dungeon["rooms"] is Dictionary:
+		var rooms: Dictionary = active_dungeon["rooms"] as Dictionary
+		for room_id_var: Variant in rooms.keys():
+			var room_id: String = str(room_id_var)
+			var room_copy: Dictionary = (rooms[room_id] as Dictionary).duplicate(true)
+			scene_router.register_scene(
+				room_id,
+				func() -> Node3D: return ProceduralRoomBuilder.build_room(room_copy)
+			)
+
+
+func _on_toggle_procedural_dungeon() -> void:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
+	var current_id: String = scene_router.get_current_scene_id()
+	if DungeonTypes.is_procedural_room_id(current_id):
+		_close_all_modals()
+		var tr: Dictionary = scene_router.transition_to(SCENE_TEST_ROOM)
+		if bool(tr.get("ok", false)):
+			player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
+			_spawn_investigables_for_scene(SCENE_TEST_ROOM)
+			_refresh_roguelike_ui()
+		return
+
+	var seed_to_use: int = _dungeon_seed if _dungeon_seed > 0 else DEFAULT_DUNGEON_SEED
+	start_procedural_dungeon(seed_to_use, DungeonGenerator.DEFAULT_ROOM_COUNT)
+
+
+func _on_navigate_procedural_room_requested(target_room_id: String) -> void:
+	var res: Dictionary = navigate_to_procedural_room(target_room_id)
+	if not bool(res.get("ok", false)):
+		roguelike_hud.set_map_feedback("Navegação bloqueada: %s" % str(res.get("error", "")))
 
 
 ## Alterna o encontro de combate 1v2 de demonstração dentro da sala atual.
@@ -274,7 +484,13 @@ func _on_combat_toggle_pressed() -> void:
 
 
 func _start_test_encounter() -> void:
-	_close_investigation_modals()
+	var enemy_a: CombatEnemy = CombatEnemy.create_sporling_worker("sporling_1")
+	var enemy_b: CombatEnemy = CombatEnemy.create_carapace_stalker("stalker_1")
+	_start_combat_with_enemies([enemy_a, enemy_b])
+
+
+func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
+	_close_all_modals()
 	_set_investigables_enabled(false)
 	_clear_enemy_targets()
 
@@ -282,26 +498,28 @@ func _start_test_encounter() -> void:
 	if player_stats.hp <= 0:
 		player_stats.apply_dict(PlayerStats.new().to_dict())
 
-	var enemy_a: CombatEnemy = CombatEnemy.create_sporling_worker("sporling_1")
-	var enemy_b: CombatEnemy = CombatEnemy.create_carapace_stalker("stalker_1")
-	var enemies: Array[CombatEnemy] = [enemy_a, enemy_b]
-
-	_spawn_enemy_target(enemy_a, Vector3(-1.8, 0.0, -2.5), Color(0.28, 0.44, 0.30))
-	_spawn_enemy_target(enemy_b, Vector3(1.8, 0.0, -2.5), Color(0.36, 0.30, 0.44))
+	var count: int = enemies.size()
+	for idx: int in range(count):
+		var enemy: CombatEnemy = enemies[idx]
+		var x_offset: float = 0.0 if count == 1 else lerpf(-1.8, 1.8, float(idx) / float(count - 1))
+		var tint: Color = Color(0.28, 0.44, 0.30) if idx % 2 == 0 else Color(0.36, 0.30, 0.44)
+		_spawn_enemy_target(enemy, Vector3(x_offset, 0.0, -2.5), tint)
 
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
-	# Em combate: trava deslocamento WASD mantendo a mira FPS livre.
 	player.set_movement_locked(true)
 	player.set_look_locked(false)
 
 	combat_manager.start_combat(player_stats, enemies)
 	hud.set_status_message(
-		"COMBATE 1v2 (WASD travado) | Clique/[1]: Tiro FPS | [2..4]: Cartas/Itens | Espaço: Turno | C: Sair"
+		"COMBATE 1v%d (WASD travado) | Clique/[1]: Tiro | [2..4]: Cartas | [I]: Itens | Espaço: Turno | C: Sair"
+		% count
 	)
 
 
 func _stop_test_encounter() -> void:
 	_clear_enemy_targets()
+	if roguelike_hud != null:
+		roguelike_hud.close_all_modals()
 	if combat_manager != null:
 		combat_manager.stop_combat()
 	if combat_hud != null:
@@ -335,42 +553,54 @@ func _sync_enemy_targets() -> void:
 
 func _spawn_investigables_for_scene(scene_id: String) -> void:
 	_clear_investigables()
-	if scene_id != SCENE_TEST_ROOM:
-		return
 
-	_add_investigable({
-		"investigable_id": "obj_mycelium",
-		"display_name": "Amostra de Micélio",
-		"interaction_kind": "clue",
-		"clue_id": "mycelium_sample",
-		"passive_skill_id": "encyclopedia",
-		"passive_difficulty": 8,
-		"passive_note": "Esporos da cepa Cordyceps-M — inflamam rapidamente em contato com álcool.",
-		"color": Color(0.84, 0.72, 0.24),
-		"size": Vector3(0.65, 0.65, 0.65),
-	}, Vector3(-4.2, 0.0, 1.0))
+	if scene_id == SCENE_TEST_ROOM:
+		_add_investigable({
+			"investigable_id": "obj_mycelium",
+			"display_name": "Amostra de Micélio",
+			"interaction_kind": "clue",
+			"clue_id": "mycelium_sample",
+			"passive_skill_id": "encyclopedia",
+			"passive_difficulty": 8,
+			"passive_note": "Esporos da cepa Cordyceps-M — inflamam rapidamente em contato com álcool.",
+			"color": Color(0.84, 0.72, 0.24),
+			"size": Vector3(0.65, 0.65, 0.65),
+		}, Vector3(-4.2, 0.0, 1.0))
 
-	_add_investigable({
-		"investigable_id": "obj_torn_note",
-		"display_name": "Bilhete Rasgado",
-		"interaction_kind": "clue",
-		"clue_id": "torn_note",
-		"passive_skill_id": "logic",
-		"passive_difficulty": 8,
-		"passive_note": "A caligrafia trêmula foi escrita às pressas, pouco antes da evacuação.",
-		"color": Color(0.32, 0.66, 0.78),
-		"size": Vector3(0.65, 0.65, 0.65),
-	}, Vector3(4.2, 0.0, 1.0))
+		_add_investigable({
+			"investigable_id": "obj_torn_note",
+			"display_name": "Bilhete Rasgado",
+			"interaction_kind": "clue",
+			"clue_id": "torn_note",
+			"passive_skill_id": "logic",
+			"passive_difficulty": 8,
+			"passive_note": "A caligrafia trêmula foi escrita às pressas, pouco antes da evacuação.",
+			"color": Color(0.32, 0.66, 0.78),
+			"size": Vector3(0.65, 0.65, 0.65),
+		}, Vector3(4.2, 0.0, 1.0))
 
-	_add_investigable({
-		"investigable_id": "npc_survivor",
-		"display_name": "Sobrevivente Assustado",
-		"interaction_kind": "dialogue",
-		"color": Color(0.46, 0.54, 0.84),
-		"size": Vector3(0.8, 1.7, 0.6),
-	}, Vector3(0.0, 0.0, -4.5))
+		_add_investigable({
+			"investigable_id": "npc_survivor",
+			"display_name": "Sobrevivente Assustado",
+			"interaction_kind": "dialogue",
+			"color": Color(0.46, 0.54, 0.84),
+			"size": Vector3(0.8, 1.7, 0.6),
+		}, Vector3(0.0, 0.0, -4.5))
+	elif DungeonTypes.is_procedural_room_id(scene_id) and active_dungeon.has("rooms"):
+		var rooms: Dictionary = active_dungeon["rooms"] as Dictionary
+		if rooms.has(scene_id) and not _looted_proc_rooms.has(scene_id):
+			var room_data: Dictionary = rooms[scene_id] as Dictionary
+			var rtype: int = int(room_data.get("room_type", DungeonTypes.RoomType.EXPLORATION))
+			if rtype != DungeonTypes.RoomType.SAFE_HUB:
+				_add_investigable({
+					"investigable_id": "loot_" + scene_id,
+					"display_name": "Caixa de Suprimentos",
+					"interaction_kind": "loot",
+					"color": Color(0.88, 0.68, 0.22),
+					"size": Vector3(0.8, 0.6, 0.6),
+				}, Vector3(-3.2, 0.0, -1.5))
 
-	_set_investigables_enabled(combat_manager == null or not combat_manager.is_active())
+	_set_investigables_enabled(not _is_combat_ui_open())
 
 
 func _add_investigable(config: Dictionary, pos: Vector3) -> void:
@@ -399,7 +629,7 @@ func _set_investigables_enabled(enabled: bool) -> void:
 
 
 func _on_interact_pressed() -> void:
-	if _is_combat_ui_open() or investigation_hud.is_modal_open():
+	if _is_combat_ui_open() or _is_any_modal_open():
 		return
 
 	_last_interaction_result = InteractionCaster.cast_from_camera(
@@ -419,6 +649,10 @@ func _on_interact_pressed() -> void:
 
 	if target.interaction_kind == "dialogue":
 		dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
+		return
+
+	if target.interaction_kind == "loot":
+		_collect_room_loot(scene_router.get_current_scene_id(), target)
 		return
 
 	# Objeto de pista: adiciona ao diário e executa checagem passiva opcional.
@@ -443,14 +677,100 @@ func _on_interact_pressed() -> void:
 	hud.set_status_message(msg)
 
 
+func _collect_room_loot(room_id: String, chest_node: InvestigableObject3D) -> void:
+	if _looted_proc_rooms.has(room_id) or not active_dungeon.has("rooms"):
+		return
+	var rooms: Dictionary = active_dungeon["rooms"] as Dictionary
+	if not rooms.has(room_id):
+		return
+
+	var room_data: Dictionary = rooms[room_id] as Dictionary
+	var rtype: int = int(room_data.get("room_type", DungeonTypes.RoomType.EXPLORATION))
+	var loot_seed: int = int(room_data.get("loot_seed", 1))
+	var drop_count: int = 2 if (rtype == DungeonTypes.RoomType.LOOT_CHAMBER or rtype == DungeonTypes.RoomType.BOSS_LAIR) else 1
+	var drops: Array[Dictionary] = LootTable.roll_room_loot(rtype, loot_seed, drop_count)
+
+	var names: Array[String] = []
+	for drop: Dictionary in drops:
+		var item_id: String = str(drop["item_id"])
+		var qty: int = int(drop["quantity"])
+		var add_res: Dictionary = inventory_manager.add_item(item_id, qty)
+		if bool(add_res.get("ok", false)):
+			var def: ItemData = inventory_manager.get_item_definition(item_id)
+			names.append("%s x%d" % [def.display_name if def != null else item_id, qty])
+
+	_looted_proc_rooms.append(room_id)
+	chest_node.set_interaction_enabled(false)
+	chest_node.visible = false
+	investigation_hud.update_interaction_prompt({})
+	_refresh_roguelike_ui()
+	hud.set_status_message("Suprimentos coletados: %s" % ", ".join(PackedStringArray(names)))
+
+
 func _on_journal_toggle_pressed() -> void:
+	# Ressalva 4: bloqueado durante combate (incluindo VICTORY/DEFEAT) ou diálogo ativo.
 	if _is_combat_ui_open() or dialogue_engine.is_active():
 		return
 	var next_visible: bool = not bool(investigation_hud.get_displayed_state()["journal_visible"])
 	if next_visible:
+		roguelike_hud.close_all_modals()
 		_refresh_journal_ui()
 	investigation_hud.set_journal_visible(next_visible)
 	_sync_player_locks_and_cursor()
+
+
+func _on_inventory_toggle_pressed() -> void:
+	# Ressalva 4: permitido fora de combate OU em combate durante PLAYER_TURN; bloqueado em diálogo/ENEMY_TURN/VICTORY/DEFEAT.
+	if dialogue_engine.is_active():
+		return
+	var cstate: int = combat_manager.get_state()
+	if cstate != CombatTypes.CombatState.INACTIVE and cstate != CombatTypes.CombatState.PLAYER_TURN:
+		return
+
+	var next_visible: bool = not bool(roguelike_hud.get_displayed_state()["inventory_visible"])
+	if next_visible:
+		investigation_hud.set_journal_visible(false)
+		_refresh_roguelike_ui()
+	roguelike_hud.set_inventory_visible(next_visible)
+	_sync_player_locks_and_cursor()
+
+
+func _on_map_toggle_pressed() -> void:
+	# Ressalva 4: bloqueado durante combate (todos estados) ou diálogo ativo.
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
+	var next_visible: bool = not bool(roguelike_hud.get_displayed_state()["map_visible"])
+	if next_visible:
+		investigation_hud.set_journal_visible(false)
+		_refresh_roguelike_ui()
+	roguelike_hud.set_map_visible(next_visible)
+	_sync_player_locks_and_cursor()
+
+
+func _on_use_inventory_item_requested(item_id: String) -> void:
+	var result: Dictionary = {}
+	if combat_manager.get_state() == CombatTypes.CombatState.PLAYER_TURN:
+		var aimed_id: String = _get_valid_aimed_enemy_id()
+		result = inventory_manager.use_item_in_combat(item_id, combat_manager, aimed_id)
+	elif combat_manager.get_state() == CombatTypes.CombatState.INACTIVE:
+		result = inventory_manager.use_item_in_world(item_id, player_stats)
+	else:
+		result = {"ok": false, "error": "CANNOT_USE_ITEM_NOW"}
+
+	if bool(result.get("ok", false)):
+		roguelike_hud.set_inventory_feedback("Item usado: %s" % str(result["data"]["display_name"]))
+		_refresh_roguelike_ui()
+	else:
+		roguelike_hud.set_inventory_feedback("Não foi possível usar: %s" % str(result.get("error", "")))
+
+
+func _on_combine_inventory_items_requested(item_a_id: String, item_b_id: String) -> void:
+	var result: Dictionary = inventory_manager.combine_items(item_a_id, item_b_id)
+	if bool(result.get("ok", false)):
+		roguelike_hud.set_inventory_feedback("Criado: %s!" % str(result["data"]["result_display_name"]))
+		_refresh_roguelike_ui()
+	else:
+		roguelike_hud.set_inventory_feedback("Sem receita para esses itens (%s)." % str(result.get("error", "")))
 
 
 func _on_dialogue_choice_selected(option_index: int) -> void:
@@ -464,6 +784,8 @@ func _on_dialogue_close_requested() -> void:
 
 
 func _on_dialogue_updated(snapshot: Dictionary) -> void:
+	if roguelike_hud != null:
+		roguelike_hud.close_all_modals()
 	investigation_hud.update_dialogue_from_snapshot(snapshot)
 	_sync_player_locks_and_cursor()
 
@@ -485,11 +807,13 @@ func _on_deduction_combine_requested(clue_a_id: String, clue_b_id: String) -> vo
 		investigation_hud.set_journal_feedback("Essas pistas não formam uma dedução válida (%s)." % str(result["error"]))
 
 
-func _close_investigation_modals() -> void:
+func _close_all_modals() -> void:
 	if dialogue_engine != null and dialogue_engine.is_active():
 		dialogue_engine.end_dialogue()
 	if investigation_hud != null:
 		investigation_hud.close_all_modals()
+	if roguelike_hud != null:
+		roguelike_hud.close_all_modals()
 	_sync_player_locks_and_cursor()
 
 
@@ -498,14 +822,13 @@ func _is_combat_ui_open() -> bool:
 
 
 ## Sincroniza travas do PlayerController e modo do cursor conforme estado atual:
-## - Modal aberto (Diálogo/Diário): trava WASD + pausa câmera + cursor VISÍVEL.
-## - Combate aberto (inclui VICTORY/DEFEAT até encerrar com C): trava WASD + câmera FPS LIVRE.
+## - Qualquer modal aberto (Diálogo/Diário/Inventário/Mapa): trava WASD + pausa câmera + cursor VISÍVEL.
+## - Combate aberto (inclui VICTORY/DEFEAT): trava WASD + câmera FPS LIVRE (se Inventário fechado).
 ## - Exploração livre: WASD e câmera FPS livres + cursor capturado no PC.
 func _sync_player_locks_and_cursor() -> void:
 	if player == null:
 		return
-	var modal_open: bool = investigation_hud != null and investigation_hud.is_modal_open()
-	# Causa raiz (fix): VICTORY/DEFEAT ainda exibem CombatHUD; manter trava até sair do encontro impede andar com HP 0 ou sobrepor modais.
+	var modal_open: bool = _is_any_modal_open()
 	var in_combat: bool = _is_combat_ui_open()
 
 	if modal_open:
@@ -525,19 +848,45 @@ func _on_journal_data_changed(_arg: Variant = null) -> void:
 	_refresh_journal_ui()
 
 
+func _on_inventory_data_changed(_arg: Variant = null) -> void:
+	_refresh_roguelike_ui()
+
+
 func _refresh_journal_ui() -> void:
 	if investigation_hud != null and mental_skills != null and investigation_journal != null and player_stats != null:
 		investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity)
 
 
+func _refresh_roguelike_ui() -> void:
+	if roguelike_hud == null:
+		return
+	var in_player_turn: bool = combat_manager != null and combat_manager.get_state() == CombatTypes.CombatState.PLAYER_TURN
+	roguelike_hud.update_inventory(inventory_manager, in_player_turn)
+	var cur_id: String = scene_router.get_current_scene_id() if scene_router != null else ""
+	roguelike_hud.update_map(active_dungeon, cur_id, _visited_proc_rooms, _looted_proc_rooms)
+
+
+func _get_valid_aimed_enemy_id() -> String:
+	var aimed_id: String = (
+		str(_last_aim_result.get("enemy_id", ""))
+		if bool(_last_aim_result.get("hit", false))
+		else ""
+	)
+	if not aimed_id.is_empty():
+		var aimed_enemy: CombatEnemy = combat_manager.get_enemy_by_id(aimed_id)
+		if aimed_enemy == null or not aimed_enemy.is_alive():
+			return ""
+	return aimed_id
+
+
 func _on_primary_fire_pressed() -> void:
-	if not combat_manager.is_active():
+	if not combat_manager.is_active() or _is_any_modal_open():
 		return
 	_on_combat_card_pressed(0)
 
 
 func _on_combat_card_pressed(slot_index: int) -> void:
-	if not combat_manager.is_active():
+	if not combat_manager.is_active() or _is_any_modal_open():
 		return
 	var card: CombatCard = combat_manager.get_card_by_index(slot_index)
 	if card == null:
@@ -552,17 +901,7 @@ func _on_combat_card_pressed(slot_index: int) -> void:
 		)
 		result = combat_manager.execute_fps_shot(slot_index, _last_aim_result)
 	else:
-		var aimed_id: String = (
-			str(_last_aim_result.get("enemy_id", ""))
-			if bool(_last_aim_result.get("hit", false))
-			else ""
-		)
-		# Causa raiz (fix 75a046e): descarta alvo obsoleto já abatido em _last_aim_result.
-		if not aimed_id.is_empty():
-			var aimed_enemy: CombatEnemy = combat_manager.get_enemy_by_id(aimed_id)
-			if aimed_enemy == null or not aimed_enemy.is_alive():
-				aimed_id = ""
-		result = combat_manager.play_card(slot_index, aimed_id)
+		result = combat_manager.play_card(slot_index, _get_valid_aimed_enemy_id())
 
 	if not result["ok"]:
 		hud.set_status_message("Ação bloqueada: %s" % str(result["error"]))
@@ -571,17 +910,26 @@ func _on_combat_card_pressed(slot_index: int) -> void:
 func _on_end_turn_pressed() -> void:
 	if not combat_manager.is_active():
 		return
+	# Ressalva 4: fecha Inventário ao encerrar o turno do jogador.
+	if roguelike_hud != null and roguelike_hud.is_modal_open():
+		roguelike_hud.close_all_modals()
+		_sync_player_locks_and_cursor()
 	combat_manager.end_player_turn()
 
 
 func _on_combat_snapshot_updated(snapshot: Dictionary) -> void:
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
+	_refresh_roguelike_ui()
 
 
-func _on_combat_turn_changed(_state: int, _turn_number: int, snapshot: Dictionary) -> void:
+func _on_combat_turn_changed(state: int, _turn_number: int, snapshot: Dictionary) -> void:
+	if state != CombatTypes.CombatState.PLAYER_TURN and roguelike_hud != null:
+		roguelike_hud.close_all_modals()
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
+	_refresh_roguelike_ui()
+	_sync_player_locks_and_cursor()
 
 
 func _on_combat_action_resolved(result: Dictionary) -> void:
@@ -589,11 +937,19 @@ func _on_combat_action_resolved(result: Dictionary) -> void:
 	combat_hud.update_from_snapshot(result["snapshot"] as Dictionary)
 
 
-func _on_combat_ended(_victory: bool, snapshot: Dictionary) -> void:
+func _on_combat_ended(victory: bool, snapshot: Dictionary) -> void:
+	# Ressalva 4: fecha Inventário automaticamente ao entrar em VICTORY/DEFEAT.
+	if roguelike_hud != null:
+		roguelike_hud.close_all_modals()
+	if victory:
+		var cur_id: String = scene_router.get_current_scene_id()
+		if DungeonTypes.is_procedural_room_id(cur_id) and not _cleared_proc_rooms.has(cur_id):
+			_cleared_proc_rooms.append(cur_id)
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
-	# Causa raiz (fix): mantém objetos investigáveis desligados até o jogador encerrar a tela de VICTORY/DEFEAT.
+	# Causa raiz (fix 69ac109): mantém investigáveis desligados até sair de VICTORY/DEFEAT.
 	_set_investigables_enabled(false)
+	_refresh_roguelike_ui()
 	_sync_player_locks_and_cursor()
 
 
@@ -609,9 +965,18 @@ func _update_status_for_room(room_id: String) -> void:
 		var sz: Vector2 = _viewport.get_visible_rect().size
 		viewport_info = " | %dx%d" % [int(sz.x), int(sz.y)]
 	hud.set_status_message(
-		"Sala: %s%s | WASD: Mover | E: Examinar | J: Diário | C: Combate | Tab: Sala | F5/F6: Save/Load"
+		"Sala: %s%s | WASD: Mover | E: Interagir | I: Inventário | M: Mapa | J: Diário | C: Combate | F5/F6: Save/Load"
 		% [room_id, viewport_info]
 	)
+
+
+func _to_typed_string_array(raw: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if raw is Array:
+		for item: Variant in (raw as Array):
+			if item is String and not (item as String).is_empty():
+				out.append(item as String)
+	return out
 
 
 func _is_headless() -> bool:
