@@ -780,10 +780,14 @@ func _on_use_inventory_item_requested(item_id: String) -> void:
 	else:
 		result = {"ok": false, "error": "CANNOT_USE_ITEM_NOW"}
 
+	# Causa raiz (fix): se o item encerrou o combate (VICTORY), _on_combat_ended() já fechou e limpou
+	# o modal de Inventário; evita gravar texto obsoleto em um painel já fechado.
+	var inv_still_open: bool = bool(roguelike_hud.get_displayed_state()["inventory_visible"])
 	if bool(result.get("ok", false)):
-		roguelike_hud.set_inventory_feedback("Item usado: %s" % str(result["data"]["display_name"]))
+		if inv_still_open:
+			roguelike_hud.set_inventory_feedback("Item usado: %s" % str(result["data"]["display_name"]))
 		_refresh_roguelike_ui()
-	else:
+	elif inv_still_open:
 		roguelike_hud.set_inventory_feedback("Não foi possível usar: %s" % str(result.get("error", "")))
 
 

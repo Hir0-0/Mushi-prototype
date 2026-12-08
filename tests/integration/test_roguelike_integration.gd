@@ -196,6 +196,29 @@ func test_reentering_active_dungeon_from_fixed_room_preserves_progress() -> void
 	assert_true(neighbor_line.contains("Saqueada"), "Estado Saqueada deve permanecer preservado após voltar de test_room.")
 
 
+func test_lethal_combat_item_does_not_leave_stale_feedback_on_closed_inventory() -> void:
+	var low_hp_enemy: CombatEnemy = CombatEnemy.create_sporling_worker("lethal_test_enemy")
+	low_hp_enemy.hp = 10
+	_main._start_combat_with_enemies([low_hp_enemy])
+	_main.inventory_manager.add_item("molotov_improvised", 1)
+
+	_main.unified_input.inventory_toggle_pressed.emit()
+	assert_true(bool(_main.roguelike_hud.get_displayed_state()["inventory_visible"]))
+
+	# Usa item letal no inimigo -> combate encerra em VICTORY e fecha o modal de Inventário.
+	assert_true(_main.roguelike_hud.press_use_item_button("molotov_improvised"))
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.VICTORY)
+	assert_eq(_main.inventory_manager.get_item_count("molotov_improvised"), 0)
+
+	var hud_state: Dictionary = _main.roguelike_hud.get_displayed_state()
+	assert_false(bool(hud_state["inventory_visible"]), "Modal de Inventário deve fechar ao entrar em VICTORY.")
+	assert_eq(
+		str(hud_state["inventory_feedback"]),
+		"",
+		"Usar item letal não deve gravar feedback obsoleto no modal de Inventário já fechado."
+	)
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
