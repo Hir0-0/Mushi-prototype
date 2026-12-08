@@ -1,16 +1,28 @@
 class_name SaveSchemaMigrator
 extends RefCounted
 
-## Pipeline dedicado de migração versionada de schema de save (Issue #5).
+## Pipeline dedicado de migração versionada de schema de save (v1 -> v2 -> v3).
 ##
 ## Princípios REA aplicados:
-## - Dono único da evolução de schema (v1 -> v2 -> ...), sem poluir SaveManager ou UI.
+## - Dono único da evolução de schema, sem poluir SaveManager ou UI.
 ## - Fail-closed: valida tipos estritos antes de promover qualquer versão e nunca faz downgrade.
-## - Em Godot, JSON.parse() retorna inteiros como float (ex.: 1.0); por isso inteiros são
-##   validados aceitando int ou float finito com parte fracionária zero (rejeitando 1.5, NaN, INF).
+## - Em Godot, JSON.parse() retorna inteiros como float (ex.: 1.0, 2.0, 3.0); por isso inteiros
+##   são validados aceitando int ou float finito com parte fracionária zero (rejeitando 1.5, NaN, INF).
 
 const MIN_SUPPORTED_VERSION: int = 1
-const TARGET_SCHEMA_VERSION: int = 2
+const TARGET_SCHEMA_VERSION: int = 3
+
+
+## Retorna o estado padrão seguro de roguelike_state para saves v3 sem masmorra ativa.
+static func default_roguelike_state() -> Dictionary:
+	return {
+		"seed": 0,
+		"room_count": DungeonGenerator.DEFAULT_ROOM_COUNT,
+		"step_counter": 0,
+		"visited_rooms": [],
+		"looted_rooms": [],
+		"cleared_rooms": [],
+	}
 
 
 ## Valida se um valor vindo de JSON representa um número inteiro finito (int ou float exato).
@@ -37,7 +49,7 @@ static func is_primitive_flag_value(value: Variant) -> bool:
 	return (value is bool) or (value is String) or is_finite_number(value)
 
 
-## Executa o pipeline sequencial de migração até TARGET_SCHEMA_VERSION sem mutar a entrada.
+## Executa o pipeline sequencial de migração (v1 -> v2 -> v3) sem mutar a entrada.
 ## Retorna { "ok": bool, "error": String, "data": Dictionary, "migrated_from": int }.
 static func migrate_to_latest(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
@@ -63,6 +75,8 @@ static func migrate_to_latest(raw: Variant) -> Dictionary:
 		match current_version:
 			1:
 				step_result = _migrate_v1_to_v2(working)
+			2:
+				step_result = _migrate_v2_to_v3(working)
 			_:
 				return _fail("MISSING_MIGRATOR_FOR_VERSION:" + str(current_version))
 
@@ -121,9 +135,47 @@ static func validate_base_v1_fields(dict: Dictionary) -> Dictionary:
 	}
 
 
-## Passo de migração v1 -> v2:
-## Garante que o payload v1 é íntegro antes de promover a versão e injeta defaults seguros
-## para os novos campos de investigação/diálogo (skills, clues, deductions, dialogue_flags).
+## Valida estritamente os campos introduzidos na v2 (skills, clues, deductions, dialogue_flags).
+static func validate_v2_fields(dict: Dictionary) -> Dictionary:
+	var v2_required: Array[String] = ["skills", "clues", "deductions", "dialogue_flags"]
+	for key: String in v2_required:
+		if not dict.has(key):
+			return _fail("MISSING_FIELD:" + key)
+
+	# skills: Dictionary com chaves String não vazias e níveis inteiros finitos.
+	if not (dict["skills"] is Dictionary):
+		return _fail("INVALID_SKILLS_PAYLOAD")
+	var skills_dict: Dictionary = dict["skills"] as Dictionary
+	for sk_key: Variant in skills_dict.keys():
+		if not (sk_key is String) or (sk_key as String).is_empty():
+			return _fail("INVALID_SKILLS_PAYLOAD")
+		if not is_integer_number(skills_dict[sk_key]):
+			return _fail("INVALID_SKILLS_PAYLOAD")
+
+	# clues e deductions: Array apenas de Strings não vazias.
+	if not _is_non_empty_string_array(dict["clues"]):
+		return _fail("INVALID_CLUES_PAYLOAD")
+	if not _is_non_empty_string_array(dict["deductions"]):
+		return _fail("INVALID_DEDUCTIONS_PAYLOAD")
+
+	# dialogue_flags: Dictionary com chaves String não vazias e apenas valores primitivos.
+	if not (dict["dialogue_flags"] is Dictionary):
+		return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
+	var flags_dict: Dictionary = dict["dialogue_flags"] as Dictionary
+	for f_key: Variant in flags_dict.keys():
+		if not (f_key is String) or (f_key as String).is_empty():
+			return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
+		if not is_primitive_flag_value(flags_dict[f_key]):
+			return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
+
+	return {
+		"ok": true,
+		"error": "",
+		"data": dict,
+	}
+
+
+## Passo de migração v1 -> v2 (preserva comportamento integral da Issue #5).
 static func _migrate_v1_to_v2(payload_v1: Dictionary) -> Dictionary:
 	var base_check: Dictionary = validate_base_v1_fields(payload_v1)
 	if not bool(base_check.get("ok", false)):
@@ -145,6 +197,40 @@ static func _migrate_v1_to_v2(payload_v1: Dictionary) -> Dictionary:
 		"error": "",
 		"data": migrated,
 	}
+
+
+## Passo de migração v2 -> v3 (Ciclo 4):
+## Valida integralmente v1 + v2 antes de promover e injeta defaults seguros para inventory e roguelike_state.
+static func _migrate_v2_to_v3(payload_v2: Dictionary) -> Dictionary:
+	var base_check: Dictionary = validate_base_v1_fields(payload_v2)
+	if not bool(base_check.get("ok", false)):
+		return base_check
+
+	var v2_check: Dictionary = validate_v2_fields(payload_v2)
+	if not bool(v2_check.get("ok", false)):
+		return v2_check
+
+	var migrated: Dictionary = payload_v2.duplicate(true)
+	if not migrated.has("inventory"):
+		migrated["inventory"] = {}
+	if not migrated.has("roguelike_state"):
+		migrated["roguelike_state"] = default_roguelike_state()
+
+	migrated["schema_version"] = 3
+	return {
+		"ok": true,
+		"error": "",
+		"data": migrated,
+	}
+
+
+static func _is_non_empty_string_array(raw: Variant) -> bool:
+	if not (raw is Array):
+		return false
+	for item: Variant in (raw as Array):
+		if not (item is String) or (item as String).is_empty():
+			return false
+	return true
 
 
 static func _fail(error_code: String) -> Dictionary:

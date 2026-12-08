@@ -1,10 +1,10 @@
 class_name SaveSlotData
 extends RefCounted
 
-## Estrutura serializável que representa o estado salvo em um slot específico (Schema v2).
+## Estrutura serializável que representa o estado salvo em um slot específico (Schema v3).
 ##
 ## Princípio REA: valida os dados na fronteira de entrada (from_dict) usando SaveSchemaMigrator
-## para migrar saves legados (v1 -> v2) de forma fail-closed antes de construir o objeto.
+## para migrar saves legados (v1 -> v2 -> v3) de forma fail-closed antes de construir o objeto.
 
 const CURRENT_SCHEMA_VERSION: int = SaveSchemaMigrator.TARGET_SCHEMA_VERSION
 
@@ -21,8 +21,12 @@ var clues: Array[String] = []
 var deductions: Array[String] = []
 var dialogue_flags: Dictionary = {}
 
+# Campos aditivos do Schema v3 (Ciclo 4 — Inventário persistente e estado procedural).
+var inventory: Dictionary = {}
+var roguelike_state: Dictionary = SaveSchemaMigrator.default_roguelike_state()
 
-## Converte os dados do slot em um dicionário pronto para serialização JSON (Schema v2).
+
+## Converte os dados do slot em um dicionário pronto para serialização JSON (Schema v3).
 func to_dict() -> Dictionary:
 	return {
 		"schema_version": schema_version,
@@ -39,48 +43,46 @@ func to_dict() -> Dictionary:
 		"clues": clues.duplicate(),
 		"deductions": deductions.duplicate(),
 		"dialogue_flags": dialogue_flags.duplicate(true),
+		"inventory": inventory.duplicate(true),
+		"roguelike_state": roguelike_state.duplicate(true),
 	}
 
 
-## Valida, migra (v1 -> v2 quando aplicável) e reconstrói SaveSlotData a partir de um JSON.
+## Valida, migra (v1 -> v2 -> v3 quando aplicável) e reconstrói SaveSlotData a partir de um JSON.
 ## Retorna { "ok": bool, "error": String, "data": SaveSlotData }.
 static func from_dict(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
 		return _fail("INVALID_PAYLOAD_TYPE")
 
-	# 1) Migra payloads suportados (ex.: v1 -> v2) de forma fail-closed.
+	# 1) Migra payloads suportados (v1 -> v2 -> v3) de forma fail-closed.
 	var migration: Dictionary = SaveSchemaMigrator.migrate_to_latest(raw)
 	if not bool(migration.get("ok", false)):
 		return _fail(str(migration.get("error", "MIGRATION_FAILED")))
 
 	var dict: Dictionary = migration["data"] as Dictionary
 
-	# 2) Valida estritamente todos os campos base (v1) preservando códigos de erro do hardening 524c296.
+	# 2) Valida estritamente todos os campos base (v1) e de investigação (v2).
 	var base_check: Dictionary = SaveSchemaMigrator.validate_base_v1_fields(dict)
 	if not bool(base_check.get("ok", false)):
 		return _fail(str(base_check.get("error", "INVALID_BASE_PAYLOAD")))
 
-	# 3) Valida estritamente os campos aditivos de v2 (fail-closed contra tipos corrompidos).
-	var v2_required: Array[String] = ["skills", "clues", "deductions", "dialogue_flags"]
-	for key: String in v2_required:
+	var v2_check: Dictionary = SaveSchemaMigrator.validate_v2_fields(dict)
+	if not bool(v2_check.get("ok", false)):
+		return _fail(str(v2_check.get("error", "INVALID_V2_PAYLOAD")))
+
+	# 3) Valida estritamente os campos aditivos de v3 (inventory e roguelike_state).
+	var v3_required: Array[String] = ["inventory", "roguelike_state"]
+	for key: String in v3_required:
 		if not dict.has(key):
 			return _fail("MISSING_FIELD:" + key)
 
-	var skills_parsed: Dictionary = _validate_skills_dict(dict["skills"])
-	if not bool(skills_parsed["ok"]):
-		return _fail(str(skills_parsed["error"]))
+	var inv_parsed: Dictionary = _validate_inventory(dict["inventory"])
+	if not bool(inv_parsed["ok"]):
+		return _fail(str(inv_parsed["error"]))
 
-	var clues_parsed: Dictionary = _validate_string_array(dict["clues"], "INVALID_CLUES_PAYLOAD")
-	if not bool(clues_parsed["ok"]):
-		return _fail(str(clues_parsed["error"]))
-
-	var deductions_parsed: Dictionary = _validate_string_array(dict["deductions"], "INVALID_DEDUCTIONS_PAYLOAD")
-	if not bool(deductions_parsed["ok"]):
-		return _fail(str(deductions_parsed["error"]))
-
-	var flags_parsed: Dictionary = _validate_dialogue_flags(dict["dialogue_flags"])
-	if not bool(flags_parsed["ok"]):
-		return _fail(str(flags_parsed["error"]))
+	var rogue_parsed: Dictionary = _validate_roguelike_state(dict["roguelike_state"])
+	if not bool(rogue_parsed["ok"]):
+		return _fail(str(rogue_parsed["error"]))
 
 	# 4) Constrói o objeto tipado após todas as validações passarem.
 	var pos_dict: Dictionary = dict["player_position"] as Dictionary
@@ -95,10 +97,12 @@ static func from_dict(raw: Variant) -> Dictionary:
 		float(pos_dict["z"])
 	)
 	slot.stats = (dict["stats"] as Dictionary).duplicate(true)
-	slot.skills = skills_parsed["data"] as Dictionary
-	slot.clues = clues_parsed["data"] as Array[String]
-	slot.deductions = deductions_parsed["data"] as Array[String]
-	slot.dialogue_flags = flags_parsed["data"] as Dictionary
+	slot.skills = _copy_int_dict(dict["skills"] as Dictionary)
+	slot.clues = _copy_string_array(dict["clues"] as Array)
+	slot.deductions = _copy_string_array(dict["deductions"] as Array)
+	slot.dialogue_flags = (dict["dialogue_flags"] as Dictionary).duplicate(true)
+	slot.inventory = inv_parsed["data"] as Dictionary
+	slot.roguelike_state = rogue_parsed["data"] as Dictionary
 
 	return {
 		"ok": true,
@@ -107,50 +111,93 @@ static func from_dict(raw: Variant) -> Dictionary:
 	}
 
 
-## Valida que skills é um Dictionary com chaves String não vazias e níveis inteiros finitos.
-static func _validate_skills_dict(raw: Variant) -> Dictionary:
+## Valida inventory: chaves String não vazias e quantidades inteiras finitas >= 1.
+static func _validate_inventory(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
-		return _fail("INVALID_SKILLS_PAYLOAD")
+		return _fail("INVALID_INVENTORY_PAYLOAD")
 	var src: Dictionary = raw as Dictionary
 	var clean: Dictionary = {}
-	for key_variant: Variant in src.keys():
-		if not (key_variant is String) or (key_variant as String).is_empty():
-			return _fail("INVALID_SKILLS_PAYLOAD")
-		var val_variant: Variant = src[key_variant]
-		if not SaveSchemaMigrator.is_integer_number(val_variant):
-			return _fail("INVALID_SKILLS_PAYLOAD")
-		clean[key_variant as String] = int(val_variant)
+	for key_var: Variant in src.keys():
+		if not (key_var is String) or (key_var as String).is_empty():
+			return _fail("INVALID_INVENTORY_PAYLOAD")
+		var qty_var: Variant = src[key_var]
+		if not SaveSchemaMigrator.is_integer_number(qty_var) or int(qty_var) < 1:
+			return _fail("INVALID_INVENTORY_PAYLOAD")
+		clean[key_var as String] = int(qty_var)
 	return {"ok": true, "error": "", "data": clean}
 
 
-## Valida que o campo é um Array contendo exclusivamente Strings não vazias.
-static func _validate_string_array(raw: Variant, error_code: String) -> Dictionary:
+## Valida roguelike_state: seed >= 0, step_counter >= 0, room_count opcional >= 0,
+## e arrays de salas visitadas/saqueadas/limpas contendo apenas Strings não vazias.
+static func _validate_roguelike_state(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	var src: Dictionary = raw as Dictionary
+	var required_fields: Array[String] = [
+		"seed",
+		"step_counter",
+		"visited_rooms",
+		"looted_rooms",
+		"cleared_rooms",
+	]
+	for req: String in required_fields:
+		if not src.has(req):
+			return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+
+	if not SaveSchemaMigrator.is_integer_number(src["seed"]) or int(src["seed"]) < 0:
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	if not SaveSchemaMigrator.is_integer_number(src["step_counter"]) or int(src["step_counter"]) < 0:
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+
+	var room_count: int = DungeonGenerator.DEFAULT_ROOM_COUNT
+	if src.has("room_count"):
+		if not SaveSchemaMigrator.is_integer_number(src["room_count"]) or int(src["room_count"]) < 0:
+			return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+		room_count = int(src["room_count"])
+
+	var visited: Dictionary = _parse_string_array(src["visited_rooms"])
+	var looted: Dictionary = _parse_string_array(src["looted_rooms"])
+	var cleared: Dictionary = _parse_string_array(src["cleared_rooms"])
+	if not (bool(visited["ok"]) and bool(looted["ok"]) and bool(cleared["ok"])):
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+
+	return {
+		"ok": true,
+		"error": "",
+		"data": {
+			"seed": int(src["seed"]),
+			"room_count": room_count,
+			"step_counter": int(src["step_counter"]),
+			"visited_rooms": visited["data"],
+			"looted_rooms": looted["data"],
+			"cleared_rooms": cleared["data"],
+		},
+	}
+
+
+static func _parse_string_array(raw: Variant) -> Dictionary:
 	if not (raw is Array):
-		return _fail(error_code)
-	var src: Array = raw as Array
+		return {"ok": false, "data": []}
 	var clean: Array[String] = []
-	for item: Variant in src:
+	for item: Variant in (raw as Array):
 		if not (item is String) or (item as String).is_empty():
-			return _fail(error_code)
+			return {"ok": false, "data": []}
 		clean.append(item as String)
-	return {"ok": true, "error": "", "data": clean}
+	return {"ok": true, "data": clean}
 
 
-## Valida que dialogue_flags possui chaves String não vazias e apenas valores primitivos
-## (bool, número finito ou String — rejeitando null, Array e Dictionary).
-static func _validate_dialogue_flags(raw: Variant) -> Dictionary:
-	if not (raw is Dictionary):
-		return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
-	var src: Dictionary = raw as Dictionary
-	var clean: Dictionary = {}
-	for key_variant: Variant in src.keys():
-		if not (key_variant is String) or (key_variant as String).is_empty():
-			return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
-		var val_variant: Variant = src[key_variant]
-		if not SaveSchemaMigrator.is_primitive_flag_value(val_variant):
-			return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
-		clean[key_variant as String] = val_variant
-	return {"ok": true, "error": "", "data": clean}
+static func _copy_int_dict(src: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for k: Variant in src.keys():
+		out[str(k)] = int(src[k])
+	return out
+
+
+static func _copy_string_array(src: Array) -> Array[String]:
+	var out: Array[String] = []
+	for item: Variant in src:
+		out.append(str(item))
+	return out
 
 
 static func _fail(error_code: String) -> Dictionary:
