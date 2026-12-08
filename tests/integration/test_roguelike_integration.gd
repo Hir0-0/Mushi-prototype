@@ -259,6 +259,19 @@ func test_start_combat_with_empty_enemies_fails_closed_without_locking_player() 
 	assert_false(_main.player.is_movement_locked(), "Falha ao iniciar combate não pode deixar WASD travado.")
 
 
+func test_procedural_loot_chest_displays_loot_label_prefix() -> void:
+	assert_true(bool(_main.start_procedural_dungeon(777, 5)["ok"]))
+	var exits: Dictionary = (_main.active_dungeon["rooms"]["proc_room_0"] as Dictionary)["exits"] as Dictionary
+	var neighbor: String = str(exits.values()[0])
+	assert_true(bool(_main.navigate_to_procedural_room(neighbor)["ok"]))
+
+	assert_eq(_main.investigables_container.get_child_count(), 1)
+	var chest: InvestigableObject3D = _main.investigables_container.get_child(0) as InvestigableObject3D
+	var label_3d: Label3D = chest.find_child("InvestigableLabel3D", true, false) as Label3D
+	assert_not_null(label_3d)
+	assert_eq(label_3d.text, "[LOOT] Caixa de Suprimentos", "Baú de loot 3D deve usar prefixo [LOOT] e não [PISTA].")
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return

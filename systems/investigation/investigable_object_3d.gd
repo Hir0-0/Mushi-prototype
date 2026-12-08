@@ -127,7 +127,12 @@ func _apply_visual_properties() -> void:
 
 	if _label_3d != null:
 		_label_3d.position = Vector3(0.0, object_size.y + 0.35, 0.0)
-		var prefix: String = "[NPC] " if interaction_kind == "dialogue" else "[PISTA] "
+		# Causa raiz (fix): baús com interaction_kind == "loot" caíam no fallback "[PISTA] ".
+		var prefix: String = "[PISTA] "
+		if interaction_kind == "dialogue":
+			prefix = "[NPC] "
+		elif interaction_kind == "loot":
+			prefix = "[LOOT] "
 		_label_3d.text = prefix + display_name
 
 
