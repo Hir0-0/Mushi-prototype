@@ -393,10 +393,14 @@ func navigate_to_procedural_room(target_room_id: String) -> Dictionary:
 		return {"ok": false, "error": "UNKNOWN_PROCEDURAL_ROOM:" + target_room_id, "data": null}
 
 	var current_id: String = scene_router.get_current_scene_id()
-	if DungeonTypes.is_procedural_room_id(current_id) and (active_dungeon["rooms"] as Dictionary).has(current_id):
-		var cur_exits: Dictionary = ((active_dungeon["rooms"] as Dictionary)[current_id] as Dictionary).get("exits", {}) as Dictionary
-		if not cur_exits.values().has(target_room_id):
-			return {"ok": false, "error": "ROOM_NOT_ADJACENT", "data": null}
+	# Causa raiz (fix): exige que o jogador já esteja em uma sala procedural válida antes de
+	# navegar entre salas, impedindo teleporte direto de test_room para BOSS_LAIR sem adjacência.
+	if not DungeonTypes.is_procedural_room_id(current_id) or not (active_dungeon["rooms"] as Dictionary).has(current_id):
+		return {"ok": false, "error": "NOT_IN_PROCEDURAL_DUNGEON", "data": null}
+
+	var cur_exits: Dictionary = ((active_dungeon["rooms"] as Dictionary)[current_id] as Dictionary).get("exits", {}) as Dictionary
+	if not cur_exits.values().has(target_room_id):
+		return {"ok": false, "error": "ROOM_NOT_ADJACENT", "data": null}
 
 	_close_all_modals()
 	var tr: Dictionary = scene_router.transition_to(target_room_id)

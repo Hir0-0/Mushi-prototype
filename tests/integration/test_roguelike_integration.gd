@@ -240,6 +240,18 @@ func test_roguelike_hud_clears_map_feedback_on_switch_and_guards_closed_modals()
 	assert_eq(map_feedback_lbl.text, "", "Alternar do Mapa para Inventário deve limpar feedback obsoleto do Mapa.")
 
 
+func test_navigate_to_procedural_room_rejects_teleport_from_fixed_room() -> void:
+	assert_true(bool(_main.start_procedural_dungeon(777, 6)["ok"]))
+	var boss_room_id: String = str(_main.active_dungeon["boss_room_id"])
+	_main.roguelike_hud.enter_or_exit_dungeon_requested.emit()
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_TEST_ROOM)
+
+	var teleport_res: Dictionary = _main.navigate_to_procedural_room(boss_room_id)
+	assert_false(bool(teleport_res["ok"]), "Não deve permitir teleporte de test_room direto para BOSS_LAIR.")
+	assert_eq(teleport_res["error"], "NOT_IN_PROCEDURAL_DUNGEON")
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_TEST_ROOM)
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
