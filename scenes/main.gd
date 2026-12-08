@@ -517,6 +517,11 @@ func _start_test_encounter() -> void:
 
 
 func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
+	# Causa raiz (fix): valida lista de inimigos e retorno de start_combat() para não travar WASD
+	# nem desativar investigáveis se o encontro falhar ao iniciar.
+	if enemies.is_empty():
+		return
+
 	_close_all_modals()
 	_set_investigables_enabled(false)
 	_clear_enemy_targets()
@@ -524,6 +529,12 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 	# Se o protagonista morreu em um teste anterior, restaura os atributos para novo encontro.
 	if player_stats.hp <= 0:
 		player_stats.apply_dict(PlayerStats.new().to_dict())
+
+	var start_res: Dictionary = combat_manager.start_combat(player_stats, enemies)
+	if not bool(start_res.get("ok", false)):
+		_set_investigables_enabled(true)
+		_sync_player_locks_and_cursor()
+		return
 
 	var count: int = enemies.size()
 	for idx: int in range(count):
@@ -533,10 +544,7 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 		_spawn_enemy_target(enemy, Vector3(x_offset, 0.0, -2.5), tint)
 
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
-	player.set_movement_locked(true)
-	player.set_look_locked(false)
-
-	combat_manager.start_combat(player_stats, enemies)
+	_sync_player_locks_and_cursor()
 	hud.set_status_message(
 		"COMBATE 1v%d (WASD travado) | Clique/[1]: Tiro | [2..4]: Cartas | [I]: Itens | Espaço: Turno | C: Sair"
 		% count

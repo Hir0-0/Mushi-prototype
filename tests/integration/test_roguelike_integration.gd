@@ -252,6 +252,13 @@ func test_navigate_to_procedural_room_rejects_teleport_from_fixed_room() -> void
 	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_TEST_ROOM)
 
 
+func test_start_combat_with_empty_enemies_fails_closed_without_locking_player() -> void:
+	var empty_enemies: Array[CombatEnemy] = []
+	_main._start_combat_with_enemies(empty_enemies)
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.INACTIVE)
+	assert_false(_main.player.is_movement_locked(), "Falha ao iniciar combate não pode deixar WASD travado.")
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
