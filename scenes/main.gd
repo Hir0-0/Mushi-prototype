@@ -319,12 +319,20 @@ func _on_quick_load_pressed() -> void:
 		return
 
 	# 2) Fase de commit transacional: só executa após 100% das validações passarem.
+	var previous_seed: int = _dungeon_seed
+	var previous_room_count: int = int(active_dungeon.get("room_count", 0))
 	_close_all_modals()
 	_stop_test_encounter()
 
 	_apply_dungeon_to_router(candidate_dungeon, saved_seed, rstate)
 
-	if scene_router.get_current_scene_id() != slot.scene_id:
+	# Causa raiz (fix): se a seed ou o número de salas procedurais mudou, o mesmo proc_room_* tem
+	# portas/paleta diferentes e precisa reconstruir a geometria 3D em WorldContainer.
+	var procedural_graph_changed: bool = (
+		DungeonTypes.is_procedural_room_id(slot.scene_id)
+		and (previous_seed != saved_seed or previous_room_count != int(candidate_dungeon.get("room_count", 0)))
+	)
+	if scene_router.get_current_scene_id() != slot.scene_id or procedural_graph_changed:
 		var transition_result: Dictionary = scene_router.transition_to(slot.scene_id)
 		if not transition_result["ok"]:
 			hud.set_status_message("Falha ao carregar Slot %d (%s)." % [QUICK_SAVE_SLOT, str(transition_result["error"])])

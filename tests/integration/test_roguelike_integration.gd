@@ -137,6 +137,31 @@ func test_transactional_v3_quick_save_and_quick_load_fail_closed() -> void:
 	assert_string_contains(str(_main.hud.get_displayed_values()["status_text"]), "UNKNOWN_SCENE_ID")
 
 
+func test_quick_load_same_proc_room_id_different_seed_rebuilds_3d_room() -> void:
+	# 1) Inicia masmorra seed 777 em proc_room_0 e salva via F5.
+	assert_true(bool(_main.start_procedural_dungeon(777, 5)["ok"]))
+	assert_eq(_main.scene_router.get_current_scene_id(), "proc_room_0")
+	_main.unified_input.quick_save_pressed.emit()
+
+	# 2) Troca para seed diferente (4201, 6 salas), permanecendo em proc_room_0.
+	assert_true(bool(_main.start_procedural_dungeon(4201, 6)["ok"]))
+	assert_eq(_main.scene_router.get_current_scene_id(), "proc_room_0")
+	var seed_4201_node: Node = _main.scene_router.get_current_scene_node()
+	assert_not_null(seed_4201_node)
+
+	# 3) Quick-load (F6) do save da seed 777 em proc_room_0 deve reconstruir o nó 3D da sala.
+	_main.unified_input.quick_load_pressed.emit()
+	assert_eq(int(_main.active_dungeon.get("seed", 0)), 777)
+	assert_eq(_main.scene_router.get_current_scene_id(), "proc_room_0")
+	var reloaded_node: Node = _main.scene_router.get_current_scene_node()
+	assert_not_null(reloaded_node)
+	assert_ne(
+		reloaded_node.get_instance_id(),
+		seed_4201_node.get_instance_id(),
+		"Quick-load para o mesmo proc_room_* de outra seed deve reconstruir a geometria 3D."
+	)
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
