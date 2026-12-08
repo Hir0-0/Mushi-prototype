@@ -34,7 +34,7 @@ Estes são os **5 arquivos de placeholder** atualmente existentes em `assets/pla
 
 ---
 
-## 2. Placeholders Procedurais (Sem Arquivo em `assets/`) — Ciclos 1, 2 e 3
+## 2. Placeholders Procedurais (Sem Arquivo em `assets/`) — Ciclos 1, 2, 3 e 4
 
 Os elementos abaixo ainda são construídos 100% via código pelo chat **Engenheiro** (não possuem arquivo de placeholder em `assets/`). Assim que o chat **Engenheiro** introduzir arquivos placeholder para eles, rode `update_manifest` no chat de Assets para catalogá-los e enviá-los ao Drive.
 
@@ -44,8 +44,9 @@ Os elementos abaixo ainda são construídos 100% via código pelo chat **Engenhe
 | Mira central `ColorRect` 6x6 | `ui/game_hud.gd` | Quadrado branco centralizado | Sprite de retículo dinâmico (exploração vs mira FPS de combate) |
 | Caixas 3D `BodyHitbox` + `WeakPointHitbox` | `systems/combat/enemy_target_3d.gd` | Tronco colorido + cubo laranja emissivo no topo + `Label3D` | Modelos 3D/sprites dos infectados insetoides (*Operário Esporulado*, *Carapaça Espreitadora*) com ponto fraco anatômico |
 | Botões de carta/ação via `Button` padrão | `ui/combat_hud.gd` | Barra textual de ações (`[1]..[4]` e `Passar Turno`) | Cartas ilustradas com ícones elementais, custo de AP/Stamina e SFX de clique/disparo |
-| Caixas 3D `InvestigableObject3D` + `Label3D` | `systems/investigation/investigable_object_3d.gd` | Blocos coloridos com emissão leve representando pistas (*Amostra de Micélio*, *Bilhete Rasgado*) e NPC (*Sobrevivente Assustado*) | Modelos 3D/sprites de objetos investigáveis e modelo/retrato do NPC sobrevivente |
+| Caixas 3D `InvestigableObject3D` + `Label3D` | `systems/investigation/investigable_object_3d.gd` | Blocos coloridos com emissão leve representando pistas (*Amostra de Micélio*, *Bilhete Rasgado*), baús de suprimentos e NPC (*Sobrevivente Assustado*) | Modelos 3D/sprites de objetos investigáveis, caixas de loot e modelo/retrato do NPC sobrevivente |
 | Painéis de Diálogo, 12 Skills e Dedução | `ui/investigation_hud.gd` | Painéis `StyleBoxFlat` e botões textuais com `FOCUS_NONE` | Layout ilustrado de diário noir, 12 ícones das skills mentais e retratos de diálogo |
+| Salas procedurais 3D + Painéis de Inventário/Mapa | `systems/roguelike/procedural_room_builder.gd`, `ui/roguelike_hud.gd` | Salas com variação cromática por `RoomType`, portas com `Label3D` e painéis textuais de Inventário/Mapa | Módulos arquitetônicos temáticos por bioma/sala, ícones dos itens do inventário e minimapa ilustrado |
 
 ---
 

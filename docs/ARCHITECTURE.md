@@ -86,14 +86,14 @@ flowchart TD
 | Diretório | Responsabilidade |
 |---|---|
 | `systems/input/` | Abstração de entrada unificada (mouse/teclado + touch). |
-| `systems/save/` | Persistência multi-slot em JSON (`SaveManager`, `SaveSlotData` v2, `SaveSchemaMigrator` v1→v2). |
+| `systems/save/` | Persistência multi-slot em JSON (`SaveManager`, `SaveSlotData` v3, `SaveSchemaMigrator` v1→v2→v3). |
 | `systems/combat/` | Combate 1vN por AP, deck leve, afinidade elemental, mira FPS (`FpsAimCaster`) e alvos 3D (`EnemyTarget3D`). |
 | `systems/investigation/` | 12 skills mentais (`MentalSkills`), pistas/dedução (`ClueData`, `InvestigationJournal`), objetos 3D (`InvestigableObject3D`) e raycast (`InteractionCaster`). |
-| `systems/roguelike/` | Reservado para Ciclo 4 (geração procedural de salas, encontros, loot). |
+| `systems/roguelike/` | Geração procedural determinística (`DungeonGenerator`, `ProceduralRoomBuilder`), encontros (`EncounterDirector`), loot (`LootTable`) e inventário persistente (`InventoryManager`, `ItemData`). |
 | `systems/dialogue/` | Motor de diálogo ramificado orientado a dados (`DialogueEngine`) e caso demonstrativo (`SampleCaseData`). |
 | `scripts/` | Controladores reutilizáveis (`PlayerController`, `PlayerStats`, `SceneRouter`). |
 | `levels/` | Construtores de salas/ambientes 3D via código (`TestRoomBuilder`). |
-| `ui/` | Interfaces construídas via código (`GameHUD`, `CombatHUD`, `InvestigationHUD`). |
+| `ui/` | Interfaces construídas via código (`GameHUD`, `CombatHUD`, `InvestigationHUD`, `RoguelikeHUD`). |
 | `scenes/` | Ponto de entrada mínimo (`main.tscn` + `main.gd`). |
 | `assets/placeholders/` | Texturas/sprites temporários commitados para fácil substituição futura. |
 | `tests/unit/` e `tests/integration/` | Suítes automatizadas executadas pelo GUT. |
@@ -110,20 +110,20 @@ flowchart TD
 - **Métodos**: `set_hp(int)`, `set_stamina(int)`, `set_sanity(int)`, `set_ap(int)`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`, `PlayerStats.from_dict(Dictionary) -> PlayerStats`.
 
 #### `UnifiedInput` (`systems/input/unified_input.gd`)
-- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)`) e Ciclo 3 (`journal_toggle_pressed`).
+- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)`), Ciclo 3 (`journal_toggle_pressed`) e Ciclo 4 (`inventory_toggle_pressed`, `map_toggle_pressed`).
 - **Métodos**: `get_move_vector() -> Vector2`, `consume_look_delta() -> Vector2`, `inject_move_vector(Vector2)`, `inject_look_delta(Vector2)`, `clear_injected_input()`, `handle_touch_event(InputEvent, float)`, `is_touch_active() -> bool`, `reset_state()`.
 
 #### `SaveManager` (`systems/save/save_manager.gd`) & `SaveSchemaMigrator` (`systems/save/save_schema_migrator.gd`)
 - **Construtor**: `_init(save_dir: String = "user://saves", slot_limit: int = 3)`
 - **Métodos (`SaveManager`)**: `is_valid_slot(int) -> bool`, `get_slot_path(int) -> String`, `slot_exists(int) -> bool`, `save_slot(int, SaveSlotData) -> Dictionary`, `load_slot(int) -> Dictionary`, `delete_slot(int) -> Dictionary`, `list_slots() -> Array[Dictionary]`, `migrate_slot_on_disk(int) -> Dictionary`.
-- **Métodos (`SaveSchemaMigrator`)**: `migrate_to_latest(Variant) -> Dictionary`, `validate_base_v1_fields(Dictionary) -> Dictionary`, `is_integer_number(Variant) -> bool`, `is_finite_number(Variant) -> bool`, `is_primitive_flag_value(Variant) -> bool`.
+- **Métodos (`SaveSchemaMigrator`)**: `migrate_to_latest(Variant) -> Dictionary` (`v1 → v2 → v3`), `validate_base_v1_fields(Dictionary) -> Dictionary`, `validate_v2_fields(Dictionary) -> Dictionary`, `default_roguelike_state() -> Dictionary`, `is_integer_number(Variant) -> bool`, `is_finite_number(Variant) -> bool`, `is_primitive_flag_value(Variant) -> bool`.
 
 #### `PlayerController` (`scripts/player_controller.gd`)
 - **Métodos**: `configure(UnifiedInput, PlayerStats = null)`, `set_movement_locked(bool)`, `is_movement_locked() -> bool`, `set_look_locked(bool)`, `is_look_locked() -> bool`, `ensure_rig_built()`, `step_movement(float)`, `apply_look_delta(Vector2)`, `set_spawn_position(Vector3, float = 0.0)`, `get_camera() -> Camera3D`, `get_pitch_radians() -> float`.
 
 #### `SceneRouter` (`scripts/scene_router.gd`)
 - **Sinais**: `scene_changed(previous_scene_id: String, new_scene_id: String, scene_node: Node)`
-- **Métodos**: `configure(Node)`, `register_scene(String, Callable)`, `has_scene(String) -> bool`, `transition_to(String) -> Dictionary`, `clear_current_scene()`, `get_current_scene_id() -> String`, `get_current_scene_node() -> Node`.
+- **Métodos**: `configure(Node)`, `register_scene(String, Callable)`, `unregister_scene(String) -> bool`, `unregister_scenes_with_prefix(String) -> int`, `has_scene(String) -> bool`, `transition_to(String) -> Dictionary`, `clear_current_scene()`, `get_current_scene_id() -> String`, `get_current_scene_node() -> Node`.
 
 #### `GameHUD` (`ui/game_hud.gd`)
 - **Métodos**: `ensure_ui_built()`, `bind_stats(PlayerStats)`, `update_stats_from_dict(Dictionary)`, `set_status_message(String)`, `set_touch_controls_visible(bool)`, `get_displayed_values() -> Dictionary`.
@@ -142,7 +142,7 @@ flowchart TD
 
 #### `CombatManager` (`systems/combat/combat_manager.gd`)
 - **Sinais**: `combat_started(Dictionary)`, `turn_changed(int, int, Dictionary)`, `action_resolved(Dictionary)`, `combat_ended(bool, Dictionary)`.
-- **Métodos**: `start_combat(PlayerStats, Array[CombatEnemy], Array[CombatCard] = []) -> Dictionary`, `stop_combat()`, `is_active() -> bool`, `get_state() -> int`, `get_turn_number() -> int`, `get_effective_max_ap() -> int`, `get_alive_enemies() -> Array[CombatEnemy]`, `get_enemy_by_id(String) -> CombatEnemy`, `get_deck() -> Array[CombatCard]`, `get_card_by_index(int) -> CombatCard`, `execute_fps_shot(int, Dictionary) -> Dictionary`, `play_card(int, String = "", bool = false) -> Dictionary`, `end_player_turn() -> Dictionary`, `get_state_snapshot() -> Dictionary`.
+- **Métodos**: `start_combat(PlayerStats, Array[CombatEnemy], Array[CombatCard] = []) -> Dictionary`, `stop_combat()`, `is_active() -> bool`, `get_state() -> int`, `get_turn_number() -> int`, `get_effective_max_ap() -> int`, `get_alive_enemies() -> Array[CombatEnemy]`, `get_enemy_by_id(String) -> CombatEnemy`, `get_deck() -> Array[CombatCard]`, `get_card_by_index(int) -> CombatCard`, `execute_fps_shot(int, Dictionary) -> Dictionary`, `play_card(int, String = "", bool = false) -> Dictionary`, `execute_external_card(CombatCard, String = "", bool = false) -> Dictionary`, `end_player_turn() -> Dictionary`, `get_state_snapshot() -> Dictionary`.
 
 #### `EnemyTarget3D` (`systems/combat/enemy_target_3d.gd`) & `FpsAimCaster` (`systems/combat/fps_aim_caster.gd`)
 - `EnemyTarget3D`: `bind_enemy(CombatEnemy, Color)`, `ensure_rig_built()`, `sync_from_enemy()`, `get_body_world_center() -> Vector3`, `get_weak_point_world_center() -> Vector3`.
@@ -165,12 +165,30 @@ flowchart TD
 
 #### `DialogueEngine` (`systems/dialogue/dialogue_engine.gd`)
 - **Sinais**: `dialogue_started(Dictionary)`, `node_entered(Dictionary)`, `check_resolved(Dictionary)`, `dialogue_ended(String, Dictionary)`.
-- **Métodos**: `configure(MentalSkills, PlayerStats, InvestigationJournal = null)`, `start_dialogue(Dictionary) -> Dictionary`, `choose_option(int, int = -1) -> Dictionary`, `end_dialogue()`, `is_active() -> bool`, `get_flags() -> Dictionary`, `set_flags(Dictionary)`, `get_current_snapshot() -> Dictionary`.
+- **Métodos**: `configure(MentalSkills, PlayerStats, InvestigationJournal = null)`, `set_inventory_provider(InventoryManager)`, `start_dialogue(Dictionary) -> Dictionary`, `choose_option(int, int = -1) -> Dictionary`, `end_dialogue()`, `is_active() -> bool`, `get_flags() -> Dictionary`, `set_flags(Dictionary)`, `get_current_snapshot() -> Dictionary`.
 
 #### `InvestigableObject3D`, `InteractionCaster` & `InvestigationHUD`
 - `InvestigableObject3D` (`systems/investigation/investigable_object_3d.gd`): `configure(Dictionary)`, `ensure_rig_built()`, `set_interaction_enabled(bool)`, `get_world_center() -> Vector3` (camada de colisão isolada `2`, desligada durante combate).
 - `InteractionCaster` (`systems/investigation/interaction_caster.gd`): `cast_from_camera(Camera3D, float = 4.5, Array[RID] = []) -> Dictionary`, `cast_ray(World3D, Vector3, Vector3, float = 4.5, Array[RID] = []) -> Dictionary`.
 - `InvestigationHUD` (`ui/investigation_hud.gd`): `update_interaction_prompt(Dictionary)`, `update_dialogue_from_snapshot(Dictionary)`, `set_journal_visible(bool)`, `update_journal(MentalSkills, InvestigationJournal, int = 100)`, `set_journal_feedback(String)`, `is_modal_open() -> bool`, `close_all_modals()`, `get_displayed_state() -> Dictionary`, `press_dialogue_choice(int) -> bool`, `select_clue_for_deduction(String) -> bool`, `press_combine_button() -> bool`, `are_all_buttons_focus_none() -> bool`.
+
+### Ciclo 4 (Geração Procedural Metroidvania, Encontros, Loot e Inventário)
+
+#### `DungeonTypes`, `DungeonGenerator` & `ProceduralRoomBuilder` (`systems/roguelike/`)
+- `DungeonGenerator`: `generate(seed_value: int, room_count: int = 6) -> Dictionary`, `verify_connectivity(dungeon: Dictionary) -> Dictionary`.
+- `ProceduralRoomBuilder`: `build_room(room_data: Dictionary) -> Node3D`.
+
+#### `EncounterDirector` & `LootTable` (`systems/roguelike/`)
+- `EncounterDirector`: `evaluate_room_entry(room_data: Dictionary, base_seed: int, step_index: int, already_cleared: bool = false) -> Dictionary`, `reset_cooldown()`.
+- `LootTable`: `populate_default_catalog(InventoryManager)`, `roll_room_loot(room_type: int, loot_seed: int, count: int = 1) -> Array[Dictionary]`.
+
+#### `ItemData` & `InventoryManager` (`systems/roguelike/`)
+- **Sinais (`InventoryManager`)**: `inventory_changed(Array[Dictionary])`, `item_used(Dictionary)`, `item_combined(Dictionary)`.
+- **Métodos**: `register_item_definition(ItemData) -> bool`, `register_combine_recipe(Dictionary) -> bool`, `add_item(String, int = 1) -> Dictionary`, `remove_item(String, int = 1) -> Dictionary`, `has_item(String, int = 1) -> bool`, `get_item_count(String) -> int`, `get_item_definition(String) -> ItemData`, `get_all_items() -> Array[Dictionary]`, `use_item_in_world(String, PlayerStats) -> Dictionary`, `use_item_in_combat(String, CombatManager, String = "") -> Dictionary`, `combine_items(String, String) -> Dictionary`, `clear_inventory()`, `export_state() -> Dictionary`, `import_state(Dictionary)`.
+
+#### `RoguelikeHUD` (`ui/roguelike_hud.gd`)
+- **Sinais**: `inventory_toggle_requested`, `map_toggle_requested`, `use_item_requested(String)`, `combine_items_requested(String, String)`, `enter_or_exit_dungeon_requested`, `navigate_room_requested(String)`.
+- **Métodos**: `ensure_ui_built()`, `set_inventory_visible(bool)`, `set_map_visible(bool)`, `update_inventory(InventoryManager, bool = false)`, `update_map(Dictionary, String, Array[String], Array[String])`, `set_inventory_feedback(String)`, `set_map_feedback(String)`, `is_modal_open() -> bool`, `close_all_modals()`, `get_displayed_state() -> Dictionary`, `select_item_for_combine(String) -> bool`, `press_combine_items_button() -> bool`, `press_use_item_button(String) -> bool`, `press_exit_button(String) -> bool`, `are_all_buttons_focus_none() -> bool`.
 
 ---
 

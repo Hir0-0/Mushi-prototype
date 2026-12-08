@@ -38,11 +38,12 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 4 — Geração Procedural (Roguelike Leve) e Inventário
-- [ ] Gerador procedural de salas conectadas (layout metroidvania com seed determinística) em `systems/roguelike/`.
-- [ ] Encontros periódicos e tabela de loot procedural.
-- [ ] Sistema de inventário (itens utilizáveis no mundo, combináveis e em combate).
-- [ ] Testes GUT de determinismo por seed, conectividade do grafo de salas e inventário.
+## Ciclo 4 — Geração Procedural (Roguelike Leve) e Inventário *(Concluído)*
+- [x] Gerador procedural de salas conectadas (layout metroidvania com seed determinística e verificação BFS) em `systems/roguelike/`.
+- [x] Encontros periódicos determinísticos (`EncounterDirector`) e tabela de loot procedural (`LootTable`).
+- [x] Sistema de inventário persistente (`InventoryManager`: uso no mundo, combinação `A+B`, uso encapsulado em combate via `CombatManager` e hook em `DialogueEngine`).
+- [x] Migração fail-closed `v1 → v2 → v3` em `SaveSchemaMigrator` + quick-load transacional e `RoguelikeHUD` (`I`/`M`).
+- [x] Testes GUT de determinismo por seed, conectividade do grafo de salas, inventário e regressão completa.
 
 ---
 
