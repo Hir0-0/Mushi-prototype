@@ -71,3 +71,14 @@ func test_invalid_room_count_and_disconnected_graph_fail_closed() -> void:
 	var check: Dictionary = DungeonGenerator.verify_connectivity(broken)
 	assert_false(bool(check["ok"]))
 	assert_eq(check["error"], "DISCONNECTED_GRAPH")
+
+
+func test_non_positive_seed_fails_closed() -> void:
+	var zero_res: Dictionary = DungeonGenerator.generate(0, 6)
+	assert_false(bool(zero_res["ok"]), "Seed 0 é reservada para 'sem masmorra ativa' no Save v3 e deve falhar.")
+	assert_eq(zero_res["error"], "INVALID_SEED")
+
+	var neg_res: Dictionary = DungeonGenerator.generate(-42, 6)
+	assert_false(bool(neg_res["ok"]), "Seed negativa viola SaveSlotData._validate_roguelike_state() e deve falhar.")
+	assert_eq(neg_res["error"], "INVALID_SEED")
+

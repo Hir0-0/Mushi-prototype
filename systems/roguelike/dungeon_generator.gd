@@ -17,6 +17,15 @@ const MAX_ROOM_COUNT: int = 20
 ## Gera um mapa procedural conexo de salas metroidvania.
 ## Retorna { "ok": bool, "error": String, "data": Dictionary }.
 static func generate(seed_value: int, room_count: int = DEFAULT_ROOM_COUNT) -> Dictionary:
+	# Causa raiz (fix): seed == 0 representa 'sem masmorra ativa' no Save v3 e seeds negativas são
+	# rejeitadas por SaveSlotData._validate_roguelike_state(), quebrando o round-trip F5/F6.
+	if seed_value < 1:
+		return {
+			"ok": false,
+			"error": "INVALID_SEED",
+			"data": null,
+		}
+
 	if room_count < MIN_ROOM_COUNT or room_count > MAX_ROOM_COUNT:
 		return {
 			"ok": false,
