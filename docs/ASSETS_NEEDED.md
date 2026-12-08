@@ -2,7 +2,7 @@
 
 Este arquivo é a versão legível do manifesto [`assets_manifest.json`](../assets_manifest.json) e acompanha todos os **placeholders** em uso no repositório, seu status de sincronização com o Google Drive e o backlog de **assets finais** necessários para o fluxo do chat **"Engenheiro de Assets"**.
 
-- **Última sincronização:** `2026-12-07T17:21:00Z`
+- **Última sincronização:** `2026-12-08T19:18:30Z`
 - **Pasta no Google Drive (`MUSHI/`):** https://drive.google.com/drive/folders/1h78D4Xch9V_UzVK98rirPQ54RfTCjMDf
 - **Guia de sincronização:** [`docs/ASSETS_SYNC.md`](ASSETS_SYNC.md)
 
@@ -14,10 +14,10 @@ Estes são os **5 arquivos de placeholder** atualmente existentes em `assets/pla
 
 | ID | Categoria | Status | Formato | Dimensões finais esperadas | Caminho no Repo | Caminho no Drive (`02_FINAL`) | Onde é usado | Notas (placeholder atual + esperado) |
 |---|---|---|---|---|---|---|---|---|
-| `floor_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/floor_grid.png` | `02_FINAL/environment/floor_grid.png` | `levels/test_room_builder.gd` | Placeholder 64x64 (grade cinza-esverdeada). Esperado: textura PBR de piso úmido/madeira com esporos fúngicos (tileable 1024x1024). |
-| `wall_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/wall_grid.png` | `02_FINAL/environment/wall_grid.png` | `levels/test_room_builder.gd` | Placeholder 64x64 (grade azul-acinzentada). Esperado: textura PBR de parede de concreto/papel de parede deteriorado (tileable 1024x1024). |
-| `ceiling_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/ceiling_grid.png` | `02_FINAL/environment/ceiling_grid.png` | `levels/test_room_builder.gd` | Placeholder 64x64 (grade grafite escuro). Esperado: textura PBR de teto com infiltrações e micélio (tileable 1024x1024). |
-| `door_marker` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/door_marker.png` | `02_FINAL/environment/door_marker.png` | `levels/test_room_builder.gd` | Placeholder 64x64 (retângulo marrom indicando porta Norte, projetado via `uv1_triplanar`). Esperado: textura 1024x1024 de porta de madeira/metal com batente. |
+| `floor_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/floor_grid.png` | `02_FINAL/environment/floor_grid.png` | `levels/test_room_builder.gd`, `systems/roguelike/procedural_room_builder.gd` | Placeholder 64x64 (grade cinza-esverdeada). Esperado: textura PBR de piso úmido/madeira com esporos fúngicos (tileable 1024x1024). |
+| `wall_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/wall_grid.png` | `02_FINAL/environment/wall_grid.png` | `levels/test_room_builder.gd`, `systems/roguelike/procedural_room_builder.gd` | Placeholder 64x64 (grade azul-acinzentada). Esperado: textura PBR de parede de concreto/papel de parede deteriorado (tileable 1024x1024). |
+| `ceiling_grid` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/ceiling_grid.png` | `02_FINAL/environment/ceiling_grid.png` | `levels/test_room_builder.gd`, `systems/roguelike/procedural_room_builder.gd` | Placeholder 64x64 (grade grafite escuro). Esperado: textura PBR de teto com infiltrações e micélio (tileable 1024x1024). |
+| `door_marker` | `environment` | `placeholder` | `png` | `1024x1024` | `assets/placeholders/door_marker.png` | `02_FINAL/environment/door_marker.png` | `levels/test_room_builder.gd`, `systems/roguelike/procedural_room_builder.gd` | Placeholder 64x64 (retângulo marrom indicando porta Norte, projetado via `uv1_triplanar`). Esperado: textura 1024x1024 de porta de madeira/metal com batente. |
 | `project_icon` | `ui` | `placeholder` | `png` | `512x512` | `assets/placeholders/project_icon.png` | `02_FINAL/ui/project_icon.png` | `project.godot` | Placeholder 64x64. Esperado: ícone oficial do jogo (512x512 PNG). |
 
 ### Resumo por Categoria (Manifesto)

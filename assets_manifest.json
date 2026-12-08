@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_sync": "2026-12-07T17:21:00Z",
+  "last_sync": "2026-12-08T19:18:30Z",
   "assets": [
     {
       "id": "floor_grid",
@@ -12,7 +12,8 @@
       "format": "png",
       "dimensions": "1024x1024",
       "used_in": [
-        "levels/test_room_builder.gd"
+        "levels/test_room_builder.gd",
+        "systems/roguelike/procedural_room_builder.gd"
       ],
       "notes": "Placeholder atual: 64x64 PNG (grade cinza-esverdeada). Asset final esperado: textura PBR de piso úmido/madeira com esporos fúngicos (tileable 1024x1024)."
     },
@@ -26,7 +27,8 @@
       "format": "png",
       "dimensions": "1024x1024",
       "used_in": [
-        "levels/test_room_builder.gd"
+        "levels/test_room_builder.gd",
+        "systems/roguelike/procedural_room_builder.gd"
       ],
       "notes": "Placeholder atual: 64x64 PNG (grade azul-acinzentada). Asset final esperado: textura PBR de parede de concreto/papel de parede deteriorado (tileable 1024x1024)."
     },
@@ -40,7 +42,8 @@
       "format": "png",
       "dimensions": "1024x1024",
       "used_in": [
-        "levels/test_room_builder.gd"
+        "levels/test_room_builder.gd",
+        "systems/roguelike/procedural_room_builder.gd"
       ],
       "notes": "Placeholder atual: 64x64 PNG (grade grafite escuro). Asset final esperado: textura PBR de teto com infiltrações e micélio (tileable 1024x1024)."
     },
@@ -54,7 +57,8 @@
       "format": "png",
       "dimensions": "1024x1024",
       "used_in": [
-        "levels/test_room_builder.gd"
+        "levels/test_room_builder.gd",
+        "systems/roguelike/procedural_room_builder.gd"
       ],
       "notes": "Placeholder atual: 64x64 PNG (retângulo marrom indicando porta Norte, projetado via uv1_triplanar). Asset final esperado: textura 1024x1024 de porta de madeira/metal com batente (ou modelo 3D futuro após suporte no código)."
     },
