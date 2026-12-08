@@ -467,6 +467,21 @@ func _on_toggle_procedural_dungeon() -> void:
 			_refresh_roguelike_ui()
 		return
 
+	# Causa raiz (fix): quando já existe uma masmorra ativa, reentrar a partir da sala fixa deve
+	# retomar o progresso preservado (salas visitadas/saqueadas/limpas e room_count) em vez de resetar.
+	if not active_dungeon.is_empty():
+		var start_id: String = str(active_dungeon.get("start_room_id", DungeonTypes.PROC_ROOM_PREFIX + "0"))
+		if scene_router.has_scene(start_id):
+			_close_all_modals()
+			var resume_tr: Dictionary = scene_router.transition_to(start_id)
+			if bool(resume_tr.get("ok", false)):
+				if not _visited_proc_rooms.has(start_id):
+					_visited_proc_rooms.append(start_id)
+				player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
+				_spawn_investigables_for_scene(start_id)
+				_refresh_roguelike_ui()
+			return
+
 	var seed_to_use: int = _dungeon_seed if _dungeon_seed > 0 else DEFAULT_DUNGEON_SEED
 	start_procedural_dungeon(seed_to_use, DungeonGenerator.DEFAULT_ROOM_COUNT)
 

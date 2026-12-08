@@ -162,6 +162,40 @@ func test_quick_load_same_proc_room_id_different_seed_rebuilds_3d_room() -> void
 	)
 
 
+func test_reentering_active_dungeon_from_fixed_room_preserves_progress() -> void:
+	# 1) Inicia masmorra com room_count customizado (5), entra em uma sala vizinha e coleta o baú.
+	assert_true(bool(_main.start_procedural_dungeon(777, 5)["ok"]))
+	var exits: Dictionary = (_main.active_dungeon["rooms"]["proc_room_0"] as Dictionary)["exits"] as Dictionary
+	var neighbor: String = str(exits.values()[0])
+	assert_true(bool(_main.navigate_to_procedural_room(neighbor)["ok"]))
+	if _main.combat_manager.is_active():
+		_main.unified_input.combat_toggle_pressed.emit()
+
+	assert_eq(_main.investigables_container.get_child_count(), 1, "Sala não-SAFE_HUB deve spawnar 1 baú de loot.")
+	var chest: InvestigableObject3D = _main.investigables_container.get_child(0) as InvestigableObject3D
+	_main._collect_room_loot(neighbor, chest)
+
+	# 2) Sai para test_room e reentra na masmorra pelo toggle do Mapa.
+	_main.roguelike_hud.enter_or_exit_dungeon_requested.emit()
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_TEST_ROOM)
+
+	_main.roguelike_hud.enter_or_exit_dungeon_requested.emit()
+	assert_eq(_main.scene_router.get_current_scene_id(), "proc_room_0")
+	assert_eq(int(_main.active_dungeon["room_count"]), 5, "Reentrar não pode sobrescrever room_count da masmorra ativa.")
+
+	# 3) Volta à sala vizinha: não deve respawnar baú nem limpar tags Visitada/Saqueada.
+	assert_true(bool(_main.navigate_to_procedural_room(neighbor)["ok"]))
+	assert_eq(_main.investigables_container.get_child_count(), 0, "Baú já saqueado não pode respawnar ao reentrar da sala fixa.")
+	var map_lines: Array = _main.roguelike_hud.get_displayed_state()["map_lines"] as Array
+	var neighbor_line: String = ""
+	for line_var: Variant in map_lines:
+		var line: String = str(line_var)
+		if line.contains(neighbor):
+			neighbor_line = line
+			break
+	assert_true(neighbor_line.contains("Saqueada"), "Estado Saqueada deve permanecer preservado após voltar de test_room.")
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
