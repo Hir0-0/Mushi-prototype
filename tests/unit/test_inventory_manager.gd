@@ -157,3 +157,15 @@ func test_dialogue_engine_validates_both_required_and_consumed_items() -> void:
 	assert_eq(_inv.get_item_count("rusty_valve_key"), 1, "required_item_id não deve ser consumido.")
 	assert_true(bool(engine.get_flags().get("seal_broken", false)))
 
+
+func test_register_combine_recipe_rejects_same_item_ids() -> void:
+	var registered: bool = _inv.register_combine_recipe({
+		"recipe_id": "invalid_self_combine",
+		"item_a_id": "alcohol_flask",
+		"item_b_id": "alcohol_flask",
+		"result_item_id": "molotov_improvised",
+		"result_quantity": 1,
+	})
+	assert_false(registered, "Receita com item_a_id == item_b_id contradiz combine_items() e deve ser rejeitada.")
+
+

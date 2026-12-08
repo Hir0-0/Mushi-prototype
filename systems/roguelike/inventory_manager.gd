@@ -33,7 +33,9 @@ func register_combine_recipe(recipe: Dictionary) -> bool:
 	var b_id: String = str(recipe.get("item_b_id", ""))
 	var res_id: String = str(recipe.get("result_item_id", ""))
 	var res_qty: int = int(recipe.get("result_quantity", 1))
-	if recipe_id.is_empty() or a_id.is_empty() or b_id.is_empty() or res_id.is_empty() or res_qty < 1:
+	# Causa raiz (fix): combine_items() proíbe combinar o mesmo item (CANNOT_COMBINE_SAME_ITEM),
+	# logo receitas com item_a_id == item_b_id não devem ser registradas silenciosamente.
+	if recipe_id.is_empty() or a_id.is_empty() or b_id.is_empty() or a_id == b_id or res_id.is_empty() or res_qty < 1:
 		return false
 
 	_recipes[recipe_id] = {
