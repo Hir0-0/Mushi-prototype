@@ -219,6 +219,27 @@ func test_lethal_combat_item_does_not_leave_stale_feedback_on_closed_inventory()
 	)
 
 
+func test_roguelike_hud_clears_map_feedback_on_switch_and_guards_closed_modals() -> void:
+	assert_true(bool(_main.start_procedural_dungeon(777, 5)["ok"]))
+	var exits: Dictionary = (_main.active_dungeon["rooms"]["proc_room_0"] as Dictionary)["exits"] as Dictionary
+	var exit_dir: String = str(exits.keys()[0])
+
+	# 1) Com modais fechados, helpers de ação do Inventário e Mapa devem ser bloqueados (fail-closed).
+	assert_false(_main.roguelike_hud.select_item_for_combine("alcohol_flask"), "Não deve selecionar item com Inventário fechado.")
+	assert_false(_main.roguelike_hud.press_use_item_button("field_bandage"), "Não deve usar item com Inventário fechado.")
+	assert_false(_main.roguelike_hud.press_combine_items_button(), "Não deve combinar itens com Inventário fechado.")
+	assert_false(_main.roguelike_hud.press_exit_button(exit_dir), "Não deve navegar por saída com Mapa fechado.")
+	assert_eq(_main.scene_router.get_current_scene_id(), "proc_room_0")
+
+	# 2) Abre Mapa, grava feedback de erro e alterna direto para Inventário: feedback do Mapa deve ser limpo.
+	_main.unified_input.map_toggle_pressed.emit()
+	_main.roguelike_hud.set_map_feedback("Erro antigo de navegação")
+	_main.unified_input.inventory_toggle_pressed.emit()
+	var map_feedback_lbl: Label = _main.roguelike_hud.find_child("MapFeedbackLabel", true, false) as Label
+	assert_not_null(map_feedback_lbl)
+	assert_eq(map_feedback_lbl.text, "", "Alternar do Mapa para Inventário deve limpar feedback obsoleto do Mapa.")
+
+
 func _clean_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return

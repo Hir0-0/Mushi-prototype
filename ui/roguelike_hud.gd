@@ -188,6 +188,8 @@ func set_inventory_visible(is_visible: bool) -> void:
 	_inventory_panel.visible = is_visible
 	if is_visible:
 		_map_panel.visible = false
+		# Causa raiz (fix): alternar direto do Mapa para o Inventário deve limpar feedback obsoleto do Mapa.
+		_map_feedback_label.text = ""
 	else:
 		_clear_inventory_transient_state()
 
@@ -388,7 +390,8 @@ func get_displayed_state() -> Dictionary:
 
 func select_item_for_combine(item_id: String) -> bool:
 	ensure_ui_built()
-	if not _item_select_buttons.has(item_id):
+	# Causa raiz (fix): bloqueia ações de inventário/mapa quando o respectivo modal está fechado.
+	if not _inventory_panel.visible or not _item_select_buttons.has(item_id):
 		return false
 	_toggle_item_selection(item_id)
 	return true
@@ -396,7 +399,7 @@ func select_item_for_combine(item_id: String) -> bool:
 
 func press_combine_items_button() -> bool:
 	ensure_ui_built()
-	if _combine_items_btn.disabled:
+	if not _inventory_panel.visible or _combine_items_btn.disabled:
 		return false
 	_combine_items_btn.pressed.emit()
 	return true
@@ -404,7 +407,7 @@ func press_combine_items_button() -> bool:
 
 func press_use_item_button(item_id: String) -> bool:
 	ensure_ui_built()
-	if not _item_use_buttons.has(item_id):
+	if not _inventory_panel.visible or not _item_use_buttons.has(item_id):
 		return false
 	var btn: Button = _item_use_buttons[item_id] as Button
 	if btn.disabled:
@@ -415,7 +418,7 @@ func press_use_item_button(item_id: String) -> bool:
 
 func press_exit_button(dir_key: String) -> bool:
 	ensure_ui_built()
-	if not _exit_buttons.has(dir_key):
+	if not _map_panel.visible or not _exit_buttons.has(dir_key):
 		return false
 	(_exit_buttons[dir_key] as Button).pressed.emit()
 	return true
