@@ -89,13 +89,16 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 	var fail_sanity: int = 0
 	var check_summary: String = ""
 
-	# Validação fail-closed de item exigido/consumido ANTES de mutar estado ou rolar skill.
+	# Causa raiz (fix): valida required_item_id e consume_item_id de forma independente ANTES de
+	# mutar estado ou rolar skill, evitando ignorar o item-chave quando ambos estão presentes.
 	var required_item_id: String = str(choice.get("required_item_id", ""))
 	var consume_item_id: String = str(choice.get("consume_item_id", ""))
-	var item_needed: String = consume_item_id if not consume_item_id.is_empty() else required_item_id
-	if not item_needed.is_empty():
-		if _inventory == null or not _inventory.has_item(item_needed, 1):
-			return _fail("MISSING_REQUIRED_ITEM:" + item_needed)
+	if not required_item_id.is_empty():
+		if _inventory == null or not _inventory.has_item(required_item_id, 1):
+			return _fail("MISSING_REQUIRED_ITEM:" + required_item_id)
+	if not consume_item_id.is_empty():
+		if _inventory == null or not _inventory.has_item(consume_item_id, 1):
+			return _fail("MISSING_REQUIRED_ITEM:" + consume_item_id)
 
 	# Causa raiz (fix): valida skill_id e nó de destino ANTES de mutar flags ou Sanidade (princípio fail-closed).
 	var choice_sanity_delta: int = int(choice.get("sanity_delta", 0))

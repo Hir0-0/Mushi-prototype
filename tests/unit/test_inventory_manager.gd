@@ -112,3 +112,48 @@ func test_dialogue_engine_optional_inventory_requirement_and_consumption() -> vo
 	assert_true(bool(opened["ok"]))
 	assert_eq(_inv.get_item_count("rusty_valve_key"), 0)
 	assert_true(bool(engine.get_flags().get("valve_opened", false)))
+
+
+func test_dialogue_engine_validates_both_required_and_consumed_items() -> void:
+	var skills: MentalSkills = MentalSkills.new()
+	var engine: DialogueEngine = DialogueEngine.new()
+	engine.configure(skills, _stats)
+	engine.set_inventory_provider(_inv)
+
+	var dlg: Dictionary = {
+		"dialogue_id": "seal_ritual_test",
+		"start_node": "altar",
+		"nodes": {
+			"altar": {
+				"speaker": "Válvula Selada",
+				"text": "Exige possuir a chave e gastar álcool para dissolver o esporo.",
+				"choices": [
+					{
+						"text": "Limpar e abrir",
+						"required_item_id": "rusty_valve_key",
+						"consume_item_id": "alcohol_flask",
+						"set_flags": {"seal_broken": true},
+						"next_node_id": "",
+					},
+				],
+			},
+		},
+	}
+	engine.start_dialogue(dlg)
+
+	# Possui apenas o item consumível, mas falta o item-chave obrigatório: deve falhar sem consumir nada.
+	_inv.add_item("alcohol_flask", 1)
+	var missing_key: Dictionary = engine.choose_option(0)
+	assert_false(bool(missing_key["ok"]), "Opção deve falhar quando faltar required_item_id mesmo possuindo consume_item_id.")
+	assert_eq(missing_key["error"], "MISSING_REQUIRED_ITEM:rusty_valve_key")
+	assert_eq(_inv.get_item_count("alcohol_flask"), 1, "Falha não pode consumir consume_item_id.")
+	assert_false(engine.get_flags().has("seal_broken"))
+
+	# Possuindo ambos: passa, consome apenas alcohol_flask e preserva rusty_valve_key.
+	_inv.add_item("rusty_valve_key", 1)
+	var ok_res: Dictionary = engine.choose_option(0)
+	assert_true(bool(ok_res["ok"]))
+	assert_eq(_inv.get_item_count("alcohol_flask"), 0)
+	assert_eq(_inv.get_item_count("rusty_valve_key"), 1, "required_item_id não deve ser consumido.")
+	assert_true(bool(engine.get_flags().get("seal_broken", false)))
+
