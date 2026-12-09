@@ -20,23 +20,26 @@ Em vez de separar rigidamente "zona segura" de "masmorra", o desenho espacial ap
 
 > **Especificação direta para o Engenheiro (Ciclo 5):** Não há relógio em tempo real estressante correndo enquanto o jogador lê arquivos ou pensa no quadro de dedução. O tempo é **determinístico e tático**, guiado por ações e transições.
 
-### 2.1 Relógio por Ações e Transições (Dia ↔ Noite)
+### 2.1 Relógio por Ações e Transições (Dia ↔ Noite) — Calibrado no Playtest Mental
+*(Simulação completa do Ato 1 em `CYCLE5_PACING_AND_L10N.md` §1.)*
 * Cada dia divide-se em **4 blocos de turno de mundo** agrupados em dois estados visuais/mecânicos:
-  * **DIA:** `Manhã` (Bloco 1) → `Tarde` (Bloco 2)
-  * **NOITE:** `Anoitecer` (Bloco 3) → `Madrugada` (Bloco 4) → retorna à `Manhã` do dia seguinte.
+  * **DIA:** `Manhã` (`MORNING`, Bloco 1) → `Tarde` (`AFTERNOON`, Bloco 2)
+  * **NOITE:** `Anoitecer` (`DUSK`, Bloco 3) → `Madrugada` (`LATE_NIGHT`, Bloco 4) → retorna à `Manhã` do dia seguinte.
+* **O que NÃO avança o relógio (`0 blocos`):** circular entre interiores do **mesmo distrito** (Bar, Motel, Mercearia, Posto Médico, Rua), ler pistas, interrogar NPCs e operar o Quadro de Dedução.
 * **O que avança `+1 bloco`:**
-  1. **Transição entre distritos** (sair de um distrito para outro — viajar dentro do mesmo distrito não consome bloco).
-  2. **Ação maior de campo/hub:** resolver um combate completo, executar uma síntese complexa em bancada ou explorar uma ala inteira das zonas procedurais.
+  1. **Transição entre distritos distintos** (sair de um distrito para outro).
+  2. **Ação maior:** resolver um combate completo (`1vN`), concluir uma **sessão de bancada de síntese** (1 ou mais itens na mesma visita) ou explorar uma ala inteira das zonas procedurais (`systems/roguelike/`).
 * **Descanso Voluntário (Hub — Bar Local ou *Pinecrest Motel*):**
   * John pode descansar no **quarto dos fundos do Bar** (enquanto Martha mantiver o bar aberto) ou no **Quarto 4 do *Pinecrest Motel*** (com Helen Park — alternativa permanente mesmo se o Bar fechar).
-  * **Efeito do descanso:** avança o relógio para a próxima troca de período (`Dia → Noite` ou `Noite → Dia`), recupera **Stamina (100%)**, **HP parcial** e estabiliza a erosão leve de Sanidade — mas **avançar dias aumenta a pressão de corrupção** nos distritos não investigados.
+  * **Efeito do descanso:** avança o relógio para a próxima troca de período (`Dia → DUSK` ou `Noite → MORNING`), recupera **Stamina (100%)**, **HP parcial** e estabiliza a erosão leve de Sanidade — mas **avançar dias aumenta a pressão de corrupção** nos distritos não investigados.
 
-### 2.2 Estado `NORMAL` vs. `CORROMPIDA` (Por Distrito)
-Cada um dos 6 distritos mantém seu próprio estado (`NORMAL` ou `CORROMPIDA`), permitindo que **distritos periféricos já estejam Corrompidos enquanto o Hub (Rua Principal) ainda resiste no estado Normal**:
-* **Gatilhos de transição `NORMAL → CORROMPIDA` de um distrito:**
-  1. **Marco Investigativo / Perturbação:** concluir um marco-chave daquele distrito (ex.: abrir as `Fichas` na Cooperativa, violar a Estação de Bombeamento, perturbar a Central Telefônica).
-  2. **Pressão de Ciclos (Ato 2+):** após `N` viradas de dia sem estabilização ou após os alertas de frequência AM de **Nora Bell** (que avisa 1 noite antes qual distrito vai virar!).
-* **Importante:** O Distrito 6 (Núcleo Subterrâneo) nasce permanentemente em estado **Corrompida**; o Distrito 1 (Rua Principal) só entra em **Corrompida** no terço final do Ato 2 (fazendo o jogador sentir na pele o colapso do Bar, da Mercearia, do Motel e do Posto Médico).
+### 2.2 Estado `NORMAL` → `WARNING` → `CORROMPIDA` (Por Distrito)
+Cada um dos 6 distritos mantém seu próprio estado independente (`NORMAL`, `WARNING` ou `CORROMPIDA`), permitindo que **distritos periféricos já estejam Corrompidos enquanto o Hub (Rua Principal) ainda resiste no estado Normal**:
+* **Regra anti-frustração (`WARNING`):** Nenhum distrito periférico vira `CORROMPIDA` sem antes passar 1 ciclo noturno em **`WARNING`**, anunciado ao vivo por **Nora Bell na Rádio AM 91.4** (`DIALOGUES/radio_am_e_telefone.md`), dando 1 ciclo de janela para o jogador reagir.
+* **Gatilhos de avanço de estado de um distrito:**
+  1. **Marco Investigativo / Perturbação:** concluir um marco-chave daquele distrito (ex.: abrir as `Fichas` na Cooperativa coloca `Distrito 2` em `WARNING` na volta ao Hub).
+  2. **Pressão de Ciclos (Ato 2+):** após `N` viradas de dia sem estabilização.
+* **Importante:** O Distrito 6 (Núcleo Subterrâneo) nasce permanentemente em estado **Corrompida**; o Distrito 1 (Rua Principal) permanece `NORMAL` durante todo o Ato 1 e só entra em `WARNING` / `CORROMPIDA` no terço final do Ato 2 (fazendo o jogador sentir na pele o colapso do Bar, da Mercearia, do Motel e do Posto Médico).
 
 ---
 

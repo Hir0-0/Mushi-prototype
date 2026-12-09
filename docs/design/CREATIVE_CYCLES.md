@@ -9,14 +9,13 @@
 
 | Ciclo Técnico (`ROADMAP.md`) | Estado Técnico Atual | Ciclo Criativo Correspondente | Bloqueio / Handoff |
 | :--- | :--- | :--- | :--- |
-| Ciclos 1–4 (FPS, Combate Stub, Investigação/12 Skills, Procedural/Inventário) | Concluídos (Ciclo 4 recém-fechado no `ROADMAP.md`; pendente alinhar `PO_STATUS.md`) | **Ciclo Criativo 0 — Fundação** *(Concluído)* | Documentos-mestre consolidados; ajustes de alinhamento listados para o PO atualizar `GDD.md`, `#6` e `ASSETS_NEEDED.md`. |
-| **Ciclo 5** — Localização (5 idiomas) + Dia/Noite + Cidade Normal vs. Corrompida | Próximo ciclo técnico | **Ciclo Criativo 1 — Regras do Ciclo 5 & Salas-Âncora do Ato 1** *(Próximo)* | **Desbloqueado para especificação técnica:** regras de relógio por ação/transição, corrupção por distrito e matriz 2×2 já estão definidas em `LEVEL_DESIGN.md`. Falta detalhar `ROOMS/` do Ato 1 e catálogo de strings-base para localização. |
-| **Issue `#6`** — Evolução do Combate (pós-Ciclo 4 ou pós-Ciclo 5) | Pronto no backlog (precisa revisão de escopo) | **Ciclo Criativo 0 / 1** | **Atenção PO:** `#6` deve ser reescrita de *"deck leve + elemental"* para **Equipamentos + *Phármakon* + Carapaça/Exposição + 12 Skills Contaminadas** (conforme `GAMEPLAY.md`). |
-| **Ciclo 6** — Polimento, Mobile UX, Baixa Sanidade e Assets Finais | Planejado | **Ciclo Criativo 2 — Vertical Slice Completo & Revisão de Assets** *(Planejado)* | **Atenção Assets:** revisar `ASSETS_NEEDED.md` de `1024×1024 PBR` para **pixel art retrô (`64×64`/`128×128` nearest-neighbor) + sprites billboard**. |
+| Ciclos 1–4 + Issues `#6` (Combate/Skills) & `#8` (Manifesto Pixel Art) + Hardening Bug Fix (`0a9ce0c`) | **Concluídos (CI Verde)** | **Ciclo Criativo 0 — Fundação** *(Concluído — `cc797c6`)* | 100% absorvido em `GDD.md`, `#6`, `#8` e `ASSETS_NEEDED.md`. |
+| **Ciclo 5 (`Issue #7`)** — Estados do Mundo (Relógio + Distritos) & Localização Híbrida (5 idiomas) + Save v4 | **Pronto para proposta técnica REA** | **Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N** *(Concluído em 2026-12-09)* | **100% Desbloqueado:** 4 salas em `ROOMS/`, diálogos do Hub/Rádio/Telefone, regra calibrada do Relógio (`0 blocos` intra-distrito + `WARNING` AM) e catálogo CSV/JSON prontos em `CYCLE5_PACING_AND_L10N.md`. |
+| **Ciclo 6** — Polimento, Mobile UX (`#4`), Baixa Sanidade e Assets Finais | Planejado | **Ciclo Criativo 2 — Ato 2, Zonas Procedurais & Revisão de Assets** *(Próximo)* | Aguarda conclusão do Ciclo 5 (`#7`) e eventual primeiro lote de arte em `02_FINAL/`. |
 
 ---
 
-## 2. Ciclo Criativo 0 — Fundação & Auditoria Anti-Slop *(Concluído em 2026-12-09)*
+## 2. Ciclo Criativo 0 — Fundação & Auditoria Anti-Slop *(Concluído em 2026-12-09 — `cc797c6`)*
 
 ### Entregues em `docs/design/`
 - [x] `ANTI_SLOP_CHECKLIST.md` — princípios e auditoria v1.
@@ -28,29 +27,26 @@
 - [x] `ART_DIRECTION.md` e `REFERENCES.md` — estética oficial travada (**FPS 1ª pessoa + cenários low-poly pixel art + sprites billboard**), paletas hex e referências justificadas.
 - [x] `DIALOGUES/bar_local.md` — cena-piloto do Hub atualizada e alinhada.
 
-### Handoffs prontos para o PO transformar em issues / atualizações
-1. **Revisão da Issue `#6` (Combate):** substituir pilha de compra/descarte de cartas por **barra de Equipamentos + *Phármakon*** e substituir fraqueza elemental por **Carapaça/Exposição** (Balístico, Contundente, Corrosivo, Ressonância, Foto-exposição) + **12 Skills Contaminadas** (`GAMEPLAY.md` §§4–6).
-2. **Especificação criativa do Ciclo 5 (Estados do Mundo):** implementar **Relógio por ações/transições** (Dia/Noite + descanso no Bar/Motel), **estado `NORMAL`/`CORROMPIDA` por distrito** e troca de paleta/neblina/spawns conforme `LEVEL_DESIGN.md` §2 e `ART_DIRECTION.md` §4.
-3. **Atualização do pipeline de Assets (`ASSETS_NEEDED.md`):** mudar especificação técnica de texturas de `1024×1024 PBR` para **pixel art tileable `128×128` nearest-neighbor** (ambiente), **`64×64`** (props/ícones) e **sprites billboard pixel art** (personagens/inimigos).
-4. **Atualização de nomes das 12 skills no código (`systems/investigation/`):** migrar os nomes genéricos do Ciclo 3 para os 12 nomes oficiais de `GAMEPLAY.md` §4 (quando o PO encaixar no Ciclo 5 ou `#6`).
-
 ---
 
-## 3. Ciclo Criativo 1 — Salas-Âncora do Ato 1 & Diálogos Core *(Próximo)*
+## 3. Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N *(Concluído em 2026-12-09)*
 
-**Objetivo:** Entregar plantas completas em `docs/design/ROOMS/` e diálogos-chave da **Fase 1 (Vertical Slice)** para alimentar a montagem de cenas jogáveis do Ato 1 e a base de strings do Ciclo 5.
+**Objetivo:** Entregar plantas completas em `docs/design/ROOMS/`, diálogos complementares da Fase 1, playtest mental do ritmo `Dia ↔ Noite` e catálogo de chaves/strings-base para desbloquear o **Ciclo 5 (`Issue #7`)**.
 
-### O que será decidido e documentado
-1. **Plantas em `docs/design/ROOMS/` (Ato 1 — 4 salas prioritárias):**
-   - `rooms/rua_principal_hub.md` — Rua Principal, fachada do Bar, Mercearia (`Delgado's`), Posto Médico e Motel (`Pinecrest`).
-   - `rooms/bar_local.md` — Interior do *The Rusty Lantern* (balcão, bancada improvisada de síntese, telefone, rádio AM, quarto de descanso).
-   - `rooms/galpao_cooperativa.md` — Galpão de Arquivos e puzzle dos 3 registros analógicos (`Fichas dos Desaparecidos`).
-   - `rooms/trilha_encosta.md` — *Sandô* fúngico, primeiro encontro com Operário Mutante e pontos de coleta de `Flora Noturna`.
-2. **Diálogos complementares da Fase 1 (`docs/design/DIALOGUES/`):**
-   - `npc_cotidianos_hub.md` — falas curtas reativas aos 4 estados do mundo (Helen no Motel, Sam na Mercearia, Ruth no Posto Médico, Roy no Posto da Estrada).
-   - `radio_am_e_telefone.md` — boletins noturnos de Nora Bell (termômetro de corrupção) e ligações com Capitão Frank Miller.
-3. **Protótipo em papel (Playtest Mental):**
-   - Testar no papel o ritmo de 1 ciclo completo do Ato 1 (Chegada → Bar/Motel → Mercearia → Cooperativa → Retorno/Síntese → Trilha) validando quantas ações disparam Dia → Noite sem frustrar o jogador.
+### Entregues em `docs/design/`
+- [x] `ROOMS/rua_principal_hub.md` (`ashpine_main_street`) — Hub urbano, 4 fachadas cotidianas, trator abandonado, barricada/patrulha nos 4 estados.
+- [x] `ROOMS/bar_local.md` (`rusty_lantern_bar`) — Interior *Engawa*, balcão, Rádio AM, Telefone de Disco, Bancada 1 e Quarto de Descanso.
+- [x] `ROOMS/galpao_cooperativa.md` (`coop_archive_shed`) — *Yohaku* espacial, **solução documentada do puzzle `84-07-TK`** (`Fichas dos Desaparecidos`), `Barra de Ferro` e `Kit de Extração`.
+- [x] `ROOMS/trilha_encosta.md` (`hillside_trail`) — *Sandô* fúngico, arena natural sem grid do 1º Operário Mutante, foco exclusivo de `Flora Noturna` e Barreira de Miasma (`Filtro "Ramo de Ouro"`).
+- [x] `DIALOGUES/npc_cotidianos_hub.md` — falas curtas nos 4 estados (`day_normal`, `night_normal`, `day_corrupted`, `night_corrupted`) para Helen Park, Sam Delgado, Ruth Carter e Roy Dawson com chaves `dlg_*`.
+- [x] `DIALOGUES/radio_am_e_telefone.md` — boletins ao vivo de Nora Bell (alertas `WARNING` por distrito + entrevista de Emily) e 3 ligações com Capitão Frank Miller (`Omissão da Capital` + quarentena).
+- [x] `CYCLE5_PACING_AND_L10N.md` — Playtest Mental (Perfis Metódico e Afoito validando `0 blocos` intra-distrito, `+1 bloco` por transição/combate/sessão de bancada/ala procedural, descanso seletivo e estado `WARNING`) + especificação híbrida CSV (`TranslationServer`) / JSON (`locales/<lang>/narrative.json`) e tabela de 66 chaves-base (`pt-BR` + `en` + notas `fr`/`jp`/`es`).
+- [x] `LEVEL_DESIGN.md` (§2) atualizado com a calibração do Playtest Mental.
+
+### Handoff pronto para o PO / Engenheiro (`Issue #7` — Ciclo 5)
+1. **Relógio & Distritos:** Implementar `4 blocos/dia` (`MORNING`, `AFTERNOON`, `DUSK`, `LATE_NIGHT`), `0 blocos` intra-distrito, `+1 bloco` por transição inter-distrito / combate / sessão de bancada / ala procedural, descanso voluntário (Bar ou Quarto 4 do *Pinecrest Motel*) e estado independente por distrito (`NORMAL` → `WARNING` → `CORROMPIDA`).
+2. **Localização Híbrida (5 idiomas):** Usar a convenção de chaves CSV + JSON e o fallback fail-closed (`ativo → en → pt-BR → [MISSING:key]`) especificados em `docs/design/CYCLE5_PACING_AND_L10N.md` §§2–3.
+3. **Referência de cenas e dados do Ato 1:** IDs canônicos de salas (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail`), NPCs (`npc_helen_park`, `npc_sam_delgado`, `npc_ruth_carter`, `npc_roy_dawson`, `npc_nora_bell`, `npc_frank_miller`) e objetos/pistas já padronizados nos docs de `ROOMS/` e `DIALOGUES/`.
 
 ---
 
