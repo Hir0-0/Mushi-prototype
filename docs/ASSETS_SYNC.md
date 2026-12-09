@@ -60,7 +60,7 @@ MUSHI/ (1h78D4Xch9V_UzVK98rirPQ54RfTCjMDf)
    - Áudio: `ogg`, `wav`
    - Fontes: `ttf`, `otf`
    - Dados de VFX: `json`
-4. **Dimensões de referência:** o campo `dimensions` em [`assets_manifest.json`](../assets_manifest.json) define a dimensão final esperada (ex.: `1024x1024` para texturas de ambiente, `512x512` para `project_icon`). As dimensões atuais dos placeholders (`64x64`) ficam registradas em `notes`.
+4. **Dimensões de referência e padrão retrô (`docs/design/ART_DIRECTION.md` §§1–2):** o campo `dimensions` em [`assets_manifest.json`](../assets_manifest.json) define a dimensão final esperada (`128x128` para texturas tileable de ambiente, `64x64` para props/ícones/skills/*Phármakon*, `256x256` ou dedicados para sprites billboard 2D de personagens/inimigos, e `512x512` para `project_icon`). Filtragem obrigatória: `Nearest-Neighbor` / `Point` (sem blur) + *dithering* Bayer 4×4. As dimensões atuais dos placeholders (`64x64`) ficam registradas em `notes`.
    - Se o asset enviado em `02_FINAL/` divergir das dimensões do manifesto, o agente **não substitui automaticamente**: marca como `needs-review`, abre uma issue `asset` e pergunta ao usuário se deve redimensionar, ajustar a cena ou recusar.
 5. **Assets fora do manifesto:** arquivos colocados em `02_FINAL/` sem entrada correspondente no manifesto geram issue `asset` com label `unexpected-asset` para confirmação antes de qualquer ação.
 

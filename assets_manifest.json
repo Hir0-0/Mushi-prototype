@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "last_sync": "2026-12-08T19:18:30Z",
+  "last_sync": "2026-12-09T17:19:00Z",
   "assets": [
     {
       "id": "floor_grid",
@@ -10,12 +10,12 @@
       "drive_final": "02_FINAL/environment/floor_grid.png",
       "status": "placeholder",
       "format": "png",
-      "dimensions": "1024x1024",
+      "dimensions": "128x128",
       "used_in": [
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder atual: 64x64 PNG (grade cinza-esverdeada). Asset final esperado: textura PBR de piso úmido/madeira com esporos fúngicos (tileable 1024x1024)."
+      "notes": "Placeholder atual: 64x64 PNG (grade cinza-esverdeada). Asset final esperado (ART_DIRECTION.md §§1-2): textura pixel art retrô tileable 128x128, filtragem Nearest-Neighbor/Point (sem blur/mipmaps borrados) + dithering Bayer 4x4, piso úmido/madeira anos 1980 com manchas orgânicas tarashikomi e esporos."
     },
     {
       "id": "wall_grid",
@@ -25,12 +25,12 @@
       "drive_final": "02_FINAL/environment/wall_grid.png",
       "status": "placeholder",
       "format": "png",
-      "dimensions": "1024x1024",
+      "dimensions": "128x128",
       "used_in": [
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder atual: 64x64 PNG (grade azul-acinzentada). Asset final esperado: textura PBR de parede de concreto/papel de parede deteriorado (tileable 1024x1024)."
+      "notes": "Placeholder atual: 64x64 PNG (grade azul-acinzentada). Asset final esperado (ART_DIRECTION.md §§1-2): textura pixel art retrô tileable 128x128, filtragem Nearest-Neighbor/Point (sem blur/mipmaps borrados) + dithering Bayer 4x4, concreto/papel de parede anos 1980 deteriorado com manchas orgânicas tarashikomi."
     },
     {
       "id": "ceiling_grid",
@@ -40,12 +40,12 @@
       "drive_final": "02_FINAL/environment/ceiling_grid.png",
       "status": "placeholder",
       "format": "png",
-      "dimensions": "1024x1024",
+      "dimensions": "128x128",
       "used_in": [
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder atual: 64x64 PNG (grade grafite escuro). Asset final esperado: textura PBR de teto com infiltrações e micélio (tileable 1024x1024)."
+      "notes": "Placeholder atual: 64x64 PNG (grade grafite escuro). Asset final esperado (ART_DIRECTION.md §§1-2): textura pixel art retrô tileable 128x128, filtragem Nearest-Neighbor/Point (sem blur/mipmaps borrados) + dithering Bayer 4x4, teto com infiltrações e filamentos miceliais tarashikomi."
     },
     {
       "id": "door_marker",
@@ -55,12 +55,12 @@
       "drive_final": "02_FINAL/environment/door_marker.png",
       "status": "placeholder",
       "format": "png",
-      "dimensions": "1024x1024",
+      "dimensions": "128x128",
       "used_in": [
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder atual: 64x64 PNG (retângulo marrom indicando porta Norte, projetado via uv1_triplanar). Asset final esperado: textura 1024x1024 de porta de madeira/metal com batente (ou modelo 3D futuro após suporte no código)."
+      "notes": "Placeholder atual: 64x64 PNG (retângulo marrom indicando porta, projetado via uv1_triplanar). Asset final esperado (ART_DIRECTION.md §§1-2): textura pixel art retrô 128x128, filtragem Nearest-Neighbor/Point (sem blur) + dithering Bayer 4x4, porta analógica de madeira/metal anos 1980 com batente e manchas tarashikomi."
     },
     {
       "id": "project_icon",
@@ -74,7 +74,7 @@
       "used_in": [
         "project.godot"
       ],
-      "notes": "Placeholder atual: 64x64 PNG. Asset final esperado: ícone oficial do jogo (512x512 PNG)."
+      "notes": "Placeholder atual: 64x64 PNG. Asset final esperado (ART_DIRECTION.md §§1-2): ícone oficial do jogo 512x512 PNG alinhado à estética pixel art/noir anos 1980 (Nearest-Neighbor, sem blur)."
     }
   ]
 }
