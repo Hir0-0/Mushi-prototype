@@ -57,12 +57,12 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 5 — Estados do Mundo (Relógio + Distritos) e Localização Híbrida *(Issue `#7`)*
-- [ ] **Relógio por Ações/Transições** (4 blocos: `Manhã`/`Tarde` = `DIA`, `Anoitecer`/`Madrugada` = `NOITE`, avançando em transição entre distritos e ações maiores + descanso voluntário no Bar Local / *Pinecrest Motel* — `LEVEL_DESIGN.md` §2.1).
-- [ ] **Estado `NORMAL` vs. `CORROMPIDA` independente por distrito** (6 distritos, matriz 2×2, paletas hex e *distance fog* de `ART_DIRECTION.md` §3).
-- [ ] Integração das zonas mutáveis de distritos em estado `CORROMPIDA` com o gerador procedural do Ciclo 4 (`systems/roguelike/` — `LEVEL_DESIGN.md` §4).
-- [ ] Pipeline de **Localização Híbrida** nos 5 idiomas (`pt-BR`, `en`, `fr`, `jp`, `es`): CSV para UI (`TranslationServer`) + JSON por idioma para diálogos/pistas + seletor em tempo real.
-- [ ] Persistência retrocompatível do estado de mundo/idioma em `SaveSlotData` + testes GUT cobrindo relógio, corrupção por distrito, matriz 2×2, cobertura nos 5 idiomas e fallback seguro.
+## Ciclo 5 — Estados do Mundo (Relógio + Distritos) e Localização Híbrida *(Issue `#7` — Concluído)*
+- [x] **Relógio por Ações/Transições** (4 blocos: `Manhã`/`Tarde` = `DIA`, `Anoitecer`/`Madrugada` = `NOITE`, `0 blocos` intra-distrito/investigação, `+1 bloco` inter-distrito/combate/bancada/ala procedural + descanso voluntário no Bar Local / *Pinecrest Motel* — `CYCLE5_PACING_AND_L10N.md` §1).
+- [x] **Estado `NORMAL` → `WARNING` → `CORROMPIDA` independente por distrito** (6 distritos, trava anti-frustração de 1 ciclo noturno com boletim Rádio AM, matriz 2×2 de paletas hex e *distance fog* de `ART_DIRECTION.md` §3).
+- [x] Integração das zonas mutáveis de distritos em estado `CORROMPIDA` com o gerador procedural do Ciclo 4 (`systems/roguelike/` — `LEVEL_DESIGN.md` §4), preservando `test_room` e `secondary_room`.
+- [x] Pipeline de **Localização Híbrida** nos 5 idiomas (`pt-BR`, `en`, `fr`, `jp`, `es`): CSV dinâmico (`res://locales/ui_strings.csv` → `TranslationServer`) com 100% das chaves-base + JSON por idioma (`res://locales/<lang>/narrative.json`) + fallback fail-closed + seletor em tempo real no `WorldHUD`.
+- [x] Persistência retrocompatível `v1 → v2 → v3 → v4` em `SaveSchemaMigrator`/`SaveSlotData` + testes GUT cobrindo relógio, corrupção por distrito, matriz 2×2, 100% de paridade nos 5 idiomas e regressão integral.
 
 ---
 

@@ -192,6 +192,24 @@ flowchart TD
 - **Sinais**: `inventory_toggle_requested`, `map_toggle_requested`, `use_item_requested(String)`, `combine_items_requested(String, String)`, `enter_or_exit_dungeon_requested`, `navigate_room_requested(String)`.
 - **Métodos**: `ensure_ui_built()`, `set_inventory_visible(bool)`, `set_map_visible(bool)`, `update_inventory(InventoryManager, bool = false)`, `update_map(Dictionary, String, Array[String], Array[String])`, `set_inventory_feedback(String)`, `set_map_feedback(String)`, `is_modal_open() -> bool`, `close_all_modals()`, `get_displayed_state() -> Dictionary`, `select_item_for_combine(String) -> bool`, `press_combine_items_button() -> bool`, `press_use_item_button(String) -> bool`, `press_exit_button(String) -> bool`, `are_all_buttons_focus_none() -> bool`.
 
+### Ciclo 5 (Estados do Mundo, Localização Híbrida e Save v4 — Issue `#7`)
+
+#### `WorldTypes`, `WorldClock`, `WorldStateManager` & `WorldAtmosphereApplier` (`systems/world/`)
+- `WorldTypes`: enums `TimeBlock` (`MORNING..LATE_NIGHT`), `DayPeriod` (`DAY`, `NIGHT`), `DistrictState` (`NORMAL`, `WARNING`, `CORRUPTED`), `VisualQuadrant`; catálogo dos 6 distritos de Ashpine e `get_visual_profile(period, district_state) -> Dictionary` (paletas hex + *distance fog* `18m / 10m / 10m / 6m` de `ART_DIRECTION.md` §3).
+- `WorldClock`: `get_day_number() -> int`, `get_block() -> int`, `get_period() -> int`, `get_night_cycles_elapsed() -> int`, `advance_blocks(int, String = "") -> Dictionary`, `rest_until_next_period(String = "") -> Dictionary`, `to_dict() -> Dictionary`, `apply_dict(Dictionary) -> Dictionary`.
+- `WorldStateManager`: `travel_to_district(String) -> Dictionary` (`+1 bloco` inter-distrito, `0` intra-distrito), `record_minor_action(String = "") -> Dictionary` (`0 blocos`), `on_combat_completed() -> Dictionary`, `on_synthesis_session_completed() -> Dictionary`, `on_procedural_wing_explored(String = "") -> Dictionary`, `rest_at_hub(String, PlayerStats) -> Dictionary`, `trigger_district_warning(String) -> Dictionary` (boletim Rádio AM + trava 1 ciclo noturno), `promote_district_to_corrupted(String) -> Dictionary`, `get_procedural_seed_for_district(String) -> int`, `export_state() -> Dictionary`, `import_state(Dictionary) -> Dictionary`.
+- `WorldAtmosphereApplier`: `apply_to_room(Node, Dictionary) -> Dictionary` e `count_world_environments(Node) -> int` (reutiliza 1 único `WorldEnvironment`, 0 órfãos).
+
+#### `LocalizationManager` (`systems/localization/localization_manager.gd`) & `locales/`
+- **Sinais**: `locale_changed(new_locale: String)`
+- **Códigos Canônicos**: `["pt-BR", "en", "fr", "jp", "es"]` (carregamento dinâmico de `res://locales/ui_strings.csv` no `TranslationServer` sem alterar `project.godot`, com normalização interna `pt-BR → pt_BR` e `jp → ja`, mais `res://locales/<lang>/narrative.json`).
+- **Fallback Fail-Closed**: `idioma_ativo → en → pt-BR → "[MISSING:" + key + "]"`.
+- **Métodos**: `load_all(String, String) -> Dictionary`, `set_locale(String) -> Dictionary`, `get_locale() -> String`, `tr_ui(String) -> String`, `tr_narrative(String) -> String`, `tr_narrative_for_sanity(String, int, int = 100) -> String`, `get_ui_keys_for_locale(String) -> Array[String]`, `get_narrative_keys_for_locale(String) -> Array[String]`.
+
+#### `WorldHUD` (`ui/world_hud.gd`) & Persistência v4 (`SaveSchemaMigrator` / `SaveSlotData`)
+- `WorldHUD`: segunda linha topo-direito (`offset_top = 56.0`, zero colisão com `GameHUD`), todos os botões com `FOCUS_NONE`, seletor de idioma em tempo real, gestão dos 6 distritos, descanso no Hub e visor da Rádio AM 91.4.
+- `SaveSchemaMigrator`: pipeline fail-closed `v1 → v2 → v3 → v4` (`TARGET_SCHEMA_VERSION = 4`), persistindo `locale` e `world_state` com quick-load v4 transacional em `scenes/main.gd`.
+
 ---
 
 ## 5. Convenções de Código
