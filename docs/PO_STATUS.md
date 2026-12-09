@@ -1,33 +1,29 @@
 # Status do Projeto — Atualizado em 2026-12-09
 
 ## Visão geral
-- **Fase atual:** **Transição para Ciclo Criativo 1 (`docs/design/ROOMS/` + `DIALOGUES/`) + Ciclo 5 (`Issue #7` — Estados do Mundo & Localização Híbrida)** (Issue `#6` + Hardening Bug Fix `0a9ce0c` 100% concluídos)
-- **% concluído por ciclo:** Ciclos 1–4: **100%** | Ciclo Criativo 0: **100%** | Assets `#8`: **100%** | Combate/Skills `#6` + Hardening: **100%** | Ciclo Criativo 1: **0%** | Ciclo 5 (`#7`): **0%**
-- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `0a9ce0c`, run `48372095930` — 18s)
+- **Fase atual:** **Início do Ciclo 5 (`Issue #7` — Estados do Mundo & Localização Híbrida)** (Ciclo Criativo 1 `92d2c8b` **100% concluído** e calibrado!)
+- **% concluído por ciclo:** Ciclos 1–4: **100%** | Ciclo Criativo 0: **100%** | Assets `#8`: **100%** | Combate/Skills `#6` + Hardening: **100%** | Ciclo Criativo 1 (`ROOMS/` + `DIALOGUES/` + `CYCLE5_PACING_AND_L10N.md`): **100%** | Ciclo 5 (`#7`): **0%**
+- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `92d2c8b`, run `48374972287` — 22s)
 - **Bloqueios ativos:** 0
-- **Aprovações pendentes:** 0 (decisão confirmada pelo Diretor: **Opção B sequencial** — Ciclo Criativo 1 primeiro → Ciclo 5 `#7` depois)
+- **Aprovações pendentes:** 1 (commit dos docs de PO atualizados pós-Ciclo Criativo 1 liberando o disparo do Ciclo 5 `#7` no Engenheiro)
 
 ---
 
 ## Chats operacionais
 
-### Criativo / Design *(ATIVO AGORA — CICLO CRIATIVO 1)*
-- **Concluído recente:** Ciclo Criativo 0 (`cc797c6`, 10 documentos em `docs/design/`).
-- **Em andamento / Próxima entrega (`docs/design/CREATIVE_CYCLES.md` §3):** **Ciclo Criativo 1** — 4 plantas em `docs/design/ROOMS/` do Ato 1 (`rua_principal_hub.md`, `bar_local.md`, `galpao_cooperativa.md`, `trilha_encosta.md`), diálogos complementares (`npc_cotidianos_hub.md`, `radio_am_e_telefone.md`) e playtest mental do ritmo de `Dia → Noite` + catálogo de strings-base.
-
-### Engenheiro *(STANDBY — PRÓXIMO: CICLO 5 `#7`)*
-- **Em andamento:** **Standby** (Opção B sequencial definida pelo Diretor: aguarda publicação do Ciclo Criativo 1 em `docs/design/` antes de propor o plano técnico REA do Ciclo 5 `#7`).
+### Engenheiro *(PRONTO PARA PROPOSTA TÉCNICA REA — CICLO 5 `#7`)*
+- **Em andamento:** Pronto para iniciar a **Proposta Técnica REA da Issue `#7`** agora que o Ciclo Criativo 1 (`92d2c8b`) publicou `CYCLE5_PACING_AND_L10N.md`, `LEVEL_DESIGN.md` (§2 calibrada), `ROOMS/` e `DIALOGUES/`.
 - **Concluído recente:** Issue `#6` (`60da5c6` → `ad985a2`).
-- **Próxima entrega:** **Issue `#7` (Ciclo 5)** — Relógio por Ações/Transições (4 blocos + descanso Bar/Motel), estado `NORMAL`/`CORROMPIDA` independente por distrito (6 distritos + paletas/fog `ART_DIRECTION.md` §3 + integração `systems/roguelike/`), Localização Híbrida (`pt-BR`, `en`, `fr`, `jp`, `es` — CSV UI + JSON diálogos/pistas) e migração `v3 -> v4`.
+- **Aguardando aprovação:** Disparo do Diretor para elaborar a proposta técnica REA do Ciclo 5 (`#7`).
+- **Bloqueado por:** Nada.
+
+### Criativo / Design
+- **Em andamento:** **Standby** (aguarda fechamento do Ciclo 5 `#7` para planejar o Ciclo Criativo 2).
+- **Concluído recente:** **Ciclo Criativo 1 concluído** (`92d2c8b`, CI verde `48374972287`): 4 plantas em `docs/design/ROOMS/`, 2 arquivos em `docs/design/DIALOGUES/`, `docs/design/CYCLE5_PACING_AND_L10N.md` (relógio calibrado 4 blocos, 3 estados `NORMAL → WARNING → CORROMPIDA`, 66 chaves-base CSV + JSON `dlg_*` + fallback fail-closed) e `LEVEL_DESIGN.md` §2 calibrada.
 
 ### Bug Fix
-- **Em andamento:** **Standby** (0 issues `bug` abertas).
-- **Concluído recente:** Rodada de **5 fixes de hardening pós-Issue `#6`** (`7449c09` → `0a9ce0c`), CI verde (`48372095930` — 18s):
-  - `7449c09` — reset do acumulador de Stamina ao zerar Stamina e em spawn/quick-load (`PlayerController`).
-  - `2128c7e` — limpeza dos labels de turno/log no `CombatHUD` quando combate fica inativo.
-  - `8906821` — marcador *Actéon* em testes ativos de diálogo abaixo de 50% de Sanidade (`DialogueEngine`).
-  - `f132062` — hardening de rebote AP, `max_sanity` na extração, guarda de distância e reset em `stop_combat`.
-  - `0a9ce0c` — sincronização de limiares de sanidade entre HUDs e fail-closed de distância de alvo 3D ausente em `MainScene`.
+- **Em andamento:** **Standby** (0 issues `bug` abertas; aguarda fechamento do Ciclo 5 `#7`).
+- **Concluído recente:** 5 fixes de hardening pós-`#6` (`7449c09` → `0a9ce0c`, CI verde).
 
 ### Assets
 - **Em andamento:** **Standby** (Issue `#8` concluída em `b7d5f1c`; aguarda arte final retrô `128×128`/`64×64` ou billboards 2D em `MUSHI/02_FINAL/`).
@@ -35,17 +31,20 @@
 ---
 
 ## Aprovações pendentes com o Diretor
-Nada no momento. *(Aguardando conclusão e push do Ciclo Criativo 1 em `docs/design/`.)*
+1. **Commit da atualização dos docs de PO pós-Ciclo Criativo 1** (`docs/PO_STATUS.md`, `docs/PO_BACKLOG.md`, `docs/handoffs/engenheiro.md`) — chat **PO** — *risco se não aprovar:* o chat Engenheiro não terá o handoff atualizado com os novos parâmetros calibrados de `CYCLE5_PACING_AND_L10N.md` (`MORNING`/`AFTERNOON`/`DUSK`/`LATE_NIGHT`, `NORMAL → WARNING → CORROMPIDA`, 66 chaves CSV e fallback `[MISSING:key]`) ao dar `git pull`.
 
 ---
 
 ## Próximos passos sugeridos
-1. **Disparar o Ciclo Criativo 1** no chat Criativo/Design (única frente ativa agora).
-2. **Assim que o Ciclo Criativo 1 subir em `origin/main`**, o PO lê `docs/design/ROOMS/`, `DIALOGUES/` e o catálogo de strings-base, atualiza o handoff do Engenheiro e dispara a proposta técnica REA do **Ciclo 5 (`#7`)**.
-3. **Manter Engenheiro, Bug Fix e Assets em standby** até o push do Ciclo Criativo 1.
+1. **Diretor responder `"aprovado"` aqui** para commitar os 3 docs de PO atualizados na `main` (`docs(po): close Creative Cycle 1 and prepare Cycle 5 (#7) handoff`).
+2. **Diretor colar a mensagem do Ciclo 5 (`#7`) no chat Engenheiro** para receber a proposta de plano técnico REA.
+3. **Diretor trazer a proposta do Engenheiro para o chat PO** para revisão técnica antes de aprovar a implementação.
+4. **Manter Criativo, Bug Fix e Assets em standby** (fluxo sequencial, zero concorrência).
 
 ---
 
 ## Riscos e conflitos
-- **Zero concorrência entre chats:** execução estritamente sequencial (somente Criativo/Design ativo em `docs/design/`).
-- **Preservação dos 5 fixes pós-`#6` (`7449c09` → `0a9ce0c`):** registrados no handoff do Engenheiro para o Ciclo 5 (`#7`).
+- **Zero concorrência entre chats:** apenas o chat **Engenheiro** atuará agora no Ciclo 5 (`#7`).
+- **Novo 3º estado de distrito (`WARNING`):** calibrado no Ciclo Criativo 1 (`NORMAL → WARNING → CORROMPIDA`), com janela de 1 ciclo noturno anunciada pela Rádio AM antes de corromper; garantir que a máquina de estados e o save `v4` modelem explicitamente os 3 estados.
+- **`project.godot` e `TranslationServer`:** preferir carregamento dinâmico de `res://locales/ui_strings.csv` e `res://locales/<lang>/narrative.json` via código para evitar edições desnecessárias em `project.godot` e manter 100% testável no GUT headless.
+- **Preservação de regressão:** manter `test_room`, `secondary_room`, retrocompatibilidade `v1 → v2 → v3 → v4` e todos os 5 fixes pós-`#6` (`7449c09` → `0a9ce0c`).
