@@ -87,11 +87,11 @@ flowchart TD
 |---|---|
 | `systems/input/` | Abstração de entrada unificada (mouse/teclado + touch). |
 | `systems/save/` | Persistência multi-slot em JSON (`SaveManager`, `SaveSlotData` v3, `SaveSchemaMigrator` v1→v2→v3). |
-| `systems/combat/` | Combate 1vN por AP, deck leve, afinidade elemental, mira FPS (`FpsAimCaster`) e alvos 3D (`EnemyTarget3D`). |
-| `systems/investigation/` | 12 skills mentais (`MentalSkills`), pistas/dedução (`ClueData`, `InvestigationJournal`), objetos 3D (`InvestigableObject3D`) e raycast (`InteractionCaster`). |
-| `systems/roguelike/` | Geração procedural determinística (`DungeonGenerator`, `ProceduralRoomBuilder`), encontros (`EncounterDirector`), loot (`LootTable`) e inventário persistente (`InventoryManager`, `ItemData`). |
+| `systems/combat/` | Combate 1vN em 1ª pessoa por AP + Stamina, Barra de Equipamentos Analógicos, Carapaça & Exposição, Extração Ativa, mira FPS (`FpsAimCaster`) e alvos 3D (`EnemyTarget3D`). |
+| `systems/investigation/` | 12 skills mentais contaminadas (`MentalSkills` com aliases legados), pistas/dedução (`ClueData`, `InvestigationJournal`), objetos 3D (`InvestigableObject3D`) e raycast (`InteractionCaster`). |
+| `systems/roguelike/` | Geração procedural determinística (`DungeonGenerator`, `ProceduralRoomBuilder`), encontros (`EncounterDirector`), loot/Phármakon (`LootTable`) e inventário persistente (`InventoryManager`, `ItemData`). |
 | `systems/dialogue/` | Motor de diálogo ramificado orientado a dados (`DialogueEngine`) e caso demonstrativo (`SampleCaseData`). |
-| `scripts/` | Controladores reutilizáveis (`PlayerController`, `PlayerStats`, `SceneRouter`). |
+| `scripts/` | Controladores e regras transversais (`PlayerController`, `PlayerStats`, `SanityRules`, `SceneRouter`). |
 | `levels/` | Construtores de salas/ambientes 3D via código (`TestRoomBuilder`). |
 | `ui/` | Interfaces construídas via código (`GameHUD`, `CombatHUD`, `InvestigationHUD`, `RoguelikeHUD`). |
 | `scenes/` | Ponto de entrada mínimo (`main.tscn` + `main.gd`). |
@@ -105,12 +105,13 @@ flowchart TD
 
 ### Ciclo 1 (Estáveis)
 
-#### `PlayerStats` (`scripts/player_stats.gd`)
-- **Sinais**: `stats_changed(snapshot: Dictionary)`
-- **Métodos**: `set_hp(int)`, `set_stamina(int)`, `set_sanity(int)`, `set_ap(int)`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`, `PlayerStats.from_dict(Dictionary) -> PlayerStats`.
+#### `PlayerStats` (`scripts/player_stats.gd`) & `SanityRules` (`scripts/sanity_rules.gd`)
+- **`PlayerStats` Sinais**: `stats_changed(snapshot: Dictionary)`
+- **`PlayerStats` Métodos**: `set_hp(int)`, `set_stamina(int)`, `set_sanity(int)`, `set_ap(int)`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`, `PlayerStats.from_dict(Dictionary) -> PlayerStats`.
+- **`SanityRules` (dono único dos limiares `50%/30%`)**: enum `SanityState` (`LUCID`, `CONTAMINATED`, `COLLAPSE`); métodos estáticos `get_state(int, int = 100) -> int`, `get_state_label(int) -> String`, `get_ap_penalty(int, int = 100) -> int`, `get_skill_check_penalty(int, int = 100) -> int`, `get_damage_multiplier(int, int = 100, bool = false) -> float`, `has_aim_tremor(int, int = 100) -> bool`, `are_skills_unreliable(int, int = 100) -> bool`.
 
 #### `UnifiedInput` (`systems/input/unified_input.gd`)
-- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)`), Ciclo 3 (`journal_toggle_pressed`) e Ciclo 4 (`inventory_toggle_pressed`, `map_toggle_pressed`).
+- **Sinais**: `interact_pressed`, `toggle_cursor_pressed`, `switch_room_pressed`, `quick_save_pressed`, `quick_load_pressed`, `touch_stick_updated(origin, current, active)`, mais sinais aditivos do Ciclo 2 (`primary_fire_pressed`, `combat_toggle_pressed`, `end_turn_pressed`, `combat_card_pressed(slot_index: int)` para teclas `1..5`), Ciclo 3 (`journal_toggle_pressed`) e Ciclo 4 (`inventory_toggle_pressed`, `map_toggle_pressed`).
 - **Métodos**: `get_move_vector() -> Vector2`, `consume_look_delta() -> Vector2`, `inject_move_vector(Vector2)`, `inject_look_delta(Vector2)`, `clear_injected_input()`, `handle_touch_event(InputEvent, float)`, `is_touch_active() -> bool`, `reset_state()`.
 
 #### `SaveManager` (`systems/save/save_manager.gd`) & `SaveSchemaMigrator` (`systems/save/save_schema_migrator.gd`)
@@ -119,30 +120,30 @@ flowchart TD
 - **Métodos (`SaveSchemaMigrator`)**: `migrate_to_latest(Variant) -> Dictionary` (`v1 → v2 → v3`), `validate_base_v1_fields(Dictionary) -> Dictionary`, `validate_v2_fields(Dictionary) -> Dictionary`, `default_roguelike_state() -> Dictionary`, `is_integer_number(Variant) -> bool`, `is_finite_number(Variant) -> bool`, `is_primitive_flag_value(Variant) -> bool`.
 
 #### `PlayerController` (`scripts/player_controller.gd`)
-- **Métodos**: `configure(UnifiedInput, PlayerStats = null)`, `set_movement_locked(bool)`, `is_movement_locked() -> bool`, `set_look_locked(bool)`, `is_look_locked() -> bool`, `ensure_rig_built()`, `step_movement(float)`, `apply_look_delta(Vector2)`, `set_spawn_position(Vector3, float = 0.0)`, `get_camera() -> Camera3D`, `get_pitch_radians() -> float`.
+- **Métodos**: `configure(UnifiedInput, PlayerStats = null)`, `set_movement_locked(bool)`, `is_movement_locked() -> bool`, `set_stamina_movement_mode(bool)`, `is_stamina_movement_mode() -> bool`, `reset_stamina_accumulator()`, `get_stamina_cost_accumulator() -> float`, `set_look_locked(bool)`, `is_look_locked() -> bool`, `ensure_rig_built()`, `step_movement(float)`, `apply_look_delta(Vector2)`, `set_spawn_position(Vector3, float = 0.0)`, `get_camera() -> Camera3D`, `get_pitch_radians() -> float`.
 
 #### `SceneRouter` (`scripts/scene_router.gd`)
 - **Sinais**: `scene_changed(previous_scene_id: String, new_scene_id: String, scene_node: Node)`
 - **Métodos**: `configure(Node)`, `register_scene(String, Callable)`, `unregister_scene(String) -> bool`, `unregister_scenes_with_prefix(String) -> int`, `has_scene(String) -> bool`, `transition_to(String) -> Dictionary`, `clear_current_scene()`, `get_current_scene_id() -> String`, `get_current_scene_node() -> Node`.
 
 #### `GameHUD` (`ui/game_hud.gd`)
-- **Métodos**: `ensure_ui_built()`, `bind_stats(PlayerStats)`, `update_stats_from_dict(Dictionary)`, `set_status_message(String)`, `set_touch_controls_visible(bool)`, `get_displayed_values() -> Dictionary`.
+- **Métodos**: `ensure_ui_built()`, `bind_stats(PlayerStats)`, `update_stats_from_dict(Dictionary)`, `set_status_message(String)`, `set_touch_controls_visible(bool)`, `get_displayed_values() -> Dictionary` (inclui `"sanity_state_text"` aditivo preservando `"sanity_text"`).
 
-### Ciclo 2 (Combate Stub 1vN + Mira FPS)
+### Ciclo 2 + Alinhamento Criativo #6 (Combate *Phármakon*, Carapaça & Exposição, Stamina)
 
 #### `CombatTypes` (`systems/combat/combat_types.gd`)
-- **Enums**: `Element`, `CombatState`, `ActionKind`.
-- **Métodos**: `element_to_label(int) -> String`, `get_element_multiplier(int, Array[int], Array[int]) -> float`, `get_sanity_ap_penalty(int) -> int`, `get_sanity_damage_multiplier(int) -> float`.
+- **Enums**: `InteractionType` (`BALLISTIC`, `BLUNT`, `CORROSIVE`, `RESONANCE`, `PHOTO_EXPOSURE`), `CarapaceState` (`LIGHT`, `ARMORED_CLOSED`, `CORRODED`), `Element` (compatibilidade), `CombatState`, `ActionKind`.
+- **Métodos**: `interaction_to_label(int) -> String`, `carapace_state_to_label(int) -> String`, `get_carapace_damage_multiplier(int, int, bool = false) -> float`, `element_to_label(int) -> String`, `get_element_multiplier(int, Array[int], Array[int]) -> float`, `get_sanity_ap_penalty(int, int = 100) -> int`, `get_sanity_damage_multiplier(int, int = 100, bool = false) -> float`.
 
 #### `CombatCard` (`systems/combat/combat_card.gd`)
-- **Métodos**: `to_dict() -> Dictionary`, `CombatCard.create_default_deck() -> Array[CombatCard]`.
+- **Métodos**: `to_dict() -> Dictionary`, `CombatCard.create_default_equipment_bar() -> Array[CombatCard]` (5 equipamentos analógicos: `.38`, `Lanterna Analógica`, `Barra de Ferro`, `Kit de Extração`, `Recarregar / Firmar Fôlego`), `CombatCard.create_default_deck() -> Array[CombatCard]` (alias).
 
 #### `CombatEnemy` (`systems/combat/combat_enemy.gd`)
-- **Métodos**: `is_alive() -> bool`, `apply_damage(int, int, bool, float = 1.0) -> Dictionary`, `to_dict() -> Dictionary`, `CombatEnemy.create_sporling_worker(String)`, `CombatEnemy.create_carapace_stalker(String)`.
+- **Métodos**: `is_alive() -> bool`, `is_stunned() -> bool`, `is_disoriented() -> bool`, `apply_interaction(int, int, int, bool, float = 1.0, bool = false, bool = false, bool = false) -> Dictionary`, `apply_damage(int, int, bool, float = 1.0) -> Dictionary` (wrapper legado), `tick_turn_statuses()`, `mark_extracted()`, `to_dict() -> Dictionary`, `CombatEnemy.create_sporling_worker(String)`, `CombatEnemy.create_carapace_stalker(String)`.
 
 #### `CombatManager` (`systems/combat/combat_manager.gd`)
 - **Sinais**: `combat_started(Dictionary)`, `turn_changed(int, int, Dictionary)`, `action_resolved(Dictionary)`, `combat_ended(bool, Dictionary)`.
-- **Métodos**: `start_combat(PlayerStats, Array[CombatEnemy], Array[CombatCard] = []) -> Dictionary`, `stop_combat()`, `is_active() -> bool`, `get_state() -> int`, `get_turn_number() -> int`, `get_effective_max_ap() -> int`, `get_alive_enemies() -> Array[CombatEnemy]`, `get_enemy_by_id(String) -> CombatEnemy`, `get_deck() -> Array[CombatCard]`, `get_card_by_index(int) -> CombatCard`, `execute_fps_shot(int, Dictionary) -> Dictionary`, `play_card(int, String = "", bool = false) -> Dictionary`, `execute_external_card(CombatCard, String = "", bool = false) -> Dictionary`, `end_player_turn() -> Dictionary`, `get_state_snapshot() -> Dictionary`.
+- **Métodos**: `set_combat_context(MentalSkills = null, InventoryManager = null)`, `start_combat(PlayerStats, Array[CombatEnemy], Array[CombatCard] = []) -> Dictionary`, `stop_combat()`, `is_active() -> bool`, `get_state() -> int`, `get_turn_number() -> int`, `get_ammo() -> int`, `get_max_ammo() -> int`, `is_steady_aim_active() -> bool`, `get_effective_max_ap() -> int`, `get_alive_enemies() -> Array[CombatEnemy]`, `get_enemy_by_id(String) -> CombatEnemy`, `get_deck() -> Array[CombatCard]`, `get_card_by_index(int) -> CombatCard`, `execute_fps_shot(int, Dictionary) -> Dictionary`, `play_card(int, String = "", bool = false, float = 0.0, int = -1) -> Dictionary`, `execute_external_card(CombatCard, String = "", bool = false, float = 0.0, int = -1) -> Dictionary`, `end_player_turn() -> Dictionary`, `get_state_snapshot() -> Dictionary`.
 
 #### `EnemyTarget3D` (`systems/combat/enemy_target_3d.gd`) & `FpsAimCaster` (`systems/combat/fps_aim_caster.gd`)
 - `EnemyTarget3D`: `bind_enemy(CombatEnemy, Color)`, `ensure_rig_built()`, `sync_from_enemy()`, `get_body_world_center() -> Vector3`, `get_weak_point_world_center() -> Vector3`.
@@ -152,12 +153,13 @@ flowchart TD
 - **Sinais**: `card_button_pressed(int)`, `end_turn_button_pressed`, `toggle_combat_button_pressed`.
 - **Métodos**: `ensure_ui_built()`, `update_from_snapshot(Dictionary)`, `update_aim_indicator(Dictionary)`, `get_displayed_combat_state() -> Dictionary`, `press_card_button(int) -> bool`, `press_end_turn_button() -> bool`.
 
-### Ciclo 3 (Investigação, 12 Skills Mentais e Diálogo Stub)
+### Ciclo 3 + Alinhamento Criativo #6 (Investigação, 12 Skills Contaminadas e Diálogo)
 
 #### `MentalSkills` (`systems/investigation/mental_skills.gd`)
 - **Sinais**: `skills_changed(snapshot: Dictionary)`
 - **Enums**: `Category` (`INTELLECT`, `PSYCHE`, `PHYSIQUE`, `MOTORICS`).
-- **Métodos**: `get_all_skill_ids() -> Array[String]`, `is_valid_skill(String) -> bool`, `get_skill_label(String) -> String`, `get_category_label(int) -> String`, `get_skills_in_category(int) -> Array[String]`, `get_sanity_check_penalty(int) -> int`, `get_skill(String) -> int`, `set_skill(String, int) -> bool`, `check_passive(String, int, int = 100) -> Dictionary`, `roll_active_check(String, int, int = 100, int = -1) -> Dictionary`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`.
+- **12 Skills Canônicas + Aliases Legados (`LEGACY_SKILL_ALIASES`)**: `mycelium_trail`, `plague_taxonomy`, `ash_memory`, `pack_scent`, `hive_hum`, `badge_voice`, `subsoil_breath`, `carapace_and_bone`, `chemical_thirst`, `lantern_reflex`, `surgical_hand`, `shadow_step`. `apply_dict()` dá precedência à chave canônica; `to_dict()` exporta somente chaves canônicas (mantendo saves `v1/v2/v3` compatíveis sem bump de schema).
+- **Métodos**: `get_all_skill_ids() -> Array[String]`, `resolve_skill_id(String) -> String`, `is_valid_skill(String) -> bool`, `get_skill_label(String) -> String`, `get_category_label(int) -> String`, `get_skills_in_category(int) -> Array[String]`, `get_sanity_check_penalty(int, int = 100) -> int`, `get_skill(String) -> int`, `set_skill(String, int) -> bool`, `check_passive(String, int, int = 100, int = 100) -> Dictionary`, `roll_active_check(String, int, int = 100, int = -1, int = 100) -> Dictionary`, `to_dict() -> Dictionary`, `apply_dict(Dictionary)`.
 
 #### `ClueData` (`systems/investigation/clue_data.gd`) & `InvestigationJournal` (`systems/investigation/investigation_journal.gd`)
 - **Sinais (`InvestigationJournal`)**: `clue_added(ClueData)`, `deduction_unlocked(Dictionary)`, `journal_reset`.

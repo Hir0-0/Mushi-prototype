@@ -47,13 +47,13 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Alinhamento Criativo — Combate *Phármakon*, Carapaça & 12 Skills Contaminadas *(Issue `#6` — Recomendado antes da Localização do Ciclo 5)*
-- [ ] Substituir deck/cartas genéricas por **Barra de Equipamentos Analógicos + Compostos *Phármakon*** (`GAMEPLAY.md` §7.2).
-- [ ] Substituir fraqueza elemental genérica por **Sistema de Carapaça & Exposição** (Balístico, Contundente, Corrosivo, Ressonância, Foto-exposição) + extração ativa em alvo atordoado (`GAMEPLAY.md` §§3.2, 7.3).
-- [ ] Integrar **Stamina** ao combate livre em 1ª pessoa (sem grid) para reposicionamento, golpes contundentes e extração.
-- [ ] Unificar limiares de **Sanidade** (`≥ 50%` Lúcido / `30%–49%` Contaminado *Actéon* / `< 30%` Colapso `-1 AP` — `GAMEPLAY.md` §2).
-- [ ] Renomear as **12 skills mentais** para os nomes oficiais contaminados (`GAMEPLAY.md` §5), preservando retrocompatibilidade de saves.
-- [ ] Testes GUT cobrindo Carapaça/Exposição, Stamina, limiares `50%/30%`, 12 skills contaminadas e regressão dos Ciclos 1–4.
+## Alinhamento Criativo — Combate *Phármakon*, Carapaça & 12 Skills Contaminadas *(Issue `#6` — Concluído)*
+- [x] Substituir deck/cartas genéricas por **Barra de Equipamentos Analógicos + Compostos *Phármakon*** (`GAMEPLAY.md` §7.2).
+- [x] Substituir fraqueza elemental genérica por **Sistema de Carapaça & Exposição** (Balístico, Contundente, Corrosivo, Ressonância, Foto-exposição) + extração ativa em alvo atordoado (`GAMEPLAY.md` §§3.2, 7.3).
+- [x] Integrar **Stamina** ao combate livre em 1ª pessoa (sem grid) para reposicionamento (com acumulador decimal), golpes contundentes e extração.
+- [x] Unificar limiares de **Sanidade** (`≥ 50%` Lúcido / `30%–49%` Contaminado *Actéon* / `< 30%` Colapso `-1 AP` — `GAMEPLAY.md` §2) via `SanityRules`.
+- [x] Renomear as **12 skills mentais** para os nomes oficiais contaminados (`GAMEPLAY.md` §5), preservando retrocompatibilidade de saves `v1/v2/v3` via `LEGACY_SKILL_ALIASES`.
+- [x] Testes GUT cobrindo Carapaça/Exposição, Stamina, limiares `50%/30%`, 12 skills contaminadas e regressão dos Ciclos 1–4.
 
 ---
 
