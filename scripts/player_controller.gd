@@ -152,6 +152,8 @@ func step_movement(delta: float) -> void:
 	# Em combate livre sem grid, Stamina == 0 impede novo deslocamento horizontal.
 	if stamina_movement_mode and stats != null and stats.stamina <= 0:
 		move_input = Vector2.ZERO
+		# Causa raiz (fix): zera acumulador fracionário ao atingir Stamina 0 para não cobrar resíduo após recarga.
+		_stamina_cost_accum = 0.0
 
 	# Aplica gravidade vertical quando o jogador não está apoiado no chão.
 	if not is_on_floor():
@@ -182,6 +184,8 @@ func step_movement(delta: float) -> void:
 				var spend: int = int(floor(_stamina_cost_accum))
 				_stamina_cost_accum -= float(spend)
 				stats.set_stamina(stats.stamina - spend)
+				if stats.stamina <= 0:
+					_stamina_cost_accum = 0.0
 
 
 ## Aplica rotação de câmera em radianos:
@@ -201,6 +205,8 @@ func set_spawn_position(pos: Vector3, yaw_rad: float = 0.0) -> void:
 	rotation = Vector3(0.0, yaw_rad, 0.0)
 	_head_pivot.rotation = Vector3.ZERO
 	velocity = Vector3.ZERO
+	# Causa raiz (fix): limpa acumulador decimal ao reposicionar/trocar sala/carregar save (F6/F9).
+	_stamina_cost_accum = 0.0
 
 
 ## Retorna a referência da Camera3D ativa do personagem.
