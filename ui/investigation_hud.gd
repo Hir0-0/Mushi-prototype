@@ -283,9 +283,14 @@ func set_journal_visible(is_visible: bool) -> void:
 
 
 ## Atualiza as listas de 12 skills, pistas coletadas e deduções no painel de Diário.
-func update_journal(skills: MentalSkills, journal: InvestigationJournal, sanity: int = 100) -> void:
+func update_journal(
+	skills: MentalSkills,
+	journal: InvestigationJournal,
+	sanity: int = 100,
+	max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY
+) -> void:
 	ensure_ui_built()
-	_rebuild_skills_column(skills, sanity)
+	_rebuild_skills_column(skills, sanity, max_sanity)
 	_rebuild_clues_column(journal)
 	_rebuild_deductions_column(journal)
 
@@ -372,13 +377,18 @@ func are_all_buttons_focus_none() -> bool:
 	return true
 
 
-func _rebuild_skills_column(skills: MentalSkills, sanity: int) -> void:
+func _rebuild_skills_column(
+	skills: MentalSkills,
+	sanity: int,
+	max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY
+) -> void:
 	_clear_container(_skills_vbox)
 	if skills == null:
 		return
 
-	var penalty: int = MentalSkills.get_sanity_check_penalty(sanity)
-	var san_label: String = SanityRules.get_state_label(SanityRules.get_state(sanity))
+	# Causa raiz (fix): propaga max_sanity para respeitar limiares proporcionais 50%/30%.
+	var penalty: int = MentalSkills.get_sanity_check_penalty(sanity, max_sanity)
+	var san_label: String = SanityRules.get_state_label(SanityRules.get_state(sanity, max_sanity))
 	var header: Label = Label.new()
 	header.text = "12 SKILLS (%s | Penalidade: -%d)" % [san_label, penalty]
 	header.modulate = Color(0.95, 0.82, 0.55)

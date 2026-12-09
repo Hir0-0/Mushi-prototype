@@ -44,6 +44,9 @@ var _enemy_targets: Dictionary = {}
 var _investigable_nodes: Dictionary = {}
 var _last_aim_result: Dictionary = {}
 var _last_interaction_result: Dictionary = {}
+var _last_hud_sanity: int = -1
+var _last_hud_max_sanity: int = -1
+var _last_hud_max_ap: int = -1
 
 
 func _ready() -> void:
@@ -56,7 +59,10 @@ func _ready() -> void:
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
 	_spawn_investigables_for_scene(SCENE_TEST_ROOM)
 	hud.set_touch_controls_visible(unified_input.is_touch_active())
-	investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity)
+	_last_hud_sanity = player_stats.sanity
+	_last_hud_max_sanity = player_stats.max_sanity
+	_last_hud_max_ap = player_stats.max_ap
+	investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity, player_stats.max_sanity)
 	_refresh_roguelike_ui()
 	_update_status_for_room(SCENE_TEST_ROOM)
 
@@ -216,6 +222,7 @@ func _connect_signals() -> void:
 	investigation_journal.journal_reset.connect(_refresh_journal_ui)
 	mental_skills.skills_changed.connect(_on_journal_data_changed)
 	inventory_manager.inventory_changed.connect(_on_inventory_data_changed)
+	player_stats.stats_changed.connect(_on_player_stats_changed)
 
 	scene_router.scene_changed.connect(_on_scene_changed)
 
@@ -706,10 +713,12 @@ func _on_interact_pressed() -> void:
 		else "Pista já registrada: %s." % clue.title
 	)
 	if not target.passive_skill_id.is_empty():
+		# Causa raiz (fix): propaga max_sanity para respeitar limiares proporcionais 50%/30%.
 		var passive: Dictionary = mental_skills.check_passive(
 			target.passive_skill_id,
 			target.passive_difficulty,
-			player_stats.sanity
+			player_stats.sanity,
+			player_stats.max_sanity
 		)
 		if bool(passive.get("passed", false)) and not target.passive_note.is_empty():
 			msg += " [%s]: %s" % [str(passive["skill_label"]), target.passive_note]
@@ -909,9 +918,25 @@ func _on_inventory_data_changed(_arg: Variant = null) -> void:
 	_refresh_roguelike_ui()
 
 
+func _on_player_stats_changed(snapshot: Dictionary) -> void:
+	# Causa raiz (fix): sincroniza CombatHUD e InvestigationHUD imediatamente quando Sanidade ou max_ap mudam,
+	# sem reconstruir botões a 60 FPS durante gasto contínuo de Stamina no movimento.
+	var cur_san: int = int(snapshot.get("sanity", player_stats.sanity if player_stats != null else 100))
+	var cur_max_san: int = int(snapshot.get("max_sanity", player_stats.max_sanity if player_stats != null else 100))
+	var cur_max_ap: int = int(snapshot.get("max_ap", player_stats.max_ap if player_stats != null else 4))
+	if cur_san == _last_hud_sanity and cur_max_san == _last_hud_max_sanity and cur_max_ap == _last_hud_max_ap:
+		return
+	_last_hud_sanity = cur_san
+	_last_hud_max_sanity = cur_max_san
+	_last_hud_max_ap = cur_max_ap
+	_refresh_journal_ui()
+	if _is_combat_ui_open() and combat_hud != null:
+		combat_hud.update_from_snapshot(combat_manager.get_state_snapshot())
+
+
 func _refresh_journal_ui() -> void:
 	if investigation_hud != null and mental_skills != null and investigation_journal != null and player_stats != null:
-		investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity)
+		investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity, player_stats.max_sanity)
 
 
 func _refresh_roguelike_ui() -> void:
@@ -937,19 +962,21 @@ func _get_valid_aimed_enemy_id() -> String:
 
 
 func _compute_distance_to_enemy(enemy_id: String) -> float:
+	# Causa raiz (fix): retorna INF (fail-closed) quando jogador ou alvo 3D não existir,
+	# impedindo que ataques corpo a corpo/extração passem em <= 3.5m sem alvo válido.
 	if player == null:
-		return 0.0
+		return INF
 	var resolved_id: String = enemy_id
 	if resolved_id.is_empty():
 		var alive: Array[CombatEnemy] = combat_manager.get_alive_enemies()
 		if alive.is_empty():
-			return 0.0
+			return INF
 		resolved_id = alive[0].enemy_id
 	if not _enemy_targets.has(resolved_id):
-		return 0.0
+		return INF
 	var target_node: EnemyTarget3D = _enemy_targets[resolved_id] as EnemyTarget3D
 	if not is_instance_valid(target_node):
-		return 0.0
+		return INF
 	return Vector2(
 		player.global_position.x - target_node.global_position.x,
 		player.global_position.z - target_node.global_position.z
