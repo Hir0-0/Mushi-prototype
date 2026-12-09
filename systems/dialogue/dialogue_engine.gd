@@ -113,11 +113,14 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 			return _fail(str(check_info.get("error", "INVALID_SKILL_CHECK")))
 
 		var passed: bool = bool(check_info["passed"])
-		check_summary = "[%s: %s (%d vs %d)]" % [
+		# Causa raiz (fix): propaga marcador Actéon (< 50%) também no resumo de testes ativos.
+		var acteon_tag: String = " | ACTÉON" if bool(check_info.get("unreliable", false)) else ""
+		check_summary = "[%s: %s (%d vs %d)%s]" % [
 			str(check_info["skill_label"]),
 			"SUCESSO" if passed else "FALHA",
 			int(check_info["total"]),
 			difficulty,
+			acteon_tag,
 		]
 		if passed:
 			next_id = str(choice.get("success_next_id", next_id))

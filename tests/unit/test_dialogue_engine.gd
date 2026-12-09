@@ -117,3 +117,34 @@ func test_dialogue_fail_closed_choice_signal_order_and_check_summary_cleanup() -
 		"",
 		"end_dialogue deve limpar last_check_summary para não vazar resultado de diálogo anterior."
 	)
+
+
+func test_dialogue_legacy_aliases_and_acteon_marker_below_50_percent() -> void:
+	# 1) Mistura de chaves legadas, canônicas e valores inválidos (bool, null, float, NaN).
+	_skills.apply_dict({
+		"logic": 2,
+		"mycelium_trail": 8,
+		"empathy": 5,
+		"pack_scent": true, # bool inválido não deve sobrescrever o alias legado válido (5)
+		"perception": NAN,
+		"surgical_hand": 6,
+	})
+	assert_eq(_skills.get_skill("mycelium_trail"), 8)
+	assert_eq(_skills.get_skill("pack_scent"), 5)
+	assert_eq(_skills.get_skill("surgical_hand"), 6)
+
+	# 2) Em Sanidade < 50% (Actéon), interjeição passiva marca unreliable == true e resumo de teste ativo inclui ACTÉON.
+	_stats.set_sanity(40)
+	var start_res: Dictionary = _engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
+	assert_true(bool(start_res["ok"]))
+	var interjections: Array = (start_res["data"] as Dictionary)["interjections"] as Array
+	assert_gt(interjections.size(), 0)
+	assert_true(bool((interjections[0] as Dictionary)["unreliable"]), "Interjeição passiva em < 50% deve carregar unreliable == true.")
+
+	var choice_res: Dictionary = _engine.choose_option(0, 8)
+	assert_true(bool(choice_res["ok"]))
+	assert_true(
+		str((choice_res["data"]["snapshot"] as Dictionary)["last_check_summary"]).contains("ACTÉON"),
+		"Resumo de teste ativo em Sanidade < 50% deve exibir marcador ACTÉON."
+	)
+
