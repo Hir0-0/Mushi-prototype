@@ -155,7 +155,7 @@ func update_from_snapshot(snapshot: Dictionary) -> void:
 	_toggle_button.text = "[C] Sair do Combate" if visible_combat else "[C] Testar Combate 1v2"
 
 	if not visible_combat:
-		# Causa raiz (fix): limpa indicador de mira, botões e lista de inimigos ao sair do combate para não reter estado obsoleto.
+		# Causa raiz (fix): limpa indicador de mira, turno, log, botões e lista de inimigos ao sair do combate para não reter estado obsoleto.
 		for child: Node in _enemies_vbox.get_children():
 			_enemies_vbox.remove_child(child)
 			child.queue_free()
@@ -164,6 +164,8 @@ func update_from_snapshot(snapshot: Dictionary) -> void:
 			_cards_hbox.remove_child(child)
 			child.queue_free()
 		_card_buttons.clear()
+		_turn_label.text = ""
+		_log_label.text = ""
 		_end_turn_button.disabled = true
 		update_aim_indicator({})
 		return

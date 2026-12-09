@@ -87,6 +87,8 @@ func test_combat_hud_clears_aim_indicator_on_end_and_buttons_on_inactive() -> vo
 	_hud.update_from_snapshot(_manager.get_state_snapshot())
 	var inactive_state: Dictionary = _hud.get_displayed_combat_state()
 	assert_false(bool(inactive_state["combat_visible"]))
+	assert_eq(str(inactive_state["turn_text"]), "", "turn_text deve ser limpo quando o combate fica INACTIVE.")
+	assert_eq(str(inactive_state["log_text"]), "", "log_text deve ser limpo quando o combate fica INACTIVE.")
 	assert_eq(str(inactive_state["aim_text"]), "[SEM ALVO]")
 	assert_eq(int(inactive_state["card_button_count"]), 0, "Botões de carta devem ser limpos quando o combate fica INACTIVE.")
 	assert_true(bool(inactive_state["end_turn_disabled"]), "Botão Passar Turno deve ficar desabilitado quando INACTIVE.")
