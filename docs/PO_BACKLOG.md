@@ -1,6 +1,6 @@
 # Backlog — Mushi Prototype
 
-*Última atualização: 2026-12-09 (pós-Issue `#6` & `#8`, janela Bug Fix)*
+*Última atualização: 2026-12-09 (pós-hardening `#6` `0a9ce0c`)*
 
 Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · `Bloqueado`
 
@@ -9,15 +9,15 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Prioridade Alta (agora)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-09 | Auditoria e hardening pós-Issue `#6` (`SanityRules`, Carapaça/Exposição, extração ativa, Stamina 1ª pessoa, 12 skills contaminadas + achados do teste manual do Diretor) | Bug Fix | — (abrir issues `bug` conforme achados) | Em andamento | Janela ativa agora com Engenheiro em standby. |
-| PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos por ações/transições + Distritos `NORMAL`/`CORROMPIDA` + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas) | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) | Pronto | Próximo na fila imediatamente após conclusão da rodada de Bug Fix (`LEVEL_DESIGN.md` §§2–4, `ART_DIRECTION.md` §3). |
+| CC-01 | `[Ciclo Criativo 1]` Plantas em `docs/design/ROOMS/` (4 salas-âncora do Ato 1), diálogos complementares do Hub (`DIALOGUES/`) e playtest mental do ritmo Dia↔Noite + catálogo de strings-base | Criativo / Design | — (`docs/design/CREATIVE_CYCLES.md` §3) | Pronto | Zero conflito de arquivos com o Engenheiro; alimenta ritmo e strings do Ato 1. |
+| PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos por ações/transições + Distritos `NORMAL`/`CORROMPIDA` + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas) + migração `v3 -> v4` | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) | Pronto | Regras mecânicas já desbloqueadas em `LEVEL_DESIGN.md` e `ART_DIRECTION.md`; pode iniciar proposta técnica em paralelo a `CC-01` ou logo após. |
 
 ---
 
 ## Prioridade Média (próximo)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-14 | Auditoria e hardening pós-Ciclo 5 (`#7`) | Bug Fix | — | Planejado | Após conclusão e playtest do Ciclo 5. |
+| PO-14 | Auditoria e hardening pós-Ciclo 5 (`#7`) | Bug Fix | — (abrir issues `bug` conforme achados) | Planejado | Executar após conclusão e playtest do Ciclo 5. |
 | PO-10 | Integração dos 5 assets finais de ambiente e ícone do projeto (`floor_grid`, `wall_grid`, `ceiling_grid`, `door_marker` em `128×128` pixel art; `project_icon` `512×512`) | Assets | — | Bloqueado | Manifesto já alinhado (`#8`); aguarda upload de arte final em `MUSHI/02_FINAL/` pelo Diretor. |
 
 ---
@@ -55,3 +55,4 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | CC-00 | `[Ciclo Criativo 0]` Publicação dos 10 documentos oficiais de design em `docs/design/` | Criativo / Design | `cc797c6` | Concluído |
 | PO-08 | Alinhamento de `assets_manifest.json`, `docs/ASSETS_NEEDED.md`, `ASSETS_SYNC.md` e Drive (`00_MANIFEST/`) ao padrão pixel art retrô (`128×128`/`64×64` + billboards 2D) | Assets | [#8](https://github.com/Hir0-0/Mushi-prototype/issues/8) (`b7d5f1c`) | Concluído |
 | PO-06 | `[Combate & Skills]` Equipamentos + *Phármakon*, Carapaça & Exposição, Stamina 1ª pessoa, Sanidade `50%/30%` e 12 Skills Contaminadas | Engenheiro | [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) (`60da5c6` → `ad985a2`) | Concluído |
+| PO-09 | Rodada de hardening pós-Issue `#6` (5 fixes: Stamina accum reset, `CombatHUD` cleanup, marcador *Actéon* ativo, rebote AP/`max_sanity`/distância e sync HUDs) | Bug Fix | `7449c09` → `0a9ce0c` | Concluído |
