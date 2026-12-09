@@ -1,6 +1,6 @@
 # Backlog — Mushi Prototype
 
-*Última atualização: 2026-12-07 (organização do Ciclo 4)*
+*Última atualização: 2026-12-09 (pós-Ciclo 4 & alinhamento Ciclo Criativo 0)*
 
 Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · `Bloqueado`
 
@@ -9,34 +9,34 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Prioridade Alta (agora)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-04 | `[Ciclo 4]` Geração procedural de salas metroidvania (seed determinística), encontros periódicos, tabela de loot e inventário persistente (incl. migração `v2 -> v3` no `SaveSchemaMigrator`) | Engenheiro | [#3](https://github.com/Hir0-0/Mushi-prototype/issues/3) | Pronto | Próximo marco oficial do `ROADMAP.md` (`systems/roguelike/`). Iniciar pela proposta de plano técnico REA. |
+| PO-08 | Alinhar `assets_manifest.json`, `docs/ASSETS_NEEDED.md` e Google Drive (`00_MANIFEST/`) de `1024×1024 PBR` para pixel art `nearest-neighbor` (`128×128`/`64×64`) + sprites billboard 2D | Assets | [#8](https://github.com/Hir0-0/Mushi-prototype/issues/8) | Pronto | Pode rodar **em paralelo** sem colisão de código; ancorado em `docs/design/ART_DIRECTION.md` §§1–2. |
+| PO-06 | `[Combate & Skills]` Equipamentos + *Phármakon*, Carapaça & Exposição, Stamina 1ª pessoa, Sanidade `50%/30%` e 12 Skills Contaminadas | Engenheiro | [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) | Pronto | **Recomendado antes de `#7`** para estabilizar nomes das 12 skills e ações de combate antes da localização em 5 idiomas (`docs/design/GAMEPLAY.md` §§2, 5, 7). |
+| PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos por ações/transições + Distritos `NORMAL`/`CORROMPIDA` + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas) | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) | Pronto | Ancorado em `docs/design/LEVEL_DESIGN.md` §§2–4 e `ART_DIRECTION.md` §3. |
 
 ---
 
 ## Prioridade Média (próximo)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-05 | Auditoria e hardening pós-Ciclo 4 (procedural, inventário, save v3 e transições em `main.gd`) | Bug Fix | — (abrir issues `bug` conforme achados) | Planejado | Executar após conclusão e playtest do Ciclo 4. |
-| PO-06 | `[Combate]` Pilha de compra/descarte do deck leve + feedback visual/sonoro de ponto fraco + modificadores das 12 skills | Engenheiro | [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) | Pronto | Desbloqueado pelo Ciclo 3 (`MentalSkills`). Previsto após Ciclo 4 (ou antes, se o Diretor preferir). |
-| PO-07 | Integração dos 5 assets finais de ambiente e ícone do projeto (`floor_grid`, `wall_grid`, `ceiling_grid`, `door_marker`, `project_icon`) | Assets | — | Bloqueado | Aguarda upload dos arquivos finais pelo Diretor em `MUSHI/02_FINAL/` no Google Drive + CI verde. |
+| PO-09 | Auditoria e hardening pós-`#6` / pós-Ciclo 5 (`#7`) | Bug Fix | — (abrir issues `bug` conforme achados) | Planejado | Executar após conclusão e playtest do próximo marco do Engenheiro. |
+| PO-10 | Integração dos 5 assets finais de ambiente e ícone do projeto (`floor_grid`, `wall_grid`, `ceiling_grid`, `door_marker` em `128×128` pixel art; `project_icon` `512×512`) | Assets | — | Bloqueado | Depende de `#8` (atualização do manifesto) + upload de arte final em `MUSHI/02_FINAL/` pelo Diretor. |
 
 ---
 
 ## Prioridade Baixa (futuro)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-08 | `[Ciclo 5]` Localização híbrida (CSV UI + JSON diálogos em `pt-BR`, `en`, `fr`, `jp`, `es`) e estados do mundo (dia/noite, normal/corrompida) | Engenheiro | — (abrir no início do Ciclo 5) | Planejado | Previsto no `ROADMAP.md` após Ciclo 4. |
-| PO-09 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Planejado | Ciclo 6 (Polimento e Mobile UX). |
-| PO-10 | `[Ciclo 6]` Efeitos visuais/sonoros de baixa Sanidade e verificação de exportação PC/Android | Engenheiro | — (abrir no Ciclo 6) | Planejado | Previsto no `ROADMAP.md`. |
-| PO-11 | Catalogação e substituição de assets dos Ciclos 2–4 (inimigos, ícones das 12 skills, pistas, retratos, módulos de sala, ícones de itens, SFX) | Assets | — | Bloqueado | Aguarda introdução de arquivos placeholder em `assets/` pelo Engenheiro e arte final no Drive. |
+| PO-11 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Planejado | Ciclo 6 (Polimento e Mobile UX). |
+| PO-12 | `[Ciclo 6]` Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* / `< 30%` Colapso) e verificação de exportação PC/Android | Engenheiro | — (abrir no Ciclo 6) | Planejado | Ancorado em `ART_DIRECTION.md` §4.3. |
+| PO-13 | Catalogação e substituição de sprites billboard 2D de NPCs/inimigos, ícones `64×64` (12 skills, equipamentos, *phármakon*) e UI analógica anos 1980 | Assets | — | Bloqueado | Aguarda introdução de slots/placeholders em `assets/` e produção de arte final no Drive. |
 
 ---
 
 ## Bloqueados
 | ID | Tarefa | Bloqueado por | Ação necessária |
 |----|--------|---------------|-----------------|
-| PO-07 | Integração dos 5 placeholders catalogados (`assets_manifest.json`) | Arte final ausente em `02_FINAL/` no Google Drive | Diretor subir arquivos finais em `MUSHI/02_FINAL/` (ou decidir usar packs CC0) e acionar `check_ready` no chat Assets com CI verde. |
-| PO-11 | Assets de combate/investigação/procedural | Elementos ainda são procedurais via código (`docs/ASSETS_NEEDED.md` §2) | Engenheiro introduzir slots/arquivos placeholder em `assets/` quando pertinente, e então rodar `update_manifest` no chat Assets. |
+| PO-10 | Integração dos 5 placeholders catalogados (`assets_manifest.json`) | Conclusão de `#8` + arte final em `02_FINAL/` no Google Drive | Chat Assets concluir `#8` (`128×128` pixel art) e Diretor subir arquivos finais em `MUSHI/02_FINAL/`. |
+| PO-13 | Sprites billboard 2D e ícones `64×64` | Elementos ainda são procedurais via código (`docs/ASSETS_NEEDED.md` §2) | Engenheiro introduzir slots/arquivos placeholder em `assets/` e Assets rodar `update_manifest`. |
 
 ---
 
@@ -49,4 +49,8 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | BF-01 | Rodada de hardening pós-Ciclo 2 (8 correções em save, combat manager, HUD, main e alvos 3D) | Bug Fix | `833782d` → `40cbc95` | Concluído |
 | PO-01 | Pipeline fail-closed de migração de schema no `SaveManager` (`v1 -> v2`) | Engenheiro | [#5](https://github.com/Hir0-0/Mushi-prototype/issues/5) (`993735d`, `3305b1c`) | Concluído |
 | PO-02 | `[Ciclo 3]` Investigação, 12 skills mentais, dedução e motor de diálogo stub | Engenheiro | [#2](https://github.com/Hir0-0/Mushi-prototype/issues/2) (`a00f7eb` → `f6feee4`) | Concluído |
-| BF-02 | Rodada de hardening pós-Ciclo 3 + playtest (5 fixes: `DialogueEngine`, `InvestigationHUD`, `ESC` em modal, trava em `VICTORY`/`DEFEAT` e atalho `F6` quick-load) | Bug Fix | `52300e2` → `9326118` | Concluído |
+| BF-02 | Rodada de hardening pós-Ciclo 3 + playtest (5 fixes incl. `F6` quick-load) | Bug Fix | `52300e2` → `9326118` | Concluído |
+| PO-04 | `[Ciclo 4]` Geração procedural metroidvania por seed, encontros, loot, inventário e save v3 | Engenheiro | [#3](https://github.com/Hir0-0/Mushi-prototype/issues/3) (`ba8d9a4` → `9aae90a`) | Concluído |
+| A2-01 | Atualização do manifesto pós-Ciclo 4 | Assets | `1565830` | Concluído |
+| BF-03 | Rodada de hardening pós-Ciclo 4 (10 fixes em quick-load v3, seed, diálogo, `RoguelikeHUD`, navegação e `[LOOT]`) | Bug Fix | `e0c7c3f` → `1207f92` | Concluído |
+| CC-00 | `[Ciclo Criativo 0]` Publicação dos 10 documentos oficiais de design em `docs/design/` | Criativo / Design | `cc797c6` | Concluído |

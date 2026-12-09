@@ -1,6 +1,6 @@
 # Roadmap de Implementação — Mushi Prototype
 
-Este roadmap detalha a evolução incremental por ciclos a partir do [GDD](GDD.md).
+Este roadmap detalha a evolução incremental por ciclos a partir do [GDD](GDD.md) e dos documentos oficiais de design em [`docs/design/`](design/CREATIVE_CYCLES.md).
 Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → implementação → GUT headless (novo + regressão) → aprovação explícita → commit na `main` → atualização de docs e issues**.
 
 ---
@@ -47,16 +47,27 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 5 — Localização Híbrida (pt-BR, en, fr, jp, es) e Estados do Mundo
-- [ ] Pipeline CSV para strings de UI (Godot TranslationServer) + JSON por idioma para diálogos/pistas.
-- [ ] Seletor de idioma em tempo real preservando contrato do HUD.
-- [ ] Ciclo dia/noite e estado da cidade ("normal" vs "corrompida").
-- [ ] Testes GUT verificando cobertura de chaves nos 5 idiomas e fallback seguro.
+## Alinhamento Criativo — Combate *Phármakon*, Carapaça & 12 Skills Contaminadas *(Issue `#6` — Recomendado antes da Localização do Ciclo 5)*
+- [ ] Substituir deck/cartas genéricas por **Barra de Equipamentos Analógicos + Compostos *Phármakon*** (`GAMEPLAY.md` §7.2).
+- [ ] Substituir fraqueza elemental genérica por **Sistema de Carapaça & Exposição** (Balístico, Contundente, Corrosivo, Ressonância, Foto-exposição) + extração ativa em alvo atordoado (`GAMEPLAY.md` §§3.2, 7.3).
+- [ ] Integrar **Stamina** ao combate livre em 1ª pessoa (sem grid) para reposicionamento, golpes contundentes e extração.
+- [ ] Unificar limiares de **Sanidade** (`≥ 50%` Lúcido / `30%–49%` Contaminado *Actéon* / `< 30%` Colapso `-1 AP` — `GAMEPLAY.md` §2).
+- [ ] Renomear as **12 skills mentais** para os nomes oficiais contaminados (`GAMEPLAY.md` §5), preservando retrocompatibilidade de saves.
+- [ ] Testes GUT cobrindo Carapaça/Exposição, Stamina, limiares `50%/30%`, 12 skills contaminadas e regressão dos Ciclos 1–4.
 
 ---
 
-## Ciclo 6 — Polimento, Mobile UX e Integração de Assets Finais
-- [ ] Refinamento dos controles touch (joystick visual dinâmico, botões de ação e mira mobile).
-- [ ] Efeitos visuais/sonoros de baixa Sanidade.
-- [ ] Substituição dos placeholders listados em `docs/ASSETS_NEEDED.md` (via chat Implementador de Assets).
+## Ciclo 5 — Estados do Mundo (Relógio + Distritos) e Localização Híbrida *(Issue `#7`)*
+- [ ] **Relógio por Ações/Transições** (4 blocos: `Manhã`/`Tarde` = `DIA`, `Anoitecer`/`Madrugada` = `NOITE`, avançando em transição entre distritos e ações maiores + descanso voluntário no Bar Local / *Pinecrest Motel* — `LEVEL_DESIGN.md` §2.1).
+- [ ] **Estado `NORMAL` vs. `CORROMPIDA` independente por distrito** (6 distritos, matriz 2×2, paletas hex e *distance fog* de `ART_DIRECTION.md` §3).
+- [ ] Integração das zonas mutáveis de distritos em estado `CORROMPIDA` com o gerador procedural do Ciclo 4 (`systems/roguelike/` — `LEVEL_DESIGN.md` §4).
+- [ ] Pipeline de **Localização Híbrida** nos 5 idiomas (`pt-BR`, `en`, `fr`, `jp`, `es`): CSV para UI (`TranslationServer`) + JSON por idioma para diálogos/pistas + seletor em tempo real.
+- [ ] Persistência retrocompatível do estado de mundo/idioma em `SaveSlotData` + testes GUT cobrindo relógio, corrupção por distrito, matriz 2×2, cobertura nos 5 idiomas e fallback seguro.
+
+---
+
+## Ciclo 6 — Polimento, Mobile UX, Baixa Sanidade e Assets Finais
+- [ ] Refinamento dos controles touch (joystick visual dinâmico, botões de ação e mira mobile — Issue `#4`).
+- [ ] Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* e `< 30%` Colapso — `ART_DIRECTION.md` §4.3).
+- [ ] Substituição dos placeholders listados em `docs/ASSETS_NEEDED.md` pelo padrão retrô oficial (**pixel art `nearest-neighbor` `128×128`/`64×64` + sprites billboard 2D** — via chat Implementador de Assets, Issue `#8`).
 - [ ] Verificação de performance para exportação PC e Android.

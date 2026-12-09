@@ -1,22 +1,21 @@
 # Handoff — Chat Bug Fix
 
-*Atualizado pelo PO em 2026-12-07 (início do Ciclo 4)*
+*Atualizado pelo PO em 2026-12-09 (pós-Ciclo 4 & Ciclo Criativo 0)*
 
 ## Tarefa atual e próxima tarefa
-- **Status atual:** **Standby.** Excelente rodada de hardening pós-Ciclo 3 + playtest concluída (`52300e2` → `9326118`), 0 issues `bug` abertas.
-- **Próxima tarefa:** Aguardar o chat **Engenheiro** concluir o **Ciclo 4 (`#3` — Procedural + Inventário)** e então entrar na janela de auditoria/hardening pós-Ciclo 4 (ou antes, caso surja bug bloqueante).
+- **Status atual:** **Standby.** Excelente rodada de **10 fixes pós-Ciclo 4** concluída (`e0c7c3f` → `1207f92`), CI verde (`48145485164`), 0 issues `bug` abertas.
+- **Próxima tarefa:** Aguardar o chat **Engenheiro** concluir a próxima entrega (**Issue `#6` revisada** ou **Ciclo 5 `#7`**) para iniciar a próxima rodada de auditoria e hardening (ou antes, se surgir bug bloqueante).
 
 ## Contexto importante que você precisa saber
-- O chat **Engenheiro** está iniciando o **Ciclo 4 (`#3`)**, tocando em `systems/roguelike/`, `systems/save/`, `scenes/main.gd`, `ui/` e `tests/`.
-- Todos os seus 5 fixes recentes (`DialogueEngine`, `InvestigationHUD`, `ESC` em modal, trava em `VICTORY`/`DEFEAT` e atalho `F6` quick-load) foram registrados no handoff do Engenheiro como contratos a preservar.
+- Os 10 documentos oficiais de design foram publicados em `docs/design/` (`cc797c6`), revisando regras de combate (`GAMEPLAY.md`: Equipamentos + *Phármakon*, Carapaça & Exposição, Sanidade `50%/30%`, 12 skills contaminadas) e estados do mundo (`LEVEL_DESIGN.md` + `ART_DIRECTION.md`).
+- O chat **Assets** está atuando em `#8` (`assets_manifest.json` + `docs/ASSETS_NEEDED.md`) e o chat **Engenheiro** atuará em `#6` / `#7` (`systems/combat/`, `systems/investigation/`, `systems/save/`, `scenes/main.gd`, `ui/`).
 
 ## Restrições específicas deste ciclo
-- **Evitar colisão de arquivos:** não editar nem commitar em `scenes/main.gd`, `systems/save/`, `systems/roguelike/` ou `ui/` enquanto o Engenheiro estiver executando o Ciclo 4.
-- Caso surja um bug bloqueante, o PO serializará o Engenheiro antes de liberar a correção.
+- **Evitar colisão:** não editar nem commitar em `systems/`, `scenes/main.gd`, `ui/`, `assets_manifest.json` ou `docs/` enquanto Engenheiro (`#6`/`#7`) e Assets (`#8`) estiverem ativos.
 
 ## Referência às issues atribuídas
 - Nenhuma issue `bug` aberta no momento.
 
 ## O que NÃO fazer neste ciclo
-- Não iniciar features do backlog (`#3`, `#6`, `#4`).
-- Não alterar `project.godot`, `assets/`, `assets_manifest.json` nem docs de PO (`docs/PO_STATUS.md`, `docs/PO_BACKLOG.md`, `docs/handoffs/*`).
+- Não iniciar features de backlog (`#6`, `#7`, `#4`) nem tarefas de manifesto (`#8`).
+- Não alterar `project.godot`, `assets/`, `assets_manifest.json` nem docs de PO (`docs/PO_*`, `docs/handoffs/*`).

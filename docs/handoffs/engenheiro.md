@@ -1,42 +1,41 @@
 # Handoff — Chat Engenheiro
 
-*Atualizado pelo PO em 2026-12-07 (início do Ciclo 4)*
+*Atualizado pelo PO em 2026-12-09 (pós-Ciclo 4, pós-Bug Fix `1207f92` e pós-Ciclo Criativo 0 `cc797c6`)*
 
 ## Tarefa atual e próxima tarefa
-- **Status atual:** **Ciclo 4 liberado para proposta técnica REA.** Ciclo 3 (`#5` + `#2`) foi validado em playtest pelo Diretor e endurecido pelo chat Bug Fix (`52300e2` → `9326118`).
-- **Tarefa atual (Prioridade Alta):**
-  - **Issue [#3](https://github.com/Hir0-0/Mushi-prototype/issues/3):** `[Ciclo 4] Geração procedural de salas metroidvania, encontros e inventário`.
-- **Próximas candidatas (após Ciclo 4 e hardening):**
-  - Issue [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) — `[Combate] Pilha de compra/descarte do deck leve e feedback visual/sonoro de acerto em ponto fraco`.
-  - Ciclo 5 — Localização híbrida (CSV + JSON) e estados do mundo.
+- **Status atual:** **Pronto para proposta técnica REA.** Ciclo 4 (`#3`) concluído, endurecido pelo Bug Fix (`e0c7c3f` → `1207f92`, CI verde) e os 10 documentos oficiais de design foram publicados em `docs/design/` (`cc797c6`).
+- **Ordem confirmada pelo Diretor/PO:**
+  1. **Tarefa atual — Issue [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) (revisada pelo Ciclo Criativo 0):** `[Combate & Skills] Equipamentos + Phármakon, Carapaça & Exposição, Stamina, Sanidade 50%/30% e 12 Skills Contaminadas`.
+     - *Por que antes do Ciclo 5?* Estabiliza os nomes oficiais das 12 skills contaminadas, as ações de Equipamento/*Phármakon*, Carapaça & Exposição e limiares de Sanidade (`50%/30%`) antes de traduzirmos toda a UI e diálogos para 5 idiomas no Ciclo 5.
+  2. **Próxima na fila — Issue [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) — Ciclo 5:** `[Ciclo 5] Estados do Mundo (Relógio por Ações + Distritos Normal/Corrompida) e Localização Híbrida (5 idiomas)`.
 
 ## Contexto importante que você precisa saber
-- **5 novos commits do Bug Fix na `main` (`52300e2` → `9326118`) — faça `git pull origin main` e valide GUT headless local antes de iniciar:**
-  - `52300e2` — validação fail-closed de escolhas, ordem de sinais e cleanup em `DialogueEngine`.
-  - `7bec73c` — limpeza de widgets de diálogo, marcadores de pistas e feedback ao fechar `InvestigationHUD`.
-  - `d70522c` — bloqueio de captura de cursor via `ESC` enquanto modal de investigação estiver aberto em `scenes/main.gd`.
-  - `69ac109` — movimento travado e investigação desabilitada também durante telas `VICTORY`/`DEFEAT` do combate.
-  - `9326118` — quick-load aceita **`F6` e `F9`** em `UnifiedInput`/`GameHUD`/`scenes/main.gd` (para evitar conflito com o `F9` do editor Godot).
-- **Escopo essencial do Ciclo 4 (`#3` + `docs/GDD.md` §4/§5.4 + `docs/ROADMAP.md`):**
-  1. **Geração procedural determinística por seed (`systems/roguelike/`):** grafo conectado de salas metroidvania (conectividade 100% garantida a partir da origem), com tipos de sala (ex.: entrada segura, exploração/investigação, zona de perigo/encontro, sala de loot) e navegação entre salas integrável ao `SceneRouter` sem quebrar as salas fixas `test_room` e `secondary_room`.
-  2. **Encontros aleatórios periódicos e tabela de loot procedural (`systems/roguelike/`):** totalmente determinísticos via `RandomNumberGenerator` com seed explícita; encontros conectáveis ao `CombatManager` e loot gerando itens reais do inventário.
-  3. **Sistema de inventário persistente:** itens usáveis no mundo (ex.: recuperar HP/Stamina/Sanidade), combináveis (A + B == B + A, fail-closed) e utilizáveis em combate (integrado ao `CombatManager` ou ação de item) e/ou diálogo (consulta/consumo via hook/flag).
-  4. **Persistência retrocompatível (`SaveSchemaMigrator` `v2 -> v3`):** se persistir inventário + seed/estado do mapa procedural em `SaveSlotData`, estender o pipeline fail-closed para `v1 -> v2 -> v3` preservando 100% dos códigos de erro e testes existentes de v1 e v2.
-  5. **UI construída via código (`ui/`):** painel de Inventário e indicador/minimapa de salas conectadas seguindo todas as regras consolidadas (`focus_mode = Control.FOCUS_NONE`, cursor liberado + bloqueio de `ESC` quando modal aberto, fechamento limpo em quick-load `F6`/`F9`, troca de sala e combate).
-- **Arquitetura REA (`docs/ARCHITECTURE.md`):**
-  - Domínio puro (`RefCounted`) em `systems/roguelike/` (e `systems/inventory/` se separado), sem acoplamento com `SceneTree`/UI.
-  - Preservar todos os contratos públicos dos Ciclos 1, 2 e 3 (`test_room`, `secondary_room`, `PlayerStats`, `UnifiedInput`, `SaveManager`, `SceneRouter`, `CombatManager`, `MentalSkills`, `InvestigationJournal`, `DialogueEngine`, etc.).
+- **Documentos oficiais obrigatórios de leitura (`docs/design/` — commit `cc797c6`):**
+  - `docs/design/GAMEPLAY.md` (§§2, 3.2, 4, 5 e 7) — fonte oficial para `#6`:
+    - **Corte de deckbuilding genérico e fraqueza elemental genérica.**
+    - **Barra de Equipamentos Analógicos + Compostos *Phármakon*** (sem pilha de compra/descarte): `Lanterna Analógica` (1 AP Foto-exposição), `Barra de Ferro` (2 AP + Stamina Contundente), `Revólver .38` (2 AP Balístico Mira FPS), `Kit de Extração` (2 AP + Stamina em alvo Atordoado), `Recarregar / Firmar Fôlego` (1 AP) e *Phármakon* do inventário (`Soro Corrosivo`, `Isca de Ressonância`, `Tônico de Lúcido Despertar`).
+    - **Carapaça & Exposição (5 tipos):** Balístico, Contundente, Corrosivo, Ressonância, Foto-exposição.
+    - **Stamina em combate 1ª pessoa (sem grid):** reposicionamento/recuo, golpes contundentes e extração.
+    - **Sanidade unificada:** `≥ 50%` Lúcido · `30%–49%` Contaminado (*Actéon*) · `< 30%` Colapso (`-1 AP` por turno).
+    - **12 Skills Contaminadas:** Intelecto (`Rastro de Micélio`, `Taxonomia da Praga`, `Memória de Cinza`), Psique (`Faro de Matilha`, `Zumbido de Colmeia`, `Voz de Distintivo`), Físico (`Fôlego de Subsolo`, `Couraça e Osso`, `Sede Química`), Motor (`Reflexo de Lanterna`, `Mão Cirúrgica`, `Passo de Sombra`). Preservar retrocompatibilidade com saves v1/v2/v3!
+  - `docs/design/LEVEL_DESIGN.md` (§§2–5) e `docs/design/ART_DIRECTION.md` (§3) — fonte oficial para `#7` (Ciclo 5):
+    - **Relógio por Ações/Transições:** 4 blocos (`Manhã`/`Tarde` = `DIA`, `Anoitecer`/`Madrugada` = `NOITE`), avança `+1 bloco` em transição entre distritos e ações maiores + descanso voluntário no Bar Local / *Pinecrest Motel*.
+    - **Estado `NORMAL`/`CORROMPIDA` independente por distrito** (6 distritos; Distrito 6 nasce `CORROMPIDA`), aplicando paletas hex e *distance fog* de `ART_DIRECTION.md` §3 (~18m / ~10m / ~6m).
+    - **Integração com `systems/roguelike/`:** zonas mutáveis de distritos em `CORROMPIDA` alimentadas pelo gerador procedural do Ciclo 4.
+- **10 novos fixes do Bug Fix pós-Ciclo 4 (`e0c7c3f` → `1207f92`) — faça `git pull origin main` antes de planejar:**
+  - Rebuild 3D de sala procedural no quick-load (`e0c7c3f`), rejeição de seeds `<= 0` (`7fffd54`), retomada da masmorra ao reentrar (`2a24ad3`), validação dupla `required_item_id`/`consume_item_id` (`92ac993`), cleanup de `RoguelikeHUD` (`dbfc8d7`, `d2c45ab`), guardas de navegação e combate (`ec77b43`, `30f60a6`), rejeição de receitas duplicadas (`b1d44b7`) e prefixo `[LOOT]` (`1207f92`).
 
 ## Restrições específicas deste ciclo
-- **Fluxo obrigatório REA:** NÃO implementar antes de apresentar a **proposta de plano técnico** (arquivos, contratos públicos, estratégia `v2 -> v3`, integração com `SceneRouter`/`CombatManager`/`DialogueEngine` e plano de testes GUT) e receber aprovação do Diretor/PO.
-- **CI e Regressão:** validar suíte GUT headless completa (novos testes de determinismo, conectividade, loot/encontros, inventário e migração `v1 -> v2 -> v3` + regressão de todos os ciclos anteriores, 0 falhas e 0 órfãos).
-- **Commit:** aguardar `"aprovado"` explícito do Diretor antes de commitar na `main`.
+- **Fluxo obrigatório REA:** NÃO implementar antes de enviar a **proposta de plano técnico** e receber aprovação do Diretor/PO.
+- **Evitar colisão com chat Assets (`#8`):** enquanto o chat Assets executa `#8`, **NÃO editar `docs/ASSETS_NEEDED.md` nem `assets_manifest.json`** (documente apenas `docs/ARCHITECTURE.md` e `docs/ROADMAP.md` ao final).
+- **CI e Regressão:** suíte GUT headless completa verde (0 falhas, 0 órfãos), preservando `test_room`, `secondary_room`, retrocompatibilidade de saves e os 10 fixes até `1207f92`.
 
 ## Referência às issues atribuídas
-- **Ativa:** [#3](https://github.com/Hir0-0/Mushi-prototype/issues/3) — `[Ciclo 4] Geração procedural de salas metroidvania, encontros e inventário`.
-- **Futuras (não iniciar neste ciclo):** [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) (evolução do deck/combate), [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) (Mobile UX).
+- **Prioridade Alta (ordem recomendada):**
+  1. [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) — `[Combate & Skills] Equipamentos + Phármakon, Carapaça & Exposição, Stamina, Sanidade 50%/30% e 12 Skills Contaminadas`.
+  2. [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) — `[Ciclo 5] Estados do Mundo (Relógio por Ações + Distritos Normal/Corrompida) e Localização Híbrida (5 idiomas)`.
+- **Futuro (Ciclo 6):** [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) — `[Mobile/UX] Joystick virtual visual dinâmico e botões touch no HUD`.
 
 ## O que NÃO fazer neste ciclo
-- Não quebrar as salas fixas `test_room` / `secondary_room` nem qualquer contrato público dos Ciclos 1, 2 e 3.
-- Não iniciar localização completa (Ciclo 5), `#6` (pilha de compra/descarte do combate) nem `#4` (joystick visual mobile).
-- Não alterar `project.godot`, `assets_manifest.json`, arquivos existentes em `assets/placeholders/` nem os docs de PO (`docs/PO_STATUS.md`, `docs/PO_BACKLOG.md`, `docs/handoffs/*`).
+- Não editar `project.godot`, `assets_manifest.json`, `assets/placeholders/*`, `docs/ASSETS_NEEDED.md` (em uso pelo chat Assets em `#8`) nem `docs/PO_*` / `docs/handoffs/*`.
+- Não introduzir grid tático no combate (o combate é 100% 1ª pessoa contínuo sem grid) nem timer em tempo real no relógio do Ciclo 5.
