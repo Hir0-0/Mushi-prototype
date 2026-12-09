@@ -9,6 +9,8 @@ extends CanvasLayer
 
 var _ui_built: bool = false
 var _bound_stats: PlayerStats = null
+var _localization: LocalizationManager = null
+var _last_snapshot: Dictionary = {}
 
 var _hp_bar: ProgressBar = null
 var _hp_label: Label = null
@@ -150,46 +152,79 @@ func bind_stats(stats: PlayerStats) -> void:
 		update_stats_from_dict(_bound_stats.to_dict())
 
 
+## Injeta opcionalmente o LocalizationManager para atualizar rótulos em tempo real (Ciclo 5).
+func set_localization(loc: LocalizationManager) -> void:
+	ensure_ui_built()
+	if _localization != null and _localization.locale_changed.is_connected(_on_locale_changed):
+		_localization.locale_changed.disconnect(_on_locale_changed)
+	_localization = loc
+	if _localization != null:
+		_localization.locale_changed.connect(_on_locale_changed)
+	if not _last_snapshot.is_empty():
+		update_stats_from_dict(_last_snapshot)
+
+
+func _on_locale_changed(_new_locale: String) -> void:
+	if not _last_snapshot.is_empty():
+		update_stats_from_dict(_last_snapshot)
+
+
+func _tr_label(key: String, fallback: String) -> String:
+	if _localization == null:
+		return fallback
+	var val: String = _localization.tr_ui(key)
+	return fallback if val.begins_with("[MISSING:") else val
+
+
 ## Atualiza todas as barras e textos a partir de um dicionário de atributos.
 func update_stats_from_dict(snapshot: Dictionary) -> void:
 	ensure_ui_built()
+	_last_snapshot = snapshot.duplicate(true)
+
+	var hp_lbl: String = _tr_label("UI_HUD_HP", "HP")
+	var stm_lbl: String = _tr_label("UI_HUD_STAMINA", "Stamina")
+	var san_lbl: String = _tr_label("UI_HUD_SANITY", "Sanidade")
+	var ap_lbl: String = _tr_label("UI_HUD_AP", "AP")
+	var state_prefix: String = _tr_label("UI_HUD_STATE_PREFIX", "Estado")
 
 	var hp: int = int(snapshot.get("hp", PlayerStats.DEFAULT_MAX_HP))
 	var max_hp: int = maxi(1, int(snapshot.get("max_hp", PlayerStats.DEFAULT_MAX_HP)))
 	_hp_bar.max_value = float(max_hp)
 	_hp_bar.value = float(hp)
-	_hp_label.text = "HP: %d / %d" % [hp, max_hp]
+	_hp_label.text = "%s: %d / %d" % [hp_lbl, hp, max_hp]
 
 	var stamina: int = int(snapshot.get("stamina", PlayerStats.DEFAULT_MAX_STAMINA))
 	var max_stamina: int = maxi(1, int(snapshot.get("max_stamina", PlayerStats.DEFAULT_MAX_STAMINA)))
 	_stamina_bar.max_value = float(max_stamina)
 	_stamina_bar.value = float(stamina)
-	_stamina_label.text = "Stamina: %d / %d" % [stamina, max_stamina]
+	_stamina_label.text = "%s: %d / %d" % [stm_lbl, stamina, max_stamina]
 
 	var sanity: int = int(snapshot.get("sanity", PlayerStats.DEFAULT_MAX_SANITY))
 	var max_sanity: int = maxi(1, int(snapshot.get("max_sanity", PlayerStats.DEFAULT_MAX_SANITY)))
 	_sanity_bar.max_value = float(max_sanity)
 	_sanity_bar.value = float(sanity)
-	_sanity_label.text = "Sanidade: %d / %d" % [sanity, max_sanity]
+	_sanity_label.text = "%s: %d / %d" % [san_lbl, sanity, max_sanity]
 
 	var san_state: int = SanityRules.get_state(sanity, max_sanity)
-	var san_label: String = SanityRules.get_state_label(san_state)
 	match san_state:
 		SanityRules.SanityState.COLLAPSE:
-			_sanity_state_label.text = "Estado: %s (-1 AP)" % san_label
+			var col_lbl: String = _tr_label("UI_SANITY_COLLAPSE", SanityRules.get_state_label(san_state))
+			_sanity_state_label.text = "%s: %s (-1 %s)" % [state_prefix, col_lbl, ap_lbl]
 			_sanity_state_label.modulate = Color(0.96, 0.44, 0.38)
 		SanityRules.SanityState.CONTAMINATED:
-			_sanity_state_label.text = "Estado: %s" % san_label
+			var cont_lbl: String = _tr_label("UI_SANITY_CONTAMINATED", SanityRules.get_state_label(san_state))
+			_sanity_state_label.text = "%s: %s" % [state_prefix, cont_lbl]
 			_sanity_state_label.modulate = Color(0.95, 0.78, 0.40)
 		_:
-			_sanity_state_label.text = "Estado: %s" % san_label
+			var luc_lbl: String = _tr_label("UI_SANITY_LUCID", SanityRules.get_state_label(san_state))
+			_sanity_state_label.text = "%s: %s" % [state_prefix, luc_lbl]
 			_sanity_state_label.modulate = Color(0.68, 0.88, 0.76)
 
 	var ap: int = int(snapshot.get("ap", PlayerStats.DEFAULT_MAX_AP))
 	var max_ap: int = maxi(1, int(snapshot.get("max_ap", PlayerStats.DEFAULT_MAX_AP)))
 	_ap_bar.max_value = float(max_ap)
 	_ap_bar.value = float(ap)
-	_ap_label.text = "AP: %d / %d" % [ap, max_ap]
+	_ap_label.text = "%s: %d / %d" % [ap_lbl, ap, max_ap]
 
 
 ## Define uma mensagem curta na barra inferior do HUD.

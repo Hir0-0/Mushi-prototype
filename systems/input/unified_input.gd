@@ -30,6 +30,9 @@ signal journal_toggle_pressed
 signal inventory_toggle_pressed
 signal map_toggle_pressed
 
+# Sinal aditivo do Ciclo 5 (painel de Estados do Mundo, Relógio e Idioma).
+signal world_panel_toggle_pressed
+
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
 const ACTION_MOVE_LEFT: StringName = &"move_left"
@@ -126,6 +129,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					inventory_toggle_pressed.emit()
 				KEY_M:
 					map_toggle_pressed.emit()
+				KEY_L:
+					world_panel_toggle_pressed.emit()
 				KEY_SPACE:
 					end_turn_pressed.emit()
 				KEY_1:

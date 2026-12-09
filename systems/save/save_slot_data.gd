@@ -1,10 +1,10 @@
 class_name SaveSlotData
 extends RefCounted
 
-## Estrutura serializável que representa o estado salvo em um slot específico (Schema v3).
+## Estrutura serializável que representa o estado salvo em um slot específico (Schema v4).
 ##
 ## Princípio REA: valida os dados na fronteira de entrada (from_dict) usando SaveSchemaMigrator
-## para migrar saves legados (v1 -> v2 -> v3) de forma fail-closed antes de construir o objeto.
+## para migrar saves legados (v1 -> v2 -> v3 -> v4) de forma fail-closed antes de construir o objeto.
 
 const CURRENT_SCHEMA_VERSION: int = SaveSchemaMigrator.TARGET_SCHEMA_VERSION
 
@@ -25,8 +25,12 @@ var dialogue_flags: Dictionary = {}
 var inventory: Dictionary = {}
 var roguelike_state: Dictionary = SaveSchemaMigrator.default_roguelike_state()
 
+# Campos aditivos do Schema v4 (Ciclo 5 — Estados do Mundo e Idioma ativo).
+var locale: String = LocalizationManager.DEFAULT_LOCALE
+var world_state: Dictionary = SaveSchemaMigrator.default_world_state()
 
-## Converte os dados do slot em um dicionário pronto para serialização JSON (Schema v3).
+
+## Converte os dados do slot em um dicionário pronto para serialização JSON (Schema v4).
 func to_dict() -> Dictionary:
 	return {
 		"schema_version": schema_version,
@@ -45,16 +49,18 @@ func to_dict() -> Dictionary:
 		"dialogue_flags": dialogue_flags.duplicate(true),
 		"inventory": inventory.duplicate(true),
 		"roguelike_state": roguelike_state.duplicate(true),
+		"locale": locale,
+		"world_state": world_state.duplicate(true),
 	}
 
 
-## Valida, migra (v1 -> v2 -> v3 quando aplicável) e reconstrói SaveSlotData a partir de um JSON.
+## Valida, migra (v1 -> v2 -> v3 -> v4 quando aplicável) e reconstrói SaveSlotData a partir de um JSON.
 ## Retorna { "ok": bool, "error": String, "data": SaveSlotData }.
 static func from_dict(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
 		return _fail("INVALID_PAYLOAD_TYPE")
 
-	# 1) Migra payloads suportados (v1 -> v2 -> v3) de forma fail-closed.
+	# 1) Migra payloads suportados (v1 -> v2 -> v3 -> v4) de forma fail-closed.
 	var migration: Dictionary = SaveSchemaMigrator.migrate_to_latest(raw)
 	if not bool(migration.get("ok", false)):
 		return _fail(str(migration.get("error", "MIGRATION_FAILED")))
@@ -84,7 +90,13 @@ static func from_dict(raw: Variant) -> Dictionary:
 	if not bool(rogue_parsed["ok"]):
 		return _fail(str(rogue_parsed["error"]))
 
-	# 4) Constrói o objeto tipado após todas as validações passarem.
+	# 4) Valida estritamente os campos aditivos de v4 (locale e world_state).
+	var v4_check: Dictionary = SaveSchemaMigrator.validate_v4_fields(dict)
+	if not bool(v4_check.get("ok", false)):
+		return _fail(str(v4_check.get("error", "INVALID_V4_PAYLOAD")))
+	var v4_data: Dictionary = v4_check["data"] as Dictionary
+
+	# 5) Constrói o objeto tipado após 100% das validações passarem.
 	var pos_dict: Dictionary = dict["player_position"] as Dictionary
 	var slot: SaveSlotData = SaveSlotData.new()
 	slot.schema_version = int(dict["schema_version"])
@@ -103,6 +115,8 @@ static func from_dict(raw: Variant) -> Dictionary:
 	slot.dialogue_flags = (dict["dialogue_flags"] as Dictionary).duplicate(true)
 	slot.inventory = inv_parsed["data"] as Dictionary
 	slot.roguelike_state = rogue_parsed["data"] as Dictionary
+	slot.locale = str(v4_data["locale"])
+	slot.world_state = (v4_data["world_state"] as Dictionary).duplicate(true)
 
 	return {
 		"ok": true,

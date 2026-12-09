@@ -1,19 +1,21 @@
 class_name SaveSchemaMigrator
 extends RefCounted
 
-## Pipeline dedicado de migração versionada de schema de save (v1 -> v2 -> v3).
+## Pipeline dedicado de migração versionada de schema de save (v1 -> v2 -> v3 -> v4).
 ##
 ## Princípios REA aplicados:
 ## - Dono único da evolução de schema, sem poluir SaveManager ou UI.
 ## - Fail-closed: valida tipos estritos antes de promover qualquer versão e nunca faz downgrade.
-## - Em Godot, JSON.parse() retorna inteiros como float (ex.: 1.0, 2.0, 3.0); por isso inteiros
+## - Em Godot, JSON.parse() retorna inteiros como float (ex.: 1.0, 2.0, 4.0); por isso inteiros
 ##   são validados aceitando int ou float finito com parte fracionária zero (rejeitando 1.5, NaN, INF).
+## - Confirmação #1 (Ciclo 5): saves legados v1/v2/v3 migram com default determinístico
+##   MORNING Dia 1, Distrito 1 ativo, Distrito 6 CORRUPTED e locale "pt-BR".
 
 const MIN_SUPPORTED_VERSION: int = 1
-const TARGET_SCHEMA_VERSION: int = 3
+const TARGET_SCHEMA_VERSION: int = 4
 
 
-## Retorna o estado padrão seguro de roguelike_state para saves v3 sem masmorra ativa.
+## Retorna o estado padrão seguro de roguelike_state para saves sem masmorra ativa.
 static func default_roguelike_state() -> Dictionary:
 	return {
 		"seed": 0,
@@ -22,6 +24,35 @@ static func default_roguelike_state() -> Dictionary:
 		"visited_rooms": [],
 		"looted_rooms": [],
 		"cleared_rooms": [],
+	}
+
+
+## Retorna o estado padrão determinístico de world_state para migração v1/v2/v3 -> v4 (MORNING Dia 1).
+static func default_world_state() -> Dictionary:
+	var districts: Dictionary = {}
+	var seeds: Dictionary = {}
+	var seed_waves: Dictionary = {}
+	for d_id: String in WorldTypes.DISTRICT_IDS:
+		var def: Dictionary = WorldTypes.DISTRICT_DEFINITIONS[d_id] as Dictionary
+		var st: int = int(def["default_state"])
+		districts[d_id] = st
+		if st == WorldTypes.DistrictState.CORRUPTED and bool(def["has_procedural_zone"]):
+			seeds[d_id] = int(def["base_seed"]) + 97
+		else:
+			seeds[d_id] = 0
+		seed_waves[d_id] = 0
+
+	return {
+		"day_number": 1,
+		"time_block": WorldTypes.TimeBlock.MORNING,
+		"night_cycles_elapsed": 0,
+		"act_number": 1,
+		"active_district_id": WorldTypes.HUB_DISTRICT_ID,
+		"districts": districts,
+		"warning_started_night": {},
+		"district_seeds": seeds,
+		"district_seed_wave": seed_waves,
+		"latest_am_bulletin_key": "dlg_radio_night1_intro",
 	}
 
 
@@ -49,7 +80,7 @@ static func is_primitive_flag_value(value: Variant) -> bool:
 	return (value is bool) or (value is String) or is_finite_number(value)
 
 
-## Executa o pipeline sequencial de migração (v1 -> v2 -> v3) sem mutar a entrada.
+## Executa o pipeline sequencial de migração (v1 -> v2 -> v3 -> v4) sem mutar a entrada.
 ## Retorna { "ok": bool, "error": String, "data": Dictionary, "migrated_from": int }.
 static func migrate_to_latest(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
@@ -77,6 +108,8 @@ static func migrate_to_latest(raw: Variant) -> Dictionary:
 				step_result = _migrate_v1_to_v2(working)
 			2:
 				step_result = _migrate_v2_to_v3(working)
+			3:
+				step_result = _migrate_v3_to_v4(working)
 			_:
 				return _fail("MISSING_MIGRATOR_FOR_VERSION:" + str(current_version))
 
@@ -142,7 +175,6 @@ static func validate_v2_fields(dict: Dictionary) -> Dictionary:
 		if not dict.has(key):
 			return _fail("MISSING_FIELD:" + key)
 
-	# skills: Dictionary com chaves String não vazias e níveis inteiros finitos.
 	if not (dict["skills"] is Dictionary):
 		return _fail("INVALID_SKILLS_PAYLOAD")
 	var skills_dict: Dictionary = dict["skills"] as Dictionary
@@ -152,13 +184,11 @@ static func validate_v2_fields(dict: Dictionary) -> Dictionary:
 		if not is_integer_number(skills_dict[sk_key]):
 			return _fail("INVALID_SKILLS_PAYLOAD")
 
-	# clues e deductions: Array apenas de Strings não vazias.
 	if not _is_non_empty_string_array(dict["clues"]):
 		return _fail("INVALID_CLUES_PAYLOAD")
 	if not _is_non_empty_string_array(dict["deductions"]):
 		return _fail("INVALID_DEDUCTIONS_PAYLOAD")
 
-	# dialogue_flags: Dictionary com chaves String não vazias e apenas valores primitivos.
 	if not (dict["dialogue_flags"] is Dictionary):
 		return _fail("INVALID_DIALOGUE_FLAGS_PAYLOAD")
 	var flags_dict: Dictionary = dict["dialogue_flags"] as Dictionary
@@ -172,6 +202,192 @@ static func validate_v2_fields(dict: Dictionary) -> Dictionary:
 		"ok": true,
 		"error": "",
 		"data": dict,
+	}
+
+
+## Valida estritamente os campos introduzidos na v3 (inventory e roguelike_state).
+static func validate_v3_fields(dict: Dictionary) -> Dictionary:
+	var v3_required: Array[String] = ["inventory", "roguelike_state"]
+	for key: String in v3_required:
+		if not dict.has(key):
+			return _fail("MISSING_FIELD:" + key)
+
+	if not (dict["inventory"] is Dictionary):
+		return _fail("INVALID_INVENTORY_PAYLOAD")
+	var inv_src: Dictionary = dict["inventory"] as Dictionary
+	for k_var: Variant in inv_src.keys():
+		if not (k_var is String) or (k_var as String).is_empty():
+			return _fail("INVALID_INVENTORY_PAYLOAD")
+		var qty_var: Variant = inv_src[k_var]
+		if not is_integer_number(qty_var) or int(qty_var) < 1:
+			return _fail("INVALID_INVENTORY_PAYLOAD")
+
+	if not (dict["roguelike_state"] is Dictionary):
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	var rs: Dictionary = dict["roguelike_state"] as Dictionary
+	var rs_req: Array[String] = ["seed", "step_counter", "visited_rooms", "looted_rooms", "cleared_rooms"]
+	for req: String in rs_req:
+		if not rs.has(req):
+			return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	if not is_integer_number(rs["seed"]) or int(rs["seed"]) < 0:
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	if not is_integer_number(rs["step_counter"]) or int(rs["step_counter"]) < 0:
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	if rs.has("room_count") and (not is_integer_number(rs["room_count"]) or int(rs["room_count"]) < 0):
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+	if not (
+		_is_non_empty_string_array(rs["visited_rooms"])
+		and _is_non_empty_string_array(rs["looted_rooms"])
+		and _is_non_empty_string_array(rs["cleared_rooms"])
+	):
+		return _fail("INVALID_ROGUELIKE_STATE_PAYLOAD")
+
+	return {"ok": true, "error": "", "data": dict}
+
+
+## Valida estritamente um dicionário world_state (Ciclo 5 — Schema v4) retornando cópia tipada limpa.
+static func validate_world_state_dict(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+
+	var src: Dictionary = raw as Dictionary
+	var required_keys: Array[String] = [
+		"day_number",
+		"time_block",
+		"active_district_id",
+		"districts",
+	]
+	for req: String in required_keys:
+		if not src.has(req):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+
+	if not is_integer_number(src["day_number"]) or int(src["day_number"]) < 1:
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+	if not is_integer_number(src["time_block"]):
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+	var block_val: int = int(src["time_block"])
+	if not WorldTypes.is_valid_time_block(block_val):
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+
+	var night_cycles: int = 0
+	if src.has("night_cycles_elapsed"):
+		if not is_integer_number(src["night_cycles_elapsed"]) or int(src["night_cycles_elapsed"]) < 0:
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		night_cycles = int(src["night_cycles_elapsed"])
+
+	var act_val: int = 1
+	if src.has("act_number"):
+		if not is_integer_number(src["act_number"]) or int(src["act_number"]) < 1 or int(src["act_number"]) > 3:
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		act_val = int(src["act_number"])
+
+	if not (src["active_district_id"] is String) or not WorldTypes.is_valid_district_id(src["active_district_id"] as String):
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+
+	if not (src["districts"] is Dictionary):
+		return _fail("INVALID_WORLD_STATE_PAYLOAD")
+	var src_districts: Dictionary = src["districts"] as Dictionary
+	var clean_districts: Dictionary = {}
+	for d_id: String in WorldTypes.DISTRICT_IDS:
+		if not src_districts.has(d_id):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		var st_var: Variant = src_districts[d_id]
+		if not is_integer_number(st_var) or not WorldTypes.is_valid_district_state(int(st_var)):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		clean_districts[d_id] = int(st_var)
+	# Rejeita chaves de distrito desconhecidas.
+	for k_var: Variant in src_districts.keys():
+		if not (k_var is String) or not WorldTypes.is_valid_district_id(k_var as String):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+	# Regra de domínio obrigatória: Distrito 6 nasce e permanece permanentemente CORRUPTED.
+	if int(clean_districts[WorldTypes.CORE_DISTRICT_ID]) != WorldTypes.DistrictState.CORRUPTED:
+		return _fail("INVALID_WORLD_STATE_CORE_DISTRICT")
+
+	var clean_warning: Dictionary = {}
+	if src.has("warning_started_night"):
+		if not (src["warning_started_night"] is Dictionary):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		var w_src: Dictionary = src["warning_started_night"] as Dictionary
+		for wk: Variant in w_src.keys():
+			if not (wk is String) or not WorldTypes.is_valid_district_id(wk as String):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			if not is_integer_number(w_src[wk]) or int(w_src[wk]) < 0:
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			clean_warning[wk as String] = int(w_src[wk])
+
+	var clean_seeds: Dictionary = {}
+	if src.has("district_seeds"):
+		if not (src["district_seeds"] is Dictionary):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		var s_src: Dictionary = src["district_seeds"] as Dictionary
+		for sk: Variant in s_src.keys():
+			if not (sk is String) or not WorldTypes.is_valid_district_id(sk as String):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			if not is_integer_number(s_src[sk]) or int(s_src[sk]) < 0:
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			clean_seeds[sk as String] = int(s_src[sk])
+	else:
+		clean_seeds = (default_world_state()["district_seeds"] as Dictionary).duplicate(true)
+
+	var clean_waves: Dictionary = {}
+	if src.has("district_seed_wave"):
+		if not (src["district_seed_wave"] is Dictionary):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		var sw_src: Dictionary = src["district_seed_wave"] as Dictionary
+		for swk: Variant in sw_src.keys():
+			if not (swk is String) or not WorldTypes.is_valid_district_id(swk as String):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			if not is_integer_number(sw_src[swk]) or int(sw_src[swk]) < 0:
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			clean_waves[swk as String] = int(sw_src[swk])
+	else:
+		clean_waves = (default_world_state()["district_seed_wave"] as Dictionary).duplicate(true)
+
+	var am_key: String = "dlg_radio_night1_intro"
+	if src.has("latest_am_bulletin_key"):
+		if not (src["latest_am_bulletin_key"] is String) or (src["latest_am_bulletin_key"] as String).is_empty():
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		am_key = src["latest_am_bulletin_key"] as String
+
+	return {
+		"ok": true,
+		"error": "",
+		"data": {
+			"day_number": int(src["day_number"]),
+			"time_block": block_val,
+			"night_cycles_elapsed": night_cycles,
+			"act_number": act_val,
+			"active_district_id": src["active_district_id"] as String,
+			"districts": clean_districts,
+			"warning_started_night": clean_warning,
+			"district_seeds": clean_seeds,
+			"district_seed_wave": clean_waves,
+			"latest_am_bulletin_key": am_key,
+		},
+	}
+
+
+## Valida estritamente os campos introduzidos na v4 (locale e world_state).
+static func validate_v4_fields(dict: Dictionary) -> Dictionary:
+	var v4_required: Array[String] = ["locale", "world_state"]
+	for key: String in v4_required:
+		if not dict.has(key):
+			return _fail("MISSING_FIELD:" + key)
+
+	if not (dict["locale"] is String) or not LocalizationManager.is_supported_locale(dict["locale"] as String):
+		return _fail("INVALID_LOCALE_PAYLOAD")
+
+	var ws_res: Dictionary = validate_world_state_dict(dict["world_state"])
+	if not bool(ws_res.get("ok", false)):
+		return ws_res
+
+	return {
+		"ok": true,
+		"error": "",
+		"data": {
+			"locale": dict["locale"] as String,
+			"world_state": ws_res["data"],
+		},
 	}
 
 
@@ -192,15 +408,10 @@ static func _migrate_v1_to_v2(payload_v1: Dictionary) -> Dictionary:
 		migrated["dialogue_flags"] = {}
 
 	migrated["schema_version"] = 2
-	return {
-		"ok": true,
-		"error": "",
-		"data": migrated,
-	}
+	return {"ok": true, "error": "", "data": migrated}
 
 
-## Passo de migração v2 -> v3 (Ciclo 4):
-## Valida integralmente v1 + v2 antes de promover e injeta defaults seguros para inventory e roguelike_state.
+## Passo de migração v2 -> v3 (Ciclo 4).
 static func _migrate_v2_to_v3(payload_v2: Dictionary) -> Dictionary:
 	var base_check: Dictionary = validate_base_v1_fields(payload_v2)
 	if not bool(base_check.get("ok", false)):
@@ -217,11 +428,32 @@ static func _migrate_v2_to_v3(payload_v2: Dictionary) -> Dictionary:
 		migrated["roguelike_state"] = default_roguelike_state()
 
 	migrated["schema_version"] = 3
-	return {
-		"ok": true,
-		"error": "",
-		"data": migrated,
-	}
+	return {"ok": true, "error": "", "data": migrated}
+
+
+## Passo de migração v3 -> v4 (Ciclo 5): valida v1 + v2 + v3 antes de promover e injeta
+## locale = "pt-BR" + world_state padrão determinístico (MORNING Dia 1).
+static func _migrate_v3_to_v4(payload_v3: Dictionary) -> Dictionary:
+	var base_check: Dictionary = validate_base_v1_fields(payload_v3)
+	if not bool(base_check.get("ok", false)):
+		return base_check
+
+	var v2_check: Dictionary = validate_v2_fields(payload_v3)
+	if not bool(v2_check.get("ok", false)):
+		return v2_check
+
+	var v3_check: Dictionary = validate_v3_fields(payload_v3)
+	if not bool(v3_check.get("ok", false)):
+		return v3_check
+
+	var migrated: Dictionary = payload_v3.duplicate(true)
+	if not migrated.has("locale"):
+		migrated["locale"] = LocalizationManager.DEFAULT_LOCALE
+	if not migrated.has("world_state"):
+		migrated["world_state"] = default_world_state()
+
+	migrated["schema_version"] = 4
+	return {"ok": true, "error": "", "data": migrated}
 
 
 static func _is_non_empty_string_array(raw: Variant) -> bool:

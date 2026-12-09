@@ -30,8 +30,11 @@ var hud: GameHUD = null
 var combat_hud: CombatHUD = null
 var investigation_hud: InvestigationHUD = null
 var roguelike_hud: RoguelikeHUD = null
+var world_hud: WorldHUD = null
 var save_manager: SaveManager = null
 var combat_manager: CombatManager = null
+var localization_manager: LocalizationManager = null
+var world_state_manager: WorldStateManager = null
 
 var active_dungeon: Dictionary = {}
 var _dungeon_seed: int = 0
@@ -54,7 +57,7 @@ func _ready() -> void:
 	_compose_scene_tree()
 	_connect_signals()
 
-	# Carrega a sala inicial fixa (test_room) preservando regressão dos Ciclos 1, 2 e 3.
+	# Carrega a sala inicial fixa (test_room) preservando regressão dos Ciclos 1, 2, 3 e 4.
 	scene_router.transition_to(SCENE_TEST_ROOM)
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
 	_spawn_investigables_for_scene(SCENE_TEST_ROOM)
@@ -64,6 +67,7 @@ func _ready() -> void:
 	_last_hud_max_ap = player_stats.max_ap
 	investigation_hud.update_journal(mental_skills, investigation_journal, player_stats.sanity, player_stats.max_sanity)
 	_refresh_roguelike_ui()
+	_refresh_world_ui_and_atmosphere()
 	_update_status_for_room(SCENE_TEST_ROOM)
 
 	# Só captura o cursor em ambientes com janela gráfica (nunca em modo headless/CI).
@@ -115,6 +119,10 @@ func _compose_scene_tree() -> void:
 	investigation_journal = InvestigationJournal.new()
 	SampleCaseData.populate_journal_catalog(investigation_journal)
 
+	localization_manager = LocalizationManager.new(true)
+	# Confirmação #1: nova campanha inicia em DUSK (Noite 1) alinhada ao Ato 1 (CYCLE5_PACING_AND_L10N.md §1.3).
+	world_state_manager = WorldStateManager.new(1, WorldTypes.TimeBlock.DUSK, 1)
+
 	inventory_manager = InventoryManager.new()
 	LootTable.populate_default_catalog(inventory_manager)
 	# Kit inicial leve (Ciclo 4 + amostra dos 3 compostos Phármakon oficiais da Issue #6).
@@ -130,6 +138,7 @@ func _compose_scene_tree() -> void:
 	dialogue_engine = DialogueEngine.new()
 	dialogue_engine.configure(mental_skills, player_stats, investigation_journal)
 	dialogue_engine.set_inventory_provider(inventory_manager)
+	dialogue_engine.set_localization_provider(localization_manager)
 
 	save_manager = SaveManager.new()
 	combat_manager = CombatManager.new()
@@ -165,6 +174,7 @@ func _compose_scene_tree() -> void:
 	hud = GameHUD.new()
 	add_child(hud)
 	hud.bind_stats(player_stats)
+	hud.set_localization(localization_manager)
 
 	combat_hud = CombatHUD.new()
 	add_child(combat_hud)
@@ -175,8 +185,11 @@ func _compose_scene_tree() -> void:
 	roguelike_hud = RoguelikeHUD.new()
 	add_child(roguelike_hud)
 
+	world_hud = WorldHUD.new()
+	add_child(world_hud)
 
-## Conecta os sinais do input unificado, combate, investigação, diálogo, roguelike e roteador.
+
+## Conecta os sinais do input unificado, combate, investigação, diálogo, roguelike, mundo e roteador.
 func _connect_signals() -> void:
 	unified_input.interact_pressed.connect(_on_interact_pressed)
 	unified_input.toggle_cursor_pressed.connect(_on_toggle_cursor_pressed)
@@ -190,6 +203,7 @@ func _connect_signals() -> void:
 	unified_input.journal_toggle_pressed.connect(_on_journal_toggle_pressed)
 	unified_input.inventory_toggle_pressed.connect(_on_inventory_toggle_pressed)
 	unified_input.map_toggle_pressed.connect(_on_map_toggle_pressed)
+	unified_input.world_panel_toggle_pressed.connect(_on_world_panel_toggle_pressed)
 
 	combat_hud.toggle_combat_button_pressed.connect(_on_combat_toggle_pressed)
 	combat_hud.card_button_pressed.connect(_on_combat_card_pressed)
@@ -213,6 +227,16 @@ func _connect_signals() -> void:
 	roguelike_hud.enter_or_exit_dungeon_requested.connect(_on_toggle_procedural_dungeon)
 	roguelike_hud.navigate_room_requested.connect(_on_navigate_procedural_room_requested)
 
+	world_hud.world_panel_toggle_requested.connect(_on_world_panel_toggle_pressed)
+	world_hud.locale_selected.connect(_on_locale_selected)
+	world_hud.travel_district_requested.connect(_on_travel_district_requested)
+	world_hud.rest_requested.connect(_on_rest_requested)
+	world_hud.enter_district_procedural_requested.connect(_on_enter_district_procedural_requested)
+	world_hud.synthesis_session_requested.connect(_on_synthesis_session_requested)
+
+	world_state_manager.world_state_changed.connect(_on_world_state_changed)
+	localization_manager.locale_changed.connect(_on_locale_changed)
+
 	dialogue_engine.dialogue_started.connect(_on_dialogue_updated)
 	dialogue_engine.node_entered.connect(_on_dialogue_updated)
 	dialogue_engine.dialogue_ended.connect(_on_dialogue_ended)
@@ -230,7 +254,8 @@ func _connect_signals() -> void:
 func _is_any_modal_open() -> bool:
 	var inv_open: bool = investigation_hud != null and investigation_hud.is_modal_open()
 	var rog_open: bool = roguelike_hud != null and roguelike_hud.is_modal_open()
-	return inv_open or rog_open
+	var wrd_open: bool = world_hud != null and world_hud.is_modal_open()
+	return inv_open or rog_open or wrd_open
 
 
 func _can_capture_cursor() -> bool:
@@ -284,16 +309,18 @@ func _on_quick_save_pressed() -> void:
 		"looted_rooms": _looted_proc_rooms.duplicate(),
 		"cleared_rooms": _cleared_proc_rooms.duplicate(),
 	}
+	slot.locale = localization_manager.get_locale()
+	slot.world_state = world_state_manager.export_state()
 
 	var result: Dictionary = save_manager.save_slot(QUICK_SAVE_SLOT, slot)
 	if result["ok"]:
-		hud.set_status_message("Save rápido v3 gravado no Slot %d (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
+		hud.set_status_message("Save rápido v4 gravado no Slot %d (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
 	else:
 		hud.set_status_message("Falha ao salvar: %s" % str(result["error"]))
 
 
-## Quick-load transacional v3 (Ressalva 3 + hardening 833782d):
-## Valida cena fixa ou grafo procedural candidato ANTES de mutar qualquer estado vivo.
+## Quick-load transacional v4 (Ressalva 3 + hardening 833782d):
+## Valida locale, world_state, grafo procedural e scene_id ANTES de mutar qualquer estado vivo.
 func _on_quick_load_pressed() -> void:
 	var result: Dictionary = save_manager.load_slot(QUICK_SAVE_SLOT)
 	if not result["ok"]:
@@ -301,12 +328,24 @@ func _on_quick_load_pressed() -> void:
 		return
 
 	var slot: SaveSlotData = result["data"] as SaveSlotData
+
+	# 1) Fase de preparação/validação (sem mutar SceneRouter, mundo, idioma, masmorra, inventário ou stats).
+	if not LocalizationManager.is_supported_locale(slot.locale):
+		hud.set_status_message("Falha ao carregar Slot %d (INVALID_LOCALE_PAYLOAD)." % QUICK_SAVE_SLOT)
+		return
+
+	var ws_check: Dictionary = SaveSchemaMigrator.validate_world_state_dict(slot.world_state)
+	if not bool(ws_check.get("ok", false)):
+		hud.set_status_message(
+			"Falha ao carregar Slot %d (%s)." % [QUICK_SAVE_SLOT, str(ws_check.get("error", "INVALID_WORLD_STATE_PAYLOAD"))]
+		)
+		return
+
 	var rstate: Dictionary = slot.roguelike_state
 	var saved_seed: int = int(rstate.get("seed", 0))
 	var saved_room_count: int = int(rstate.get("room_count", DungeonGenerator.DEFAULT_ROOM_COUNT))
 	var candidate_dungeon: Dictionary = {}
 
-	# 1) Fase de preparação/validação (sem mutar SceneRouter, masmorra ativa, inventário ou stats).
 	if saved_seed > 0:
 		var gen_res: Dictionary = DungeonGenerator.generate(saved_seed, saved_room_count)
 		if not bool(gen_res.get("ok", false)):
@@ -356,8 +395,11 @@ func _on_quick_load_pressed() -> void:
 	investigation_journal.import_state(slot.clues, slot.deductions)
 	dialogue_engine.set_flags(slot.dialogue_flags)
 	inventory_manager.import_state(slot.inventory)
+	world_state_manager.import_state(slot.world_state)
+	localization_manager.set_locale(slot.locale)
 	_refresh_journal_ui()
 	_refresh_roguelike_ui()
+	_refresh_world_ui_and_atmosphere()
 	hud.set_status_message("Slot %d carregado (%s)." % [QUICK_SAVE_SLOT, slot.scene_id])
 
 
@@ -501,6 +543,38 @@ func _on_toggle_procedural_dungeon() -> void:
 	start_procedural_dungeon(seed_to_use, DungeonGenerator.DEFAULT_ROOM_COUNT)
 
 
+## Entra na ala procedural mutável de um distrito em estado CORROMPIDA (+1 bloco),
+## usando a seed estável do distrito no WorldStateManager (LEVEL_DESIGN.md §4).
+func enter_district_procedural_wing(district_id: String = "") -> Dictionary:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return {"ok": false, "error": "BLOCKED_BY_ACTIVE_STATE", "data": null}
+
+	var target_id: String = (
+		district_id
+		if not district_id.is_empty()
+		else world_state_manager.get_active_district_id()
+	)
+	var dist_seed: int = world_state_manager.get_procedural_seed_for_district(target_id)
+	if dist_seed <= 0:
+		return {"ok": false, "error": "DISTRICT_NOT_PROCEDURAL_OR_NOT_CORRUPTED:" + target_id, "data": null}
+
+	var room_count: int = world_state_manager.get_procedural_room_count_for_district(target_id)
+	var enter_res: Dictionary = start_procedural_dungeon(dist_seed, room_count)
+	if not bool(enter_res.get("ok", false)):
+		return enter_res
+
+	world_state_manager.on_procedural_wing_explored(target_id)
+	return {
+		"ok": true,
+		"error": "",
+		"data": {
+			"district_id": target_id,
+			"seed": dist_seed,
+			"dungeon": enter_res["data"],
+		},
+	}
+
+
 func _on_navigate_procedural_room_requested(target_room_id: String) -> void:
 	var res: Dictionary = navigate_to_procedural_room(target_room_id)
 	if not bool(res.get("ok", false)):
@@ -555,6 +629,8 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 		_spawn_enemy_target(enemy, Vector3(x_offset, 0.0, -2.5), tint)
 
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
+	if world_hud != null:
+		world_hud.set_combat_suppressed(true)
 	_sync_player_locks_and_cursor()
 	hud.set_status_message(
 		"COMBATE 1v%d (WASD consome Stamina) | Clique/[1]: .38 | [2..5]: Equipamentos | [I]: Phármakon | Espaço: Turno | C: Sair"
@@ -570,6 +646,8 @@ func _stop_test_encounter() -> void:
 		combat_manager.stop_combat()
 	if combat_hud != null:
 		combat_hud.update_from_snapshot(combat_manager.get_state_snapshot())
+	if world_hud != null:
+		world_hud.set_combat_suppressed(false)
 	_set_investigables_enabled(true)
 	_sync_player_locks_and_cursor()
 
@@ -762,6 +840,8 @@ func _on_journal_toggle_pressed() -> void:
 	var next_visible: bool = not bool(investigation_hud.get_displayed_state()["journal_visible"])
 	if next_visible:
 		roguelike_hud.close_all_modals()
+		if world_hud != null:
+			world_hud.close_all_modals()
 		_refresh_journal_ui()
 	investigation_hud.set_journal_visible(next_visible)
 	_sync_player_locks_and_cursor()
@@ -778,6 +858,8 @@ func _on_inventory_toggle_pressed() -> void:
 	var next_visible: bool = not bool(roguelike_hud.get_displayed_state()["inventory_visible"])
 	if next_visible:
 		investigation_hud.set_journal_visible(false)
+		if world_hud != null:
+			world_hud.close_all_modals()
 		_refresh_roguelike_ui()
 	roguelike_hud.set_inventory_visible(next_visible)
 	_sync_player_locks_and_cursor()
@@ -790,9 +872,90 @@ func _on_map_toggle_pressed() -> void:
 	var next_visible: bool = not bool(roguelike_hud.get_displayed_state()["map_visible"])
 	if next_visible:
 		investigation_hud.set_journal_visible(false)
+		if world_hud != null:
+			world_hud.close_all_modals()
 		_refresh_roguelike_ui()
 	roguelike_hud.set_map_visible(next_visible)
 	_sync_player_locks_and_cursor()
+
+
+func _on_world_panel_toggle_pressed() -> void:
+	# Ressalva 3 (Ciclo 5): bloqueado durante combate (incluindo VICTORY/DEFEAT) ou diálogo ativo.
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
+	var next_visible: bool = not bool(world_hud.get_displayed_state()["world_panel_visible"])
+	if next_visible:
+		investigation_hud.set_journal_visible(false)
+		roguelike_hud.close_all_modals()
+		_refresh_world_ui_and_atmosphere()
+	world_hud.set_world_panel_visible(next_visible)
+	_sync_player_locks_and_cursor()
+
+
+func _on_locale_selected(locale_code: String) -> void:
+	var res: Dictionary = localization_manager.set_locale(locale_code)
+	if bool(res.get("ok", false)):
+		world_hud.set_world_feedback("Idioma alterado: %s" % locale_code)
+
+
+func _on_travel_district_requested(district_id: String) -> void:
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
+	var res: Dictionary = world_state_manager.travel_to_district(district_id)
+	if bool(res.get("ok", false)):
+		world_hud.set_world_feedback("Viagem concluída (+%d bloco)." % int(res["data"]["blocks_advanced"]))
+	else:
+		world_hud.set_world_feedback("Viagem bloqueada: %s" % str(res.get("error", "")))
+
+
+func _on_rest_requested(location_id: String) -> void:
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
+	var res: Dictionary = world_state_manager.rest_at_hub(location_id, player_stats)
+	if bool(res.get("ok", false)):
+		world_hud.set_world_feedback(
+			"Descanso concluído (+%d HP, +%d STM, +%d Sanidade)." % [
+				int(res["data"]["hp_recovered"]),
+				int(res["data"]["stamina_recovered"]),
+				int(res["data"]["sanity_recovered"]),
+			]
+		)
+	else:
+		world_hud.set_world_feedback("Descanso indisponível: %s" % str(res.get("error", "")))
+
+
+func _on_enter_district_procedural_requested(district_id: String) -> void:
+	var res: Dictionary = enter_district_procedural_wing(district_id)
+	if not bool(res.get("ok", false)):
+		world_hud.set_world_feedback("Ala indisponível: %s" % str(res.get("error", "")))
+
+
+func _on_synthesis_session_requested() -> void:
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
+	var res: Dictionary = world_state_manager.on_synthesis_session_completed()
+	if bool(res.get("ok", false)):
+		world_hud.set_world_feedback("Sessão de bancada Phármakon concluída (+1 bloco).")
+
+
+func _on_world_state_changed(_snapshot: Dictionary) -> void:
+	_refresh_world_ui_and_atmosphere()
+
+
+func _on_locale_changed(_new_locale: String) -> void:
+	_refresh_world_ui_and_atmosphere()
+
+
+func _refresh_world_ui_and_atmosphere() -> void:
+	if world_state_manager == null:
+		return
+	var snap: Dictionary = world_state_manager.get_snapshot()
+	if world_hud != null:
+		world_hud.update_world_view(snap, localization_manager)
+	if scene_router != null:
+		var room_node: Node = scene_router.get_current_scene_node()
+		if room_node != null:
+			WorldAtmosphereApplier.apply_to_room(room_node, snap["visual_profile"] as Dictionary)
 
 
 func _on_use_inventory_item_requested(item_id: String) -> void:
@@ -838,6 +1001,8 @@ func _on_dialogue_close_requested() -> void:
 func _on_dialogue_updated(snapshot: Dictionary) -> void:
 	if roguelike_hud != null:
 		roguelike_hud.close_all_modals()
+	if world_hud != null:
+		world_hud.close_all_modals()
 	investigation_hud.update_dialogue_from_snapshot(snapshot)
 	_sync_player_locks_and_cursor()
 
@@ -866,6 +1031,8 @@ func _close_all_modals() -> void:
 		investigation_hud.close_all_modals()
 	if roguelike_hud != null:
 		roguelike_hud.close_all_modals()
+	if world_hud != null:
+		world_hud.close_all_modals()
 	_sync_player_locks_and_cursor()
 
 
@@ -1049,10 +1216,15 @@ func _on_combat_ended(victory: bool, snapshot: Dictionary) -> void:
 	# Ressalva 4: fecha Inventário automaticamente ao entrar em VICTORY/DEFEAT.
 	if roguelike_hud != null:
 		roguelike_hud.close_all_modals()
+	if world_hud != null:
+		world_hud.close_all_modals()
 	if victory:
 		var cur_id: String = scene_router.get_current_scene_id()
 		if DungeonTypes.is_procedural_room_id(cur_id) and not _cleared_proc_rooms.has(cur_id):
 			_cleared_proc_rooms.append(cur_id)
+		# CYCLE5_PACING_AND_L10N.md §1.1: resolução de combate completo 1vN avança +1 bloco.
+		if world_state_manager != null:
+			world_state_manager.on_combat_completed()
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
 	# Causa raiz (fix 69ac109): mantém investigáveis desligados até sair de VICTORY/DEFEAT.
@@ -1061,7 +1233,9 @@ func _on_combat_ended(victory: bool, snapshot: Dictionary) -> void:
 	_sync_player_locks_and_cursor()
 
 
-func _on_scene_changed(_previous_id: String, new_scene_id: String, _scene_node: Node) -> void:
+func _on_scene_changed(_previous_id: String, new_scene_id: String, scene_node: Node) -> void:
+	if world_state_manager != null and scene_node != null:
+		WorldAtmosphereApplier.apply_to_room(scene_node, world_state_manager.get_active_visual_profile())
 	_update_status_for_room(new_scene_id)
 
 
@@ -1073,7 +1247,7 @@ func _update_status_for_room(room_id: String) -> void:
 		var sz: Vector2 = _viewport.get_visible_rect().size
 		viewport_info = " | %dx%d" % [int(sz.x), int(sz.y)]
 	hud.set_status_message(
-		"Sala: %s%s | WASD: Mover | E: Interagir | I: Inventário | M: Mapa | J: Diário | C: Combate | F5/F6: Save/Load"
+		"Sala: %s%s | WASD: Mover | E: Interagir | I: Inventário | M: Mapa | J: Diário | L: Mundo | C: Combate | F5/F6: Save/Load"
 		% [room_id, viewport_info]
 	)
 

@@ -22,6 +22,7 @@ var _skills: MentalSkills = null
 var _stats: PlayerStats = null
 var _journal: InvestigationJournal = null
 var _inventory: InventoryManager = null
+var _localization: LocalizationManager = null
 var _flags: Dictionary = {}
 var _current_interjections: Array[Dictionary] = []
 var _last_check_summary: String = ""
@@ -41,6 +42,11 @@ func configure(
 ## Injeta opcionalmente o InventoryManager para escolhas que exigem ou consomem itens (Ciclo 4).
 func set_inventory_provider(inventory: InventoryManager) -> void:
 	_inventory = inventory
+
+
+## Injeta opcionalmente o LocalizationManager para resolver chaves JSON narrativas (Ciclo 5).
+func set_localization_provider(localization: LocalizationManager) -> void:
+	_localization = localization
 
 
 ## Inicia uma árvore de diálogo a partir de um Dictionary estruturado.
@@ -223,7 +229,7 @@ func get_current_snapshot() -> Dictionary:
 	var raw_choices: Array = node.get("choices", []) as Array
 	for idx: int in range(raw_choices.size()):
 		var c: Dictionary = raw_choices[idx] as Dictionary
-		var label_text: String = str(c.get("text", "Continuar"))
+		var label_text: String = _resolve_localized_text(c, "text", "Continuar")
 		var has_check: bool = c.has("active_check") and c["active_check"] is Dictionary
 		if has_check:
 			var req: Dictionary = c["active_check"] as Dictionary
@@ -240,7 +246,7 @@ func get_current_snapshot() -> Dictionary:
 		"dialogue_id": _dialogue_id,
 		"node_id": _current_node_id,
 		"speaker": str(node.get("speaker", "")),
-		"text": str(node.get("text", "")),
+		"text": _resolve_localized_text(node, "text", ""),
 		"interjections": _current_interjections.duplicate(true),
 		"choices": formatted_choices,
 		"last_check_summary": _last_check_summary,
@@ -278,7 +284,7 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 				_current_interjections.append({
 					"skill_id": str(check_res.get("skill_id", skill_id)),
 					"skill_label": str(check_res["skill_label"]),
-					"text": str(check_def.get("text", "")),
+					"text": _resolve_localized_text(check_def, "text", ""),
 					"unreliable": bool(check_res.get("unreliable", false)),
 				})
 				var bonus_clue: String = str(check_def.get("grant_clue_id", ""))
@@ -289,6 +295,17 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 	if emit_signal:
 		node_entered.emit(snapshot)
 	return snapshot
+
+
+func _resolve_localized_text(entry: Dictionary, text_field: String, default_text: String) -> String:
+	if _localization != null:
+		var base_key: String = str(entry.get("text_key_base", ""))
+		if not base_key.is_empty() and _stats != null:
+			return _localization.tr_narrative_for_sanity(base_key, _stats.sanity, _stats.max_sanity)
+		var direct_key: String = str(entry.get("text_key", ""))
+		if not direct_key.is_empty():
+			return _localization.tr_narrative(direct_key)
+	return str(entry.get(text_field, default_text))
 
 
 func _apply_flags(new_flags: Dictionary) -> void:

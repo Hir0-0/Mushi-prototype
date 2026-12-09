@@ -1,0 +1,80 @@
+keys,pt-BR,en,fr,jp,es
+UI_HUD_HP,HP,HP,PV,HP,PS
+UI_HUD_STAMINA,Stamina,Stamina,Endurance,スタミナ,Aguante
+UI_HUD_SANITY,Sanidade,Sanity,Santé mentale,正気度,Cordura
+UI_HUD_AP,AP,AP,PA,AP,PA
+UI_SANITY_LUCID,Lúcido,Lucid,Lucide,明晰,Lúcido
+UI_SANITY_CONTAMINATED,Contaminado (Actéon),Contaminated (Actaeon),Contaminé (Actéon),汚染（アクタイオン）,Contaminado (Acteón)
+UI_SANITY_COLLAPSE,Colapso,Collapse,Effondrement,崩壊,Colapso
+UI_TIME_MORNING,Manhã,Morning,Matin,朝,Mañana
+UI_TIME_AFTERNOON,Tarde,Afternoon,Après-midi,午後,Tarde
+UI_TIME_DUSK,Anoitecer,Dusk,Crépuscule,夕暮れ,Anochecer
+UI_TIME_LATE_NIGHT,Madrugada,Late Night,Nuit profonde,深夜,Madrugada
+UI_PERIOD_DAY,Dia,Day,Jour,昼,Día
+UI_PERIOD_NIGHT,Noite,Night,Nuit,夜,Noche
+UI_DISTRICT_NORMAL,Normal,Normal,Normal,通常,Normal
+UI_DISTRICT_WARNING,Alerta (Rádio AM),Warning (AM Radio),Alerte (Radio AM),警戒（AMラジオ）,Alerta (Radio AM)
+UI_DISTRICT_CORRUPTED,Corrompida,Corrupted,Corrompue,侵蝕,Corrompida
+UI_ACTION_REST_BAR,Descansar nos Fundos do Bar,Rest in Bar Backroom,Se reposer dans l'arrière-salle du Bar,酒場の奥で休む,Descansar en la trastienda del Bar
+UI_ACTION_REST_MOTEL,Descansar no Quarto 4 (Motel),Rest in Room 4 (Motel),Se reposer dans la Chambre 4 (Motel),モーテル4号室で休む,Descansar en la Habitación 4 (Motel)
+UI_LANG_SELECT,Idioma,Language,Langue,言語,Idioma
+DISTRICT_NAME_1,Rua Principal (Hub),Main Street (Hub),Rue Principale (Hub),大通り（拠点）,Calle Principal (Base)
+DISTRICT_NAME_2,Cooperativa & Delegacia,Co-op & Precinct,Coopérative & Commissariat,協同組合・保安官事務所,Cooperativa y Comisaría
+DISTRICT_NAME_3,Vale Agrícola & Poços,Agricultural Valley & Wells,Vallée Agricole & Puits,農業谷・井戸群,Valle Agrícola y Pozos
+DISTRICT_NAME_4,Trilha da Encosta & Cemitério,Hillside Trail & Cemetery,Sentier de la Côte & Cimetière,山腹の小道・墓地,Sendero de la Ladera y Cementerio
+DISTRICT_NAME_5,Casa de Emily & Hesperia,Emily's House & Hesperia,Maison d'Emily & Hesperia,エミリーの家・ヘスペリア社,Casa de Emily y Hesperia
+DISTRICT_NAME_6,Núcleo Subterrâneo (Cratera),Subterranean Core (Crater),Noyau Souterrain (Cratère),地下中枢（クレーター）,Núcleo Subterráneo (Cráter)
+ROOM_NAME_MAIN_STREET,Rua Principal — Ashpine,Main Street — Ashpine,Rue Principale — Ashpine,アッシュパイン大通り,Calle Principal — Ashpine
+ROOM_NAME_BAR_LOCAL,Bar The Rusty Lantern,The Rusty Lantern Bar,Bar The Rusty Lantern,酒場ザ・ラスティ・ランタン,Bar The Rusty Lantern
+ROOM_NAME_COOP_SHED,Galpão da Cooperativa,Co-op Archive Shed,Hangar des Archives,協同組合の倉庫,Galpón de la Cooperativa
+ROOM_NAME_HILLSIDE_TRAIL,Trilha da Encosta,Hillside Trail,Sentier de la Côte,山腹の小道,Sendero de la Ladera
+SKILL_CAT_INTELLECT,Intelecto,Intellect,Intellect,知性,Intelecto
+SKILL_CAT_PSYCHE,Psique,Psyche,Psyché,精神,Psique
+SKILL_CAT_PHYSIQUE,Físico,Physique,Physique,肉体,Físico
+SKILL_CAT_MOTORICS,Motor,Motorics,Motricité,運動,Motor
+SKILL_NAME_MYCELIUM_TRAIL,Rastro de Micélio,Mycelium Trail,Piste de Mycélium,菌糸の痕跡,Rastro de Micelio
+SKILL_NAME_PLAGUE_TAXONOMY,Taxonomia da Praga,Plague Taxonomy,Taxonomie du Fléau,疫病分類学,Taxonomía de la Plaga
+SKILL_NAME_ASH_MEMORY,Memória de Cinza,Ash Memory,Mémoire de Cendre,灰の記憶,Memoria de Ceniza
+SKILL_NAME_PACK_SCENT,Faro de Matilha,Pack Scent,Flair de Meute,群れの嗅覚,Olfato de Jauría
+SKILL_NAME_HIVE_HUM,Zumbido de Colmeia,Hive Hum,Bourdonnement de Ruche,巣の羽音,Zumbido de Colmena
+SKILL_NAME_BADGE_VOICE,Voz de Distintivo,Badge Voice,Voix d'Insigne,バッジの声,Voz de Placa
+SKILL_NAME_SUBSOIL_BREATH,Fôlego de Subsolo,Subsoil Breath,Souffle du Sous-sol,地下の呼吸,Aliento del Subsuelo
+SKILL_NAME_CARAPACE_AND_BONE,Couraça e Osso,Carapace & Bone,Carapace et Os,甲殻と骨,Caparazón y Hueso
+SKILL_NAME_CHEMICAL_THIRST,Sede Química,Chemical Thirst,Soif Chimique,化学的渇望,Sed Química
+SKILL_NAME_LANTERN_REFLEX,Reflexo de Lanterna,Lantern Reflex,Réflexe de Lanterne,懐中電灯反射,Reflejo de Linterna
+SKILL_NAME_SURGICAL_HAND,Mão Cirúrgica,Surgical Hand,Main Chirurgicale,外科の手,Mano Quirúrgica
+SKILL_NAME_SHADOW_STEP,Passo de Sombra,Shadow Step,Pas d'Ombre,影歩み,Paso de Sombra
+COMBAT_EQUIP_REVOLVER,Revólver .38,.38 Revolver,Revolver .38,.38口径リボルバー,Revólver .38
+COMBAT_EQUIP_FLASHLIGHT,Lanterna Analógica,Analog Flashlight,Lampe Torche Analogique,アナログ懐中電灯,Linterna Analógica
+COMBAT_EQUIP_CROWBAR,Barra de Ferro,Iron Crowbar,Pied-de-biche,鉄のバール,Palanca de Hierro
+COMBAT_EQUIP_EXTRACTION_KIT,Kit de Extração,Extraction Kit,Kit d'Extraction,採取キット,Kit de Extracción
+COMBAT_EQUIP_STEADY_BREATH,Recarregar / Firmar Fôlego,Reload / Steady Breath,Recharger / Reprendre son souffle,装填／息を整える,Recargar / Afirmar el pulso
+COMBAT_INTERACT_BALLISTIC,Balístico,Ballistic,Balistique,弾道,Balístico
+COMBAT_INTERACT_BLUNT,Contundente,Blunt,Contondant,打撃,Contundente
+COMBAT_INTERACT_CORROSIVE,Corrosivo,Corrosive,Corrosif,腐食,Corrosivo
+COMBAT_INTERACT_RESONANCE,Ressonância,Resonance,Résonance,共鳴,Resonancia
+COMBAT_INTERACT_PHOTO,Foto-exposição,Photo-exposure,Photo-exposition,光露出,Fotoexposición
+COMBAT_CARAPACE_LIGHT,Carapaça Leve,Light Carapace,Carapace Légère,軽甲殻,Caparazón Ligero
+COMBAT_CARAPACE_ARMORED,Quitina Fechada,Closed Chitin,Chitine Fermée,閉鎖キチン殻,Quitina Cerrada
+COMBAT_CARAPACE_CORRODED,Quitina Corroída,Corroded Chitin,Chitine Corrodée,腐食キチン殻,Quitina Corroída
+COMBAT_END_TURN,Passar Turno,End Turn,Fin du tour,ターン終了,Pasar turno
+ITEM_NAME_RESPIRATORY_FILTER,"Filtro Respiratório (""Ramo de Ouro"")","Respiratory Filter (""Golden Bough"")","Filtre Respiratoire (« Rameau d'Or »)",呼吸フィルター「黄金の枝」,"Filtro Respiratorio («Rama Dorada»)"
+ITEM_NAME_STABILIZING_ANTIDOTE,Antídoto Estabilizador,Stabilizing Antidote,Antidote Stabilisateur,安定化抗毒素,Antídoto Estabilizador
+ITEM_NAME_LUCID_TONIC,Tônico de Lúcido Despertar,Lucid Awakening Tonic,Tonique d'Éveil Lucide,明晰覚醒トニック,Tónico de Despertar Lúcido
+ITEM_NAME_CORROSIVE_SERUM,Soro Corrosivo de Quitina,Chitin Corrosive Serum,Sérum Corrosif de Chitine,キチン腐食血清,Suero Corrosivo de Quitina
+ITEM_NAME_RESONANCE_LURE,Isca de Ressonância,Resonance Lure,Leurre de Résonance,共鳴ルアー,Señuelo de Resonancia
+ITEM_NAME_WHISKEY,Uísque (Letes),Whiskey (Lethe),Whisky (Léthé),ウイスキー（レーテー）,Whisky (Leteo)
+ITEM_NAME_NIGHT_FLORA,Flora Bioluminescente Noturna,Bioluminescent Night Flora,Flore Bioluminescente Nocturne,夜光生物蛍光花,Flora Bioluminiscente Nocturna
+ITEM_NAME_HIVE_RESIN,Resina de Colmeia Alterada,Altered Hive Resin,Résine de Ruche Altérée,変質巣樹脂,Resina de Colmena Alterada
+ITEM_NAME_CHITINOUS_ICHOR,Icor Quitinoso,Chitinous Ichor,Ichor Chitineux,キチン質霊液,Icor Quitinoso
+ITEM_NAME_PALE_SPORE,Esporo Pálido Comum,Common Pale Spore,Spore Pâle Commune,淡色胞子,Espora Pálida Común
+ITEM_NAME_MURKY_WATER,Água Turva dos Poços,Murky Well Water,Eau Trouble des Puits,濁った井戸水,Agua Turbia de los Pozos
+UI_HUD_STATE_PREFIX,Estado,State,État,状態,Estado
+UI_WORLD_BUTTON,[L] Mundo & Idioma,[L] World & Language,[L] Monde & Langue,[L] 世界・言語,[L] Mundo e Idioma
+UI_WORLD_TITLE,RELÓGIO DE ASHPINE — DISTRITOS & IDIOMA,ASHPINE CLOCK — DISTRICTS & LANGUAGE,HORLOGE D'ASHPINE — QUARTIERS & LANGUE,アッシュパイン時間盤 — 地区と言語,RELOJ DE ASHPINE — DISTRITOS E IDIOMA
+UI_WORLD_DAY,Dia,Day,Jour,日目,Día
+UI_WORLD_TRAVEL,Viajar (+1 bloco),Travel (+1 block),Voyager (+1 bloc),移動（+1ブロック）,Viajar (+1 bloque)
+UI_WORLD_ENTER_PROCEDURAL,Explorar Ala Mutável (+1 bloco),Enter Mutable Wing (+1 block),Explorer l'aile mouvante (+1 bloc),変異区画へ進入（+1ブロック）,Explorar Ala Mutable (+1 bloque)
+UI_WORLD_SYNTHESIS_SESSION,Sessão de Bancada Phármakon (+1 bloco),Pharmakon Bench Session (+1 block),Session d'établi Pharmakon (+1 bloc),薬理作業台セッション（+1ブロック）,Sesión de Banco Phármakon (+1 bloque)
+UI_WORLD_RADIO_TITLE,Rádio AM 91.4 — Nora Bell,AM Radio 91.4 — Nora Bell,Radio AM 91.4 — Nora Bell,AMラジオ 91.4 — ノラ・ベル,Radio AM 91.4 — Nora Bell
+UI_WORLD_CLOSE,[L] Fechar,[L] Close,[L] Fermer,[L] 閉じる,[L] Cerrar
