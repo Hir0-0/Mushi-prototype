@@ -31,6 +31,7 @@ var _deck: Array[CombatCard] = []
 var _ammo_in_cylinder: int = MAX_CYLINDER_AMMO
 var _steady_aim_active: bool = false
 var _next_turn_ap_rebound: int = 0
+var _active_turn_ap_rebound: int = 0
 var _last_log: String = ""
 
 
@@ -81,6 +82,7 @@ func start_combat(
 	_ammo_in_cylinder = MAX_CYLINDER_AMMO
 	_steady_aim_active = false
 	_next_turn_ap_rebound = 0
+	_active_turn_ap_rebound = 0
 	_state = CombatTypes.CombatState.PLAYER_TURN
 
 	# Recarrega AP respeitando limiar oficial de Colapso (< 30% Sanidade -> -1 AP).
@@ -99,8 +101,11 @@ func stop_combat() -> void:
 	_state = CombatTypes.CombatState.INACTIVE
 	_turn_number = 0
 	_enemies.clear()
+	# Causa raiz (fix): reseta tambor .38 e rebote ativo para evitar snapshot inativo residual.
+	_ammo_in_cylinder = MAX_CYLINDER_AMMO
 	_steady_aim_active = false
 	_next_turn_ap_rebound = 0
+	_active_turn_ap_rebound = 0
 	_last_log = ""
 
 
@@ -128,12 +133,14 @@ func is_steady_aim_active() -> bool:
 	return _steady_aim_active
 
 
-## Calcula o AP máximo disponível aplicando a regra oficial de Sanidade (< 30% -> -1 AP).
+## Calcula o AP máximo disponível aplicando a regra oficial de Sanidade (< 30% -> -1 AP)
+## e eventual rebote Phármakon ativo no turno, sempre com piso seguro >= 1.
 func get_effective_max_ap() -> int:
 	if _player_stats == null:
 		return 1
 	var penalty: int = SanityRules.get_ap_penalty(_player_stats.sanity, _player_stats.max_sanity)
-	return maxi(1, _player_stats.max_ap - penalty)
+	# Causa raiz (fix): inclui rebote Phármakon do turno atual para sincronizar AP real e CombatHUD.
+	return maxi(1, _player_stats.max_ap - penalty - _active_turn_ap_rebound)
 
 
 func get_alive_enemies() -> Array[CombatEnemy]:
@@ -177,6 +184,7 @@ func execute_fps_shot(card_index: int, aim_result: Dictionary) -> Dictionary:
 	var used_steady: bool = _steady_aim_active
 	_steady_aim_active = false
 	_consume_card_costs(card)
+	_apply_pharmakon_side_effects(card)
 
 	var hit: bool = bool(aim_result.get("hit", false))
 	var target_id: String = str(aim_result.get("enemy_id", ""))
@@ -348,16 +356,23 @@ func execute_external_card(
 		return enemy_res
 	var enemy: CombatEnemy = enemy_res["data"] as CombatEnemy
 
-	if card.requires_close_range and target_distance > card.max_range:
+	# Causa raiz (fix): rejeita NaN/INF/negativo em target_distance (NaN > max_range seria false).
+	if card.requires_close_range and (
+		not is_finite(target_distance) or target_distance < 0.0 or target_distance > card.max_range
+	):
 		return _fail("OUT_OF_RANGE")
 
 	# 5) Extração Ativa com Kit de Extração (GAMEPLAY.md §3.2 + Ressalva 3)
 	if card.is_extraction:
 		return _execute_active_extraction(card, enemy, extraction_fixed_roll)
 
+	var used_steady: bool = false
+	if card.requires_aim:
+		used_steady = _steady_aim_active
+		_steady_aim_active = false
 	_consume_card_costs(card)
 	_apply_pharmakon_side_effects(card)
-	return _resolve_interaction_against_enemy(card, enemy, hit_weak_point, false)
+	return _resolve_interaction_against_enemy(card, enemy, hit_weak_point, used_steady)
 
 
 ## Encerra o turno do jogador, executa todos os inimigos vivos não-atordoados (1vN) e inicia o próximo turno.
@@ -425,9 +440,10 @@ func end_player_turn() -> Dictionary:
 	# Avança turno: aplica limiar de Colapso (< 30% -> -1 AP) + eventual rebote de Phármakon.
 	_turn_number += 1
 	_state = CombatTypes.CombatState.PLAYER_TURN
-	var next_ap: int = maxi(1, get_effective_max_ap() - _next_turn_ap_rebound)
 	var applied_rebound: int = _next_turn_ap_rebound
+	_active_turn_ap_rebound = applied_rebound
 	_next_turn_ap_rebound = 0
+	var next_ap: int = get_effective_max_ap()
 
 	_player_stats.set_ap(next_ap)
 	_player_stats.set_stamina(_player_stats.stamina + STAMINA_RECOVERY_PER_TURN)
@@ -500,11 +516,13 @@ func _execute_active_extraction(
 	var check_detail: Dictionary = {}
 
 	if not succeeded and _skills != null:
+		# Causa raiz (fix): propaga max_sanity para manter limiares proporcionais 50%/30% consistentes.
 		check_detail = _skills.roll_active_check(
 			"surgical_hand",
 			EXTRACTION_SKILL_DIFFICULTY,
 			_player_stats.sanity,
-			fixed_roll
+			fixed_roll,
+			_player_stats.max_sanity
 		)
 		succeeded = bool(check_detail.get("passed", false))
 

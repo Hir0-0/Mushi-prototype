@@ -214,3 +214,96 @@ func test_pharmakon_synthesis_recipes_work_order_independently() -> void:
 	var r3: Dictionary = _inv.combine_items("coffee_herbs", "nocturnal_flora")
 	assert_true(bool(r3["ok"]))
 	assert_eq(_inv.get_item_count("lucid_awakening_tonic"), 1)
+
+
+func test_collapse_plus_pharmakon_rebound_stacking_keeps_ap_safe_and_synced() -> void:
+	var dummy: CombatEnemy = CombatEnemy.new({
+		"enemy_id": "dummy",
+		"display_name": "Hospedeiro",
+		"max_hp": 200,
+		"attack_damage": 2,
+		"sanity_damage": 40,
+	})
+	_inv.add_item("lucid_awakening_tonic", 3)
+	_stats.set_sanity(20) # Colapso (< 30%): -1 AP -> começa com 3 AP.
+	_combat.start_combat(_stats, [dummy])
+	assert_eq(_combat.get_effective_max_ap(), 3)
+	assert_eq(_stats.ap, 3)
+
+	# Usa Tônico (+35 Sanidade -> 55, rebote -1 AP). No turno inimigo toma -40 Sanidade -> 15 (Colapso -1 AP).
+	# Empilhamento no Turno 2: 4 - 1 (Colapso) - 1 (Rebote) = 2 AP (sincronizado em stats.ap e effective_max_ap).
+	assert_true(bool(_inv.use_item_in_combat("lucid_awakening_tonic", _combat)["ok"]))
+	var t2: Dictionary = _combat.end_player_turn()
+	assert_true(bool(t2["ok"]))
+	assert_eq(_stats.sanity, 15)
+	assert_eq(_stats.ap, 2, "Colapso (-1 AP) + Rebote (-1 AP) deve resultar em 2 AP.")
+	assert_eq(_combat.get_effective_max_ap(), 2, "effective_max_ap deve refletir o rebote ativo no turno.")
+
+	# Empilhamento extremo: 2 tônicos (rebote -2 AP) + max_ap=2 + Colapso (-1 AP) nunca pode gerar AP <= 0.
+	_stats.max_ap = 2
+	_stats.set_ap(2)
+	assert_true(bool(_inv.use_item_in_combat("lucid_awakening_tonic", _combat)["ok"]))
+	assert_true(bool(_inv.use_item_in_combat("lucid_awakening_tonic", _combat)["ok"]))
+	_stats.set_sanity(10)
+	var t3: Dictionary = _combat.end_player_turn()
+	assert_true(bool(t3["ok"]))
+	assert_eq(_stats.ap, 1, "Empilhamento extremo nunca pode deixar AP <= 0.")
+	assert_eq(_combat.get_effective_max_ap(), 1)
+
+
+func test_extraction_null_inventory_max_sanity_nan_distance_and_stop_combat_reset() -> void:
+	# 1) Distâncias NaN e negativas devem falhar fail-closed com OUT_OF_RANGE sem gastar AP/Stamina.
+	var sporling: CombatEnemy = CombatEnemy.create_sporling_worker("s1")
+	sporling.stunned_turns = 2
+	_combat.start_combat(_stats, [sporling])
+
+	var nan_res: Dictionary = _combat.play_card(2, "s1", false, NAN)
+	assert_false(bool(nan_res["ok"]))
+	assert_eq(nan_res["error"], "OUT_OF_RANGE")
+	assert_eq(_stats.ap, 4)
+	assert_eq(_stats.stamina, 100)
+
+	var neg_res: Dictionary = _combat.play_card(3, "s1", false, -1.0)
+	assert_false(bool(neg_res["ok"]))
+	assert_eq(neg_res["error"], "OUT_OF_RANGE")
+	assert_eq(_stats.ap, 4)
+
+	# 2) max_sanity != 100 (200) com sanity = 80 (40% Contaminado): extração deve propagar max_sanity ao teste surgical_hand!
+	_stats.max_sanity = 200
+	_stats.set_sanity(80)
+	_skills.set_skill("surgical_hand", 3)
+	# Com max_sanity = 200 (40% Contaminado, penalidade -1): fixed_roll 7 + 3 - 1 = 9 < 10 -> falha por tremor (-12 Sanidade).
+	# Sem propagar max_sanity, 80/100 seria Lúcido (penalidade 0 -> 7 + 3 = 10 >= 10 -> passaria erroneamente!).
+	var prop_res: Dictionary = _combat.play_card(3, "s1", false, 1.5, 7)
+	assert_true(bool(prop_res["ok"]))
+	assert_true(bool(prop_res["data"]["tremor_failure"]), "Extração deve propagar max_sanity para aplicar penalidade -1 em 40%.")
+	assert_eq(_stats.sanity, 68)
+
+	# 3) Falha por tremor segura mesmo se inventory_manager == null e skills == null.
+	var bare_combat: CombatManager = CombatManager.new()
+	var bare_stats: PlayerStats = PlayerStats.new()
+	bare_stats.set_sanity(40)
+	var stunned_target: CombatEnemy = CombatEnemy.create_sporling_worker("bare_1")
+	stunned_target.stunned_turns = 2
+	bare_combat.start_combat(bare_stats, [stunned_target])
+	var bare_ext: Dictionary = bare_combat.play_card(3, "bare_1", false, 1.5)
+	assert_true(bool(bare_ext["ok"]))
+	assert_true(bool(bare_ext["data"]["tremor_failure"]))
+	assert_eq(bare_stats.sanity, 28)
+
+	# 4) play_card(0) consome steady_aim e stop_combat() restaura tambor .38 (6/6) e steady_aim = false.
+	_stats.max_sanity = 100
+	_stats.set_sanity(40)
+	_stats.set_ap(4)
+	assert_true(bool(_combat.play_card(4)["ok"]))
+	assert_true(_combat.is_steady_aim_active())
+	var direct_shot: Dictionary = _combat.play_card(0, "s1")
+	assert_true(bool(direct_shot["ok"]))
+	assert_true(bool(direct_shot["data"]["steady_aim_used"]), "play_card(0) deve aplicar e consumir steady_aim.")
+	assert_false(_combat.is_steady_aim_active())
+	assert_eq(_combat.get_ammo(), 5)
+
+	_combat.stop_combat()
+	assert_eq(_combat.get_ammo(), CombatManager.MAX_CYLINDER_AMMO, "stop_combat() deve restaurar o tambor .38 para 6/6.")
+	assert_false(_combat.is_steady_aim_active())
+
