@@ -50,7 +50,7 @@ func test_world_item_usage_and_order_independent_crafting() -> void:
 func test_combat_item_usage_delegates_to_combat_manager_and_is_fail_closed() -> void:
 	var combat: CombatManager = CombatManager.new()
 	var sporling: CombatEnemy = CombatEnemy.create_sporling_worker("s1")
-	sporling.hp = 40 # Fraco a Fogo: Molotov 30 * 1.5 = 45 -> abate e gera VICTORY!
+	sporling.hp = 30 # Coquetel corrosivo causa 30 em Carapaça Leve -> abate e gera VICTORY!
 	combat.start_combat(_stats, [sporling])
 
 	_inv.add_item("molotov_improvised", 1)

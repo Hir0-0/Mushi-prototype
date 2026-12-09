@@ -77,10 +77,10 @@ func test_non_fps_card_falls_back_to_alive_enemy_after_fps_kill() -> void:
 	assert_false(sporling.is_alive(), "Tiro FPS deveria ter abatido sporling_1.")
 	assert_eq(_main.player_stats.ap, 2)
 
-	# Carta não-FPS [2] disparada em seguida não deve falhar com TARGET_ALREADY_DEAD; deve atingir stalker_1 vivo.
+	# Equipamento não-FPS [2] (Lanterna Analógica, 1 AP) não deve falhar com TARGET_ALREADY_DEAD; deve cair para stalker_1 vivo.
 	_main.unified_input.combat_card_pressed.emit(1)
-	assert_eq(_main.player_stats.ap, 0, "Carta não-FPS deve ter sido executada consumindo os 2 AP restantes.")
-	assert_lt(stalker.hp, stalker.max_hp, "Frasco Incendiário deve cair para o inimigo vivo restante (stalker_1).")
+	assert_eq(_main.player_stats.ap, 1, "Lanterna Analógica (1 AP) deve ter sido executada sobre o inimigo vivo restante.")
+	assert_true(stalker.exposed, "Lanterna Analógica deve expor o inimigo vivo restante (stalker_1).")
 
 
 func test_combat_toggle_restarts_encounter_from_defeat_with_restored_hp() -> void:

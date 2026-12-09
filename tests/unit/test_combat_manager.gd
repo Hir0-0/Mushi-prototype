@@ -23,33 +23,32 @@ func test_combat_start_ap_spending_and_fail_closed_validation() -> void:
 	assert_eq(_manager.get_state(), CombatTypes.CombatState.PLAYER_TURN)
 	assert_eq(_stats.ap, 4)
 
-	# Jogar carta de Fogo (slot 1: 2 AP, 15 Stamina) contra Sporling (fraco a Fogo -> 24 * 1.5 = 36 dano)
-	var fire_res: Dictionary = _manager.play_card(1, "e1")
-	assert_true(fire_res["ok"])
-	assert_eq(int(fire_res["data"]["final_damage"]), 36)
-	assert_eq(_stats.ap, 2)
-	assert_eq(_stats.stamina, 85)
+	# Slot 1: Lanterna Analógica (1 AP) aplica Foto-exposição em e1 (ponto fraco -> 2.5x).
+	var flash_res: Dictionary = _manager.play_card(1, "e1")
+	assert_true(flash_res["ok"])
+	assert_true(bool(flash_res["data"]["exposed"]))
+	assert_eq(_stats.ap, 3)
 
-	# Usar tiro FPS (slot 0: 2 AP) em ponto fraco do Sporling -> 20 * 2.0 = 40 -> abate e1!
+	# Slot 0: Revólver .38 (2 AP, 1 munição) em ponto fraco exposto de e1 -> 20 * 2.5 = 50 dano.
 	var shot_res: Dictionary = _manager.execute_fps_shot(0, {
 		"hit": true,
 		"enemy_id": "e1",
 		"is_weak_point": true,
 	})
 	assert_true(shot_res["ok"])
-	assert_true(bool(shot_res["data"]["killed"]))
-	assert_eq(_stats.ap, 0)
-	assert_eq(_manager.get_alive_enemies().size(), 1)
+	assert_eq(int(shot_res["data"]["final_damage"]), 50)
+	assert_eq(_stats.ap, 1)
+	assert_eq(_manager.get_ammo(), 5)
 
-	# Sem AP restante, qualquer nova ação deve falhar explicitamente (fail-closed).
-	var blocked: Dictionary = _manager.play_card(2)
+	# Slot 2 (Barra de Ferro, 2 AP) com apenas 1 AP restante deve falhar explicitamente (fail-closed).
+	var blocked: Dictionary = _manager.play_card(2, "e1", false, 1.5)
 	assert_false(blocked["ok"])
 	assert_eq(blocked["error"], "INSUFFICIENT_AP")
 
 
 func test_enemy_turn_applies_1vn_damage_and_sanity_reduces_next_turn_ap() -> void:
-	# Começa com Sanidade em 55; após 2 inimigos causarem 10 + 12 = 22 de dano mental -> Sanidade = 33 (< 50).
-	_stats.set_sanity(55)
+	# Começa com Sanidade em 45; após 2 inimigos causarem 10 + 12 = 22 de dano mental -> Sanidade = 23 (< 30% Colapso).
+	_stats.set_sanity(45)
 	var enemies: Array[CombatEnemy] = [
 		CombatEnemy.create_sporling_worker("e1"),
 		CombatEnemy.create_carapace_stalker("e2"),
@@ -60,15 +59,20 @@ func test_enemy_turn_applies_1vn_damage_and_sanity_reduces_next_turn_ap() -> voi
 	assert_true(turn_res["ok"])
 	assert_eq((turn_res["data"]["enemy_attacks"] as Array).size(), 2, "Ambos os inimigos vivos devem atacar.")
 	assert_eq(_stats.hp, 100 - 12 - 16)
-	assert_eq(_stats.sanity, 55 - 10 - 12)
+	assert_eq(_stats.sanity, 45 - 10 - 12)
 	assert_eq(_manager.get_turn_number(), 2)
-	# Sanidade 33 (< 50) aplica -1 AP -> AP efetivo recarregado deve ser 3.
-	assert_eq(_stats.ap, 3, "Sanidade baixa deve reduzir o AP recarregado no próximo turno.")
+	# Sanidade 23 (< 30% Colapso) aplica -1 AP -> AP efetivo recarregado deve ser 3.
+	assert_eq(_stats.ap, 3, "Colapso (< 30% Sanidade) deve reduzir o AP recarregado no próximo turno.")
 
 
 func test_items_restore_hp_and_sanity_and_victory_ends_combat() -> void:
 	_stats.set_hp(60)
 	_stats.set_sanity(60)
+	var inv: InventoryManager = InventoryManager.new()
+	LootTable.populate_default_catalog(inv)
+	inv.add_item("field_bandage", 1)
+	inv.add_item("calming_tonic", 1)
+
 	var weak_enemy: CombatEnemy = CombatEnemy.new({
 		"enemy_id": "solo",
 		"display_name": "Esporo Frágil",
@@ -78,13 +82,13 @@ func test_items_restore_hp_and_sanity_and_victory_ends_combat() -> void:
 	})
 	_manager.start_combat(_stats, [weak_enemy])
 
-	# Slot 2 = Bandagem (+25 HP, 1 AP); Slot 3 = Tônico (+25 Sanidade, 1 AP)
-	assert_true(_manager.play_card(2)["ok"])
+	# Bandagem (+25 HP, 1 AP) e Tônico Calmante (+25 Sanidade, 1 AP) executados via inventário encapsulado.
+	assert_true(bool(inv.use_item_in_combat("field_bandage", _manager)["ok"]))
 	assert_eq(_stats.hp, 85)
-	assert_true(_manager.play_card(3)["ok"])
+	assert_true(bool(inv.use_item_in_combat("calming_tonic", _manager)["ok"]))
 	assert_eq(_stats.sanity, 85)
 
-	# Restam 2 AP: tiro FPS em ponto fraco (20 * 2.0 = 40) abate o último inimigo -> VICTORY.
+	# Restam 2 AP: tiro FPS (.38) em ponto fraco (20 * 2.0 = 40) abate o último inimigo -> VICTORY.
 	watch_signals(_manager)
 	var finish: Dictionary = _manager.execute_fps_shot(0, {
 		"hit": true,

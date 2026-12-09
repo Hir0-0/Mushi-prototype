@@ -46,9 +46,10 @@ func test_investigable_raycast_and_combat_isolation_do_not_block_fps_aim() -> vo
 	_main.unified_input.interact_pressed.emit()
 	assert_true(_main.investigation_journal.has_clue("mycelium_sample"))
 
-	# 2) Ao iniciar combate: WASD trava, câmera FPS permanece livre e colisões investigáveis desligam.
+	# 2) Ao iniciar combate em PLAYER_TURN: WASD entra no modo Stamina por metro, câmera FPS fica livre e colisões investigáveis desligam.
 	_main.unified_input.combat_toggle_pressed.emit()
-	assert_true(_main.player.is_movement_locked(), "Combate deve travar WASD.")
+	assert_true(_main.player.is_stamina_movement_mode(), "Em PLAYER_TURN, movimento em 1ª pessoa deve consumir Stamina.")
+	assert_false(_main.player.is_movement_locked(), "Em PLAYER_TURN com modais fechados, reposicionamento deve estar liberado.")
 	assert_false(_main.player.is_look_locked(), "Combate deve manter a mira FPS livre.")
 	await get_tree().physics_frame
 

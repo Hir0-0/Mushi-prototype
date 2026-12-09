@@ -30,7 +30,7 @@ func test_combat_hud_reflects_1vn_snapshot_and_weak_point_aim() -> void:
 	var active_state: Dictionary = _hud.get_displayed_combat_state()
 	assert_true(bool(active_state["combat_visible"]))
 	assert_eq((active_state["enemy_lines"] as Array).size(), 2, "Deve listar ambos os inimigos do encontro 1v2.")
-	assert_eq(int(active_state["card_button_count"]), 4, "Deve renderizar os 4 botões de ações/cartas do deck stub.")
+	assert_eq(int(active_state["card_button_count"]), 5, "Deve renderizar os 5 botões da Barra de Equipamentos Analógicos.")
 	assert_false(bool(active_state["end_turn_disabled"]))
 
 	_hud.update_aim_indicator({"hit": true, "enemy_id": "e1", "is_weak_point": true})
@@ -63,10 +63,10 @@ func test_combat_hud_buttons_disable_keyboard_focus_to_preserve_shortcuts() -> v
 	assert_eq(toggle_btn.focus_mode, Control.FOCUS_NONE, "ToggleCombatButton não pode capturar foco e sequestrar Espaço/Tab.")
 	assert_eq(end_btn.focus_mode, Control.FOCUS_NONE, "EndTurnButton não pode capturar foco e sequestrar Espaço/Tab.")
 
-	for idx: int in range(4):
+	for idx: int in range(5):
 		var card_btn: Button = _hud.find_child("CardButton_%d" % idx, true, false) as Button
 		assert_not_null(card_btn)
-		assert_eq(card_btn.focus_mode, Control.FOCUS_NONE, "Botões de carta não podem capturar foco de teclado.")
+		assert_eq(card_btn.focus_mode, Control.FOCUS_NONE, "Botões de equipamento não podem capturar foco de teclado.")
 
 
 func test_combat_hud_clears_aim_indicator_on_end_and_buttons_on_inactive() -> void:

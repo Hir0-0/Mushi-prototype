@@ -198,6 +198,31 @@ func test_v3_round_trip_persists_all_fields() -> void:
 	assert_eq(out.roguelike_state["visited_rooms"], ["proc_room_0", "proc_room_2"])
 
 
+func test_v2_v3_legacy_skill_keys_hydrate_into_canonical_mental_skills() -> void:
+	# Mantém schema_version = 3 e valida hidratação retrocompatível de chaves legadas em MentalSkills.
+	var legacy_v3: SaveSlotData = SaveSlotData.new()
+	legacy_v3.slot_id = 3
+	legacy_v3.scene_id = "test_room"
+	legacy_v3.stats = PlayerStats.new().to_dict()
+	legacy_v3.skills = {"logic": 7, "empathy": 6, "perception": 8}
+	assert_true(bool(_save_manager.save_slot(3, legacy_v3)["ok"]))
+
+	var loaded: Dictionary = _save_manager.load_slot(3)
+	assert_true(bool(loaded["ok"]))
+	var slot_out: SaveSlotData = loaded["data"] as SaveSlotData
+	assert_eq(slot_out.schema_version, 3)
+
+	var skills: MentalSkills = MentalSkills.new()
+	skills.apply_dict(slot_out.skills)
+	assert_eq(skills.get_skill("mycelium_trail"), 7)
+	assert_eq(skills.get_skill("pack_scent"), 6)
+	assert_eq(skills.get_skill("surgical_hand"), 8)
+	var reexported: Dictionary = skills.to_dict()
+	assert_eq(reexported.size(), 12)
+	assert_false(reexported.has("logic"))
+	assert_true(reexported.has("mycelium_trail"))
+
+
 func _clean_dir() -> void:
 	for slot_id: int in range(1, 4):
 		if _save_manager != null and _save_manager.slot_exists(slot_id):
