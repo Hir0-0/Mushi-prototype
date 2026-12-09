@@ -1,6 +1,6 @@
 # Backlog — Mushi Prototype
 
-*Última atualização: 2026-12-09 (pós-Ciclo Criativo 1 `92d2c8b` — início do Ciclo 5 `#7`)*
+*Última atualização: 2026-12-09 (pós-Ciclo 5 `#7` `37b851e` — janela Bug Fix)*
 
 Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · `Bloqueado`
 
@@ -9,15 +9,16 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Prioridade Alta (agora)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos calibrado + 6 Distritos `NORMAL → WARNING → CORROMPIDA` + matriz 2×2 + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas, 66 chaves CSV + JSON `dlg_*` + fallback fail-closed) + migração `v3 -> v4` | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) | Pronto | Calibrado em `docs/design/CYCLE5_PACING_AND_L10N.md` e `LEVEL_DESIGN.md` §2 (`92d2c8b`). Iniciar pela proposta técnica REA. |
+| PO-14 | Auditoria e hardening pós-Ciclo 5 (`systems/world/*`, `LocalizationManager`, `locales/*`, `WorldHUD`, `SaveSchemaMigrator` v4 e `scenes/main.gd` + achados do playtest) | Bug Fix | — (abrir issues `bug` conforme achados) | Em andamento | Janela ativa agora com Engenheiro, Criativo e Assets em standby. |
 
 ---
 
 ## Prioridade Média (próximo)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-14 | Auditoria e hardening pós-Ciclo 5 (`#7`) | Bug Fix | — (abrir issues `bug` conforme achados) | Planejado | Executar após conclusão e playtest do Ciclo 5. |
-| CC-02 | `[Ciclo Criativo 2]` Módulos procedurais de bioma, salas-âncora dos Atos 2–3 e revisão de assets (`CREATIVE_CYCLES.md` §4) | Criativo / Design | — | Planejado | Após conclusão do Ciclo 5 (`#7`). |
+| CC-02 | `[Ciclo Criativo 2]` Módulos procedurais de bioma, salas-âncora dos Atos 2–3 e revisão de assets (`CREATIVE_CYCLES.md` §4) | Criativo / Design | — | Pronto | Próxima etapa criativa opcional antes ou após o Ciclo 6 (decisão do Diretor). |
+| PO-11 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Pronto | Ciclo 6 (Polimento e Mobile UX). |
+| PO-12 | `[Ciclo 6]` Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* / `< 30%` Colapso) e verificação de exportação PC/Android | Engenheiro | — (abrir no início do Ciclo 6) | Planejado | Ancorado em `ART_DIRECTION.md` §4.3. |
 | PO-10 | Integração dos 5 assets finais de ambiente e ícone do projeto (`floor_grid`, `wall_grid`, `ceiling_grid`, `door_marker` em `128×128` pixel art; `project_icon` `512×512`) | Assets | — | Bloqueado | Manifesto já alinhado (`#8`); aguarda upload de arte final em `MUSHI/02_FINAL/` pelo Diretor. |
 
 ---
@@ -25,8 +26,6 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Prioridade Baixa (futuro)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-11 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Planejado | Ciclo 6 (Polimento e Mobile UX). |
-| PO-12 | `[Ciclo 6]` Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* / `< 30%` Colapso) e verificação de exportação PC/Android | Engenheiro | — (abrir no Ciclo 6) | Planejado | Ancorado em `ART_DIRECTION.md` §4.3. |
 | PO-13 | Catalogação e substituição de sprites billboard 2D de NPCs/inimigos, ícones `64×64` (12 skills, equipamentos, *phármakon*) e UI analógica anos 1980 | Assets | — | Bloqueado | Aguarda introdução de slots/placeholders em `assets/` e produção de arte final no Drive. |
 
 ---
@@ -57,3 +56,4 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | PO-06 | `[Combate & Skills]` Equipamentos + *Phármakon*, Carapaça & Exposição, Stamina 1ª pessoa, Sanidade `50%/30%` e 12 Skills Contaminadas | Engenheiro | [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) (`60da5c6` → `ad985a2`) | Concluído |
 | PO-09 | Rodada de hardening pós-Issue `#6` (5 fixes: Stamina accum reset, `CombatHUD` cleanup, marcador *Actéon* ativo, rebote AP/`max_sanity`/distância e sync HUDs) | Bug Fix | `7449c09` → `0a9ce0c` | Concluído |
 | CC-01 | `[Ciclo Criativo 1]` 4 plantas `ROOMS/` do Ato 1, 2 diálogos `DIALOGUES/` e calibração `CYCLE5_PACING_AND_L10N.md` | Criativo / Design | `92d2c8b` | Concluído |
+| PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos + 6 Distritos `NORMAL → WARNING → CORROMPIDA` + matriz 2×2 + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas, CSV + JSON) + save v4 | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) (`6f2da22` → `37b851e`) | Concluído |
