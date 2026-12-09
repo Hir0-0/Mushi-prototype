@@ -111,10 +111,13 @@ func _compose_scene_tree() -> void:
 
 	inventory_manager = InventoryManager.new()
 	LootTable.populate_default_catalog(inventory_manager)
-	# Kit inicial leve para testar uso no mundo/combate e combinação logo no boot.
+	# Kit inicial leve (Ciclo 4 + amostra dos 3 compostos Phármakon oficiais da Issue #6).
 	inventory_manager.add_item("field_bandage", 1)
 	inventory_manager.add_item("alcohol_flask", 1)
 	inventory_manager.add_item("dry_cloth", 1)
+	inventory_manager.add_item("corrosive_chitin_serum", 1)
+	inventory_manager.add_item("resonance_lure", 1)
+	inventory_manager.add_item("lucid_awakening_tonic", 1)
 
 	encounter_director = EncounterDirector.new(1)
 
@@ -124,6 +127,7 @@ func _compose_scene_tree() -> void:
 
 	save_manager = SaveManager.new()
 	combat_manager = CombatManager.new()
+	combat_manager.set_combat_context(mental_skills, inventory_manager)
 
 	unified_input = UnifiedInput.new()
 	unified_input.name = "UnifiedInput"
@@ -546,7 +550,7 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 	player.set_spawn_position(DEFAULT_SPAWN_POSITION, 0.0)
 	_sync_player_locks_and_cursor()
 	hud.set_status_message(
-		"COMBATE 1v%d (WASD travado) | Clique/[1]: Tiro | [2..4]: Cartas | [I]: Itens | Espaço: Turno | C: Sair"
+		"COMBATE 1v%d (WASD consome Stamina) | Clique/[1]: .38 | [2..5]: Equipamentos | [I]: Phármakon | Espaço: Turno | C: Sair"
 		% count
 	)
 
@@ -595,9 +599,9 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 			"display_name": "Amostra de Micélio",
 			"interaction_kind": "clue",
 			"clue_id": "mycelium_sample",
-			"passive_skill_id": "encyclopedia",
+			"passive_skill_id": "plague_taxonomy",
 			"passive_difficulty": 8,
-			"passive_note": "Esporos da cepa Cordyceps-M — inflamam rapidamente em contato com álcool.",
+			"passive_note": "Esporos da cepa Cordyceps-M — a quitina reage violentamente ao Soro Corrosivo.",
 			"color": Color(0.84, 0.72, 0.24),
 			"size": Vector3(0.65, 0.65, 0.65),
 		}, Vector3(-4.2, 0.0, 1.0))
@@ -607,7 +611,7 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 			"display_name": "Bilhete Rasgado",
 			"interaction_kind": "clue",
 			"clue_id": "torn_note",
-			"passive_skill_id": "logic",
+			"passive_skill_id": "mycelium_trail",
 			"passive_difficulty": 8,
 			"passive_note": "A caligrafia trêmula foi escrita às pressas, pouco antes da evacuação.",
 			"color": Color(0.32, 0.66, 0.78),
@@ -862,23 +866,37 @@ func _is_combat_ui_open() -> bool:
 
 ## Sincroniza travas do PlayerController e modo do cursor conforme estado atual:
 ## - Qualquer modal aberto (Diálogo/Diário/Inventário/Mapa): trava WASD + pausa câmera + cursor VISÍVEL.
-## - Combate aberto (inclui VICTORY/DEFEAT): trava WASD + câmera FPS LIVRE (se Inventário fechado).
-## - Exploração livre: WASD e câmera FPS livres + cursor capturado no PC.
+## - Combate em PLAYER_TURN (sem modais): reposicionamento em 1ª pessoa livre consumindo Stamina por metro.
+## - Combate em ENEMY_TURN / VICTORY / DEFEAT: trava WASD + câmera FPS LIVRE (preservando fix 69ac109).
+## - Exploração livre: WASD e câmera FPS livres sem custo de Stamina + cursor capturado no PC.
 func _sync_player_locks_and_cursor() -> void:
 	if player == null:
 		return
 	var modal_open: bool = _is_any_modal_open()
-	var in_combat: bool = _is_combat_ui_open()
+	var cstate: int = combat_manager.get_state() if combat_manager != null else CombatTypes.CombatState.INACTIVE
 
 	if modal_open:
+		player.set_stamina_movement_mode(false)
 		player.set_movement_locked(true)
 		player.set_look_locked(true)
 		if not _is_headless():
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		return
 
-	player.set_movement_locked(in_combat)
-	player.set_look_locked(false)
+	if cstate == CombatTypes.CombatState.PLAYER_TURN:
+		player.set_movement_locked(false)
+		player.set_stamina_movement_mode(true)
+		player.set_look_locked(false)
+	elif cstate != CombatTypes.CombatState.INACTIVE:
+		# ENEMY_TURN, VICTORY ou DEFEAT: bloqueia deslocamento mantendo câmera livre.
+		player.set_stamina_movement_mode(false)
+		player.set_movement_locked(true)
+		player.set_look_locked(false)
+	else:
+		player.set_stamina_movement_mode(false)
+		player.set_movement_locked(false)
+		player.set_look_locked(false)
+
 	if not _is_headless() and unified_input != null and not unified_input.is_touch_active():
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -918,6 +936,26 @@ func _get_valid_aimed_enemy_id() -> String:
 	return aimed_id
 
 
+func _compute_distance_to_enemy(enemy_id: String) -> float:
+	if player == null:
+		return 0.0
+	var resolved_id: String = enemy_id
+	if resolved_id.is_empty():
+		var alive: Array[CombatEnemy] = combat_manager.get_alive_enemies()
+		if alive.is_empty():
+			return 0.0
+		resolved_id = alive[0].enemy_id
+	if not _enemy_targets.has(resolved_id):
+		return 0.0
+	var target_node: EnemyTarget3D = _enemy_targets[resolved_id] as EnemyTarget3D
+	if not is_instance_valid(target_node):
+		return 0.0
+	return Vector2(
+		player.global_position.x - target_node.global_position.x,
+		player.global_position.z - target_node.global_position.z
+	).length()
+
+
 func _on_primary_fire_pressed() -> void:
 	if not combat_manager.is_active() or _is_any_modal_open():
 		return
@@ -940,7 +978,9 @@ func _on_combat_card_pressed(slot_index: int) -> void:
 		)
 		result = combat_manager.execute_fps_shot(slot_index, _last_aim_result)
 	else:
-		result = combat_manager.play_card(slot_index, _get_valid_aimed_enemy_id())
+		var aimed_id: String = _get_valid_aimed_enemy_id()
+		var dist: float = _compute_distance_to_enemy(aimed_id) if card.requires_close_range else 0.0
+		result = combat_manager.play_card(slot_index, aimed_id, false, dist)
 
 	if not result["ok"]:
 		hud.set_status_message("Ação bloqueada: %s" % str(result["error"]))
@@ -965,6 +1005,8 @@ func _on_combat_snapshot_updated(snapshot: Dictionary) -> void:
 func _on_combat_turn_changed(state: int, _turn_number: int, snapshot: Dictionary) -> void:
 	if state != CombatTypes.CombatState.PLAYER_TURN and roguelike_hud != null:
 		roguelike_hud.close_all_modals()
+	if player != null:
+		player.reset_stamina_accumulator()
 	_sync_enemy_targets()
 	combat_hud.update_from_snapshot(snapshot)
 	_refresh_roguelike_ui()

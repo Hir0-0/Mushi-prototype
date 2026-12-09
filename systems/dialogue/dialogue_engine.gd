@@ -108,7 +108,7 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 		var req: Dictionary = choice["active_check"] as Dictionary
 		var skill_id: String = str(req.get("skill_id", ""))
 		var difficulty: int = int(req.get("difficulty", 10))
-		check_info = _skills.roll_active_check(skill_id, difficulty, effective_sanity, fixed_roll)
+		check_info = _skills.roll_active_check(skill_id, difficulty, effective_sanity, fixed_roll, _stats.max_sanity)
 		if not bool(check_info.get("ok", false)):
 			return _fail(str(check_info.get("error", "INVALID_SKILL_CHECK")))
 
@@ -197,6 +197,11 @@ func set_flags(saved_flags: Dictionary) -> void:
 
 ## Retorna o estado atual do diálogo pronto para renderização no InvestigationHUD e testes GUT.
 func get_current_snapshot() -> Dictionary:
+	var san_state: int = (
+		SanityRules.get_state(_stats.sanity, _stats.max_sanity)
+		if _stats != null
+		else SanityRules.SanityState.LUCID
+	)
 	if not _active or not _nodes.has(_current_node_id):
 		return {
 			"active": false,
@@ -207,6 +212,7 @@ func get_current_snapshot() -> Dictionary:
 			"interjections": [],
 			"choices": [],
 			"last_check_summary": _last_check_summary,
+			"sanity_state": san_state,
 		}
 
 	var node: Dictionary = _nodes[_current_node_id] as Dictionary
@@ -235,6 +241,7 @@ func get_current_snapshot() -> Dictionary:
 		"interjections": _current_interjections.duplicate(true),
 		"choices": formatted_choices,
 		"last_check_summary": _last_check_summary,
+		"sanity_state": san_state,
 	}
 
 
@@ -255,7 +262,7 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 			if clue_id_variant is String:
 				_journal.add_clue_by_id(clue_id_variant as String)
 
-	# 3) Avalia interjeições passivas das 12 skills mentais.
+	# 3) Avalia interjeições passivas das 12 skills mentais (propagando instabilidade Actéon < 50%).
 	if node.has("passive_checks") and node["passive_checks"] is Array:
 		for check_variant: Variant in (node["passive_checks"] as Array):
 			if not (check_variant is Dictionary):
@@ -263,12 +270,13 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 			var check_def: Dictionary = check_variant as Dictionary
 			var skill_id: String = str(check_def.get("skill_id", ""))
 			var difficulty: int = int(check_def.get("difficulty", 8))
-			var check_res: Dictionary = _skills.check_passive(skill_id, difficulty, _stats.sanity)
+			var check_res: Dictionary = _skills.check_passive(skill_id, difficulty, _stats.sanity, _stats.max_sanity)
 			if bool(check_res.get("ok", false)) and bool(check_res.get("passed", false)):
 				_current_interjections.append({
-					"skill_id": skill_id,
+					"skill_id": str(check_res.get("skill_id", skill_id)),
 					"skill_label": str(check_res["skill_label"]),
 					"text": str(check_def.get("text", "")),
+					"unreliable": bool(check_res.get("unreliable", false)),
 				})
 				var bonus_clue: String = str(check_def.get("grant_clue_id", ""))
 				if _journal != null and not bonus_clue.is_empty():

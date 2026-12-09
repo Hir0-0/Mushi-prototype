@@ -136,6 +136,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					combat_card_pressed.emit(2)
 				KEY_4:
 					combat_card_pressed.emit(3)
+				KEY_5:
+					combat_card_pressed.emit(4)
 
 
 ## Processa eventos de toque separando a tela ao meio:

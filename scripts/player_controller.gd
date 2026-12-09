@@ -10,6 +10,7 @@ extends CharacterBody3D
 
 const DEFAULT_MOVE_SPEED: float = 5.0
 const DEFAULT_GRAVITY: float = 18.0
+const DEFAULT_STAMINA_COST_PER_METER: float = 8.0
 const CAPSULE_RADIUS: float = 0.4
 const CAPSULE_HEIGHT: float = 1.8
 const EYE_HEIGHT: float = 1.6
@@ -18,17 +19,22 @@ const MAX_PITCH_RAD: float = deg_to_rad(80.0)
 
 var move_speed: float = DEFAULT_MOVE_SPEED
 var gravity: float = DEFAULT_GRAVITY
+var stamina_cost_per_meter: float = DEFAULT_STAMINA_COST_PER_METER
 var input_source: UnifiedInput = null
 var stats: PlayerStats = null
-## Quando true (combate ou modais abertos), bloqueia deslocamento WASD/touch.
+## Quando true (ENEMY_TURN, VICTORY, DEFEAT ou modais abertos), bloqueia deslocamento WASD/touch.
 var movement_locked: bool = false
-## Quando true (diálogo ou diário aberto), pausa rotação de câmera FPS para clique/touch limpo.
+## Quando true (PLAYER_TURN em combate livre sem grid), reposicionamento consome Stamina por metro.
+var stamina_movement_mode: bool = false
+## Quando true (diálogo, diário, inventário ou mapa aberto), pausa rotação de câmera FPS para clique/touch limpo.
 var look_locked: bool = false
 
 var _collision_shape: CollisionShape3D = null
 var _head_pivot: Node3D = null
 var _camera: Camera3D = null
 var _rig_built: bool = false
+# Ressalva 1: acumulador decimal evita que passos < 1.0 a 60 FPS andem sem gastar Stamina.
+var _stamina_cost_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -48,6 +54,7 @@ func set_movement_locked(locked: bool) -> void:
 	if locked:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		_stamina_cost_accum = 0.0
 
 
 ## Indica se a locomoção horizontal do personagem está travada no momento.
@@ -55,7 +62,31 @@ func is_movement_locked() -> bool:
 	return movement_locked
 
 
-## Ativa ou desativa a pausa da rotação da câmera FPS (usado em modais de Diálogo/Diário).
+## Ativa ou desativa o modo de movimento por Stamina em combate (PLAYER_TURN), zerando o acumulador.
+func set_stamina_movement_mode(enabled: bool) -> void:
+	if stamina_movement_mode != enabled:
+		_stamina_cost_accum = 0.0
+	stamina_movement_mode = enabled
+	if not enabled:
+		_stamina_cost_accum = 0.0
+
+
+## Indica se o deslocamento horizontal está consumindo Stamina (reposicionamento em combate).
+func is_stamina_movement_mode() -> bool:
+	return stamina_movement_mode
+
+
+## Zera o acumulador fracionário de Stamina (chamado em trocas de turno ou saída do modo).
+func reset_stamina_accumulator() -> void:
+	_stamina_cost_accum = 0.0
+
+
+## Expõe o acumulador fracionário atual para inspeção limpa em testes GUT.
+func get_stamina_cost_accumulator() -> float:
+	return _stamina_cost_accum
+
+
+## Ativa ou desativa a pausa da rotação da câmera FPS (usado em modais de Diálogo/Diário/Inventário/Mapa).
 func set_look_locked(locked: bool) -> void:
 	look_locked = locked
 
@@ -104,7 +135,8 @@ func _physics_process(delta: float) -> void:
 
 
 ## Executa um passo determinístico de rotação, movimento e física.
-## Separado de _physics_process para permitir testes determinísticos no GUT.
+## Em combate (stamina_movement_mode == true), desconta Stamina proporcional à distância percorrida
+## usando acumulador fracionário e bloqueia deslocamento quando stamina == 0.
 func step_movement(delta: float) -> void:
 	ensure_rig_built()
 
@@ -116,6 +148,10 @@ func step_movement(delta: float) -> void:
 			apply_look_delta(look_delta)
 		if not movement_locked:
 			move_input = input_source.get_move_vector()
+
+	# Em combate livre sem grid, Stamina == 0 impede novo deslocamento horizontal.
+	if stamina_movement_mode and stats != null and stats.stamina <= 0:
+		move_input = Vector2.ZERO
 
 	# Aplica gravidade vertical quando o jogador não está apoiado no chão.
 	if not is_on_floor():
@@ -132,7 +168,20 @@ func step_movement(delta: float) -> void:
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
 
+	var prev_pos: Vector3 = global_position
 	move_and_slide()
+
+	if not movement_locked and stamina_movement_mode and stats != null and move_input != Vector2.ZERO:
+		var moved_horiz: float = Vector2(
+			global_position.x - prev_pos.x,
+			global_position.z - prev_pos.z
+		).length()
+		if moved_horiz > 0.0:
+			_stamina_cost_accum += moved_horiz * stamina_cost_per_meter
+			if _stamina_cost_accum >= 1.0:
+				var spend: int = int(floor(_stamina_cost_accum))
+				_stamina_cost_accum -= float(spend)
+				stats.set_stamina(stats.stamina - spend)
 
 
 ## Aplica rotação de câmera em radianos:

@@ -1,17 +1,116 @@
 class_name LootTable
 extends RefCounted
 
-## Tabela de loot procedural determinística (por seed) e catálogo de itens/receitas (Ciclo 4).
+## Tabela de loot procedural determinística (por seed) e catálogo de itens/Phármakon (Ciclo 4 + Issue #6).
 ##
 ## Princípio REA: usa RandomNumberGenerator local (nunca RNG global), garantindo que
 ## o mesmo (room_type, loot_seed, count) sempre produza exatamente os mesmos itens.
+## Mantém todos os itens do Ciclo 4 para 100% de retrocompatibilidade de saves v3 e adiciona
+## os compostos Phármakon e espécimes oficiais de ITEMS_AND_SYNTHESIS.md.
 
 
-## Registra o catálogo oficial de itens e receitas de combinação no InventoryManager.
+## Registra o catálogo oficial de itens, espécimes e receitas de síntese no InventoryManager.
 static func populate_default_catalog(inventory: InventoryManager) -> void:
 	if inventory == null:
 		return
 
+	# --- Compostos Phármakon oficiais (GAMEPLAY.md §4 & ITEMS_AND_SYNTHESIS.md) ---
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "corrosive_chitin_serum",
+		"display_name": "Soro Corrosivo de Quitina",
+		"description": "Phármakon (1 AP — Corrosivo): dissolve placa quitinosa fechada e causa 18 de dano (rebote: -5 Sanidade).",
+		"category": DungeonTypes.ItemCategory.COMBAT_TOOL,
+		"usable_in_world": false,
+		"usable_in_combat": true,
+		"combat_ap_cost": 1,
+		"combat_damage": 18,
+		"interaction_type": CombatTypes.InteractionType.CORROSIVE,
+		"applies_corrosion": true,
+		"self_sanity_delta": -5,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "resonance_lure",
+		"display_name": "Isca de Ressonância",
+		"description": "Phármakon (1 AP — Ressonância): quebra coordenação de enxame de todos os alvos por 2 turnos.",
+		"category": DungeonTypes.ItemCategory.COMBAT_TOOL,
+		"usable_in_world": false,
+		"usable_in_combat": true,
+		"combat_ap_cost": 1,
+		"combat_damage": 0,
+		"interaction_type": CombatTypes.InteractionType.RESONANCE,
+		"applies_resonance": true,
+		"targets_all_enemies": true,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "lucid_awakening_tonic",
+		"display_name": "Tônico de Lúcido Despertar",
+		"description": "Phármakon (1 AP): restaura +35 Sanidade sem apagar deduções (rebote: -1 AP no próximo turno).",
+		"category": DungeonTypes.ItemCategory.CONSUMABLE,
+		"usable_in_world": true,
+		"usable_in_combat": true,
+		"combat_ap_cost": 1,
+		"restore_sanity": 35,
+		"next_turn_ap_rebound": 1,
+	}))
+
+	# --- Espécimes de Extração Ativa & Insumos Cotidianos (ITEMS_AND_SYNTHESIS.md) ---
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "altered_hive_resin",
+		"display_name": "Resina de Colmeia Alterada",
+		"description": "Espécime extraído de hospedeiro atordoado. Base de Isca de Ressonância e filtros.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "chitinous_ichor",
+		"display_name": "Icor Quitinoso",
+		"description": "Espécime extraído de vigias quitinosos. Combina com Ácido de Bateria -> Soro Corrosivo.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "battery_acid",
+		"display_name": "Ácido de Bateria",
+		"description": "Insumo urbano (Posto Dawson). Combina com Icor Quitinoso -> Soro Corrosivo.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "conductive_mycelium",
+		"display_name": "Filamento Micelial Condutor",
+		"description": "Espécime acústico da Central Telefônica. Combina com Resina -> Isca de Ressonância.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "nocturnal_flora",
+		"display_name": "Flora Bioluminescente Noturna",
+		"description": "Espécime noturno raro. Combina com Café & Ervas -> Tônico de Lúcido Despertar.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "coffee_herbs",
+		"display_name": "Café Forte & Ervas Secas",
+		"description": "Insumo cotidiano (Mercearia Delgado). Combina com Flora Noturna -> Tônico Lúcido.",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	# --- Itens base do Ciclo 4 preservados para retrocompatibilidade total ---
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "field_bandage",
 		"display_name": "Bandagem de Campo",
@@ -66,13 +165,15 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "molotov_improvised",
 		"display_name": "Coquetel Improvisado",
-		"description": "Ferramenta incendiária: causa 30 de dano de Fogo em combate (2 AP).",
+		"description": "Ferramenta cáustica: causa 30 de dano corrosivo em combate (2 AP).",
 		"category": DungeonTypes.ItemCategory.COMBAT_TOOL,
 		"usable_in_world": false,
 		"usable_in_combat": true,
 		"combat_ap_cost": 2,
 		"combat_damage": 30,
 		"combat_element": CombatTypes.Element.FIRE,
+		"interaction_type": CombatTypes.InteractionType.CORROSIVE,
+		"applies_corrosion": true,
 	}))
 
 	inventory.register_item_definition(ItemData.new({
@@ -96,7 +197,31 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 		"usable_in_combat": false,
 	}))
 
-	# Receitas de combinação independentes da ordem (A + B == B + A).
+	# Receitas Phármakon oficiais + receitas retrocompatíveis do Ciclo 4.
+	inventory.register_combine_recipe({
+		"recipe_id": "craft_corrosive_serum",
+		"item_a_id": "chitinous_ichor",
+		"item_b_id": "battery_acid",
+		"result_item_id": "corrosive_chitin_serum",
+		"result_quantity": 1,
+	})
+
+	inventory.register_combine_recipe({
+		"recipe_id": "craft_resonance_lure",
+		"item_a_id": "conductive_mycelium",
+		"item_b_id": "altered_hive_resin",
+		"result_item_id": "resonance_lure",
+		"result_quantity": 1,
+	})
+
+	inventory.register_combine_recipe({
+		"recipe_id": "craft_lucid_tonic",
+		"item_a_id": "nocturnal_flora",
+		"item_b_id": "coffee_herbs",
+		"result_item_id": "lucid_awakening_tonic",
+		"result_quantity": 1,
+	})
+
 	inventory.register_combine_recipe({
 		"recipe_id": "craft_molotov",
 		"item_a_id": "alcohol_flask",
@@ -115,7 +240,6 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 
 
 ## Sorteia itens de loot de forma determinística a partir de (room_type, loot_seed, count).
-## Retorna Array[Dictionary] no formato { "item_id": String, "quantity": int }.
 static func roll_room_loot(room_type: int, loot_seed: int, count: int = 1) -> Array[Dictionary]:
 	var drops: Array[Dictionary] = []
 	var roll_count: int = maxi(0, count)
@@ -154,29 +278,29 @@ static func _get_weighted_pool(room_type: int) -> Array[Dictionary]:
 	match room_type:
 		DungeonTypes.RoomType.LOOT_CHAMBER:
 			return [
-				{"item_id": "field_bandage", "weight": 25, "quantity": 1},
-				{"item_id": "calming_tonic", "weight": 25, "quantity": 1},
-				{"item_id": "alcohol_flask", "weight": 20, "quantity": 1},
-				{"item_id": "dry_cloth", "weight": 20, "quantity": 1},
-				{"item_id": "molotov_improvised", "weight": 10, "quantity": 1},
+				{"item_id": "field_bandage", "weight": 20, "quantity": 1},
+				{"item_id": "lucid_awakening_tonic", "weight": 20, "quantity": 1},
+				{"item_id": "corrosive_chitin_serum", "weight": 20, "quantity": 1},
+				{"item_id": "resonance_lure", "weight": 20, "quantity": 1},
+				{"item_id": "battery_acid", "weight": 20, "quantity": 1},
 			]
 		DungeonTypes.RoomType.BOSS_LAIR:
 			return [
-				{"item_id": "fungal_antidote", "weight": 40, "quantity": 1},
-				{"item_id": "molotov_improvised", "weight": 35, "quantity": 1},
-				{"item_id": "rusty_valve_key", "weight": 25, "quantity": 1},
+				{"item_id": "corrosive_chitin_serum", "weight": 35, "quantity": 1},
+				{"item_id": "lucid_awakening_tonic", "weight": 35, "quantity": 1},
+				{"item_id": "rusty_valve_key", "weight": 30, "quantity": 1},
 			]
 		DungeonTypes.RoomType.DANGER_ZONE:
 			return [
 				{"item_id": "energy_ration", "weight": 30, "quantity": 1},
-				{"item_id": "alcohol_flask", "weight": 30, "quantity": 1},
+				{"item_id": "battery_acid", "weight": 25, "quantity": 1},
 				{"item_id": "field_bandage", "weight": 25, "quantity": 1},
-				{"item_id": "calming_tonic", "weight": 15, "quantity": 1},
+				{"item_id": "resonance_lure", "weight": 20, "quantity": 1},
 			]
 		_:
 			return [
 				{"item_id": "field_bandage", "weight": 30, "quantity": 1},
 				{"item_id": "energy_ration", "weight": 25, "quantity": 1},
-				{"item_id": "dry_cloth", "weight": 25, "quantity": 1},
-				{"item_id": "alcohol_flask", "weight": 20, "quantity": 1},
+				{"item_id": "coffee_herbs", "weight": 25, "quantity": 1},
+				{"item_id": "conductive_mycelium", "weight": 20, "quantity": 1},
 			]

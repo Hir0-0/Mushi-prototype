@@ -244,15 +244,18 @@ func update_dialogue_from_snapshot(snapshot: Dictionary) -> void:
 		if not (item is Dictionary):
 			continue
 		var interj: Dictionary = item as Dictionary
-		var line: String = "[%s - Passivo]: %s" % [
+		var is_unreliable: bool = bool(interj.get("unreliable", false))
+		var tag: String = "Passivo | ACTÉON INSTÁVEL" if is_unreliable else "Passivo"
+		var line: String = "[%s - %s]: %s" % [
 			str(interj.get("skill_label", "")),
+			tag,
 			str(interj.get("text", "")),
 		]
 		_last_interjection_texts.append(line)
 		var lbl: Label = Label.new()
 		lbl.text = line
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.modulate = Color(0.66, 0.92, 0.72)
+		lbl.modulate = Color(0.95, 0.72, 0.42) if is_unreliable else Color(0.66, 0.92, 0.72)
 		_interjections_vbox.add_child(lbl)
 
 	_clear_container(_choices_vbox)
@@ -375,8 +378,9 @@ func _rebuild_skills_column(skills: MentalSkills, sanity: int) -> void:
 		return
 
 	var penalty: int = MentalSkills.get_sanity_check_penalty(sanity)
+	var san_label: String = SanityRules.get_state_label(SanityRules.get_state(sanity))
 	var header: Label = Label.new()
-	header.text = "12 SKILLS (Penalidade Sanidade: -%d)" % penalty
+	header.text = "12 SKILLS (%s | Penalidade: -%d)" % [san_label, penalty]
 	header.modulate = Color(0.95, 0.82, 0.55)
 	_skills_vbox.add_child(header)
 

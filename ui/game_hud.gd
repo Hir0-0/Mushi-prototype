@@ -16,6 +16,7 @@ var _stamina_bar: ProgressBar = null
 var _stamina_label: Label = null
 var _sanity_bar: ProgressBar = null
 var _sanity_label: Label = null
+var _sanity_state_label: Label = null
 var _ap_bar: ProgressBar = null
 var _ap_label: Label = null
 var _status_label: Label = null
@@ -88,6 +89,12 @@ func ensure_ui_built() -> void:
 	_sanity_label = sanity_row["label"] as Label
 	_sanity_bar = sanity_row["bar"] as ProgressBar
 	vbox.add_child(sanity_row["container"] as Control)
+
+	_sanity_state_label = Label.new()
+	_sanity_state_label.name = "SanityStateLabel"
+	_sanity_state_label.text = "Estado: Lúcido"
+	_sanity_state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(_sanity_state_label)
 
 	var ap_row: Dictionary = _create_stat_row("AP", Color(0.88, 0.70, 0.22))
 	_ap_label = ap_row["label"] as Label
@@ -165,6 +172,19 @@ func update_stats_from_dict(snapshot: Dictionary) -> void:
 	_sanity_bar.value = float(sanity)
 	_sanity_label.text = "Sanidade: %d / %d" % [sanity, max_sanity]
 
+	var san_state: int = SanityRules.get_state(sanity, max_sanity)
+	var san_label: String = SanityRules.get_state_label(san_state)
+	match san_state:
+		SanityRules.SanityState.COLLAPSE:
+			_sanity_state_label.text = "Estado: %s (-1 AP)" % san_label
+			_sanity_state_label.modulate = Color(0.96, 0.44, 0.38)
+		SanityRules.SanityState.CONTAMINATED:
+			_sanity_state_label.text = "Estado: %s" % san_label
+			_sanity_state_label.modulate = Color(0.95, 0.78, 0.40)
+		_:
+			_sanity_state_label.text = "Estado: %s" % san_label
+			_sanity_state_label.modulate = Color(0.68, 0.88, 0.76)
+
 	var ap: int = int(snapshot.get("ap", PlayerStats.DEFAULT_MAX_AP))
 	var max_ap: int = maxi(1, int(snapshot.get("max_ap", PlayerStats.DEFAULT_MAX_AP)))
 	_ap_bar.max_value = float(max_ap)
@@ -191,6 +211,7 @@ func get_displayed_values() -> Dictionary:
 		"hp_text": _hp_label.text,
 		"stamina_text": _stamina_label.text,
 		"sanity_text": _sanity_label.text,
+		"sanity_state_text": _sanity_state_label.text,
 		"ap_text": _ap_label.text,
 		"hp_value": int(_hp_bar.value),
 		"stamina_value": int(_stamina_bar.value),

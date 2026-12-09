@@ -90,10 +90,10 @@ func ensure_ui_built() -> void:
 	# Painel superior direito (abaixo do botão toggle) listando todos os inimigos do encontro 1vN.
 	var enemy_panel: PanelContainer = _create_styled_panel("EnemyListPanel")
 	enemy_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	enemy_panel.offset_left = -300.0
+	enemy_panel.offset_left = -380.0
 	enemy_panel.offset_top = 60.0
 	enemy_panel.offset_right = -16.0
-	enemy_panel.offset_bottom = 220.0
+	enemy_panel.offset_bottom = 240.0
 	enemy_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combat_root.add_child(enemy_panel)
 
@@ -103,7 +103,7 @@ func ensure_ui_built() -> void:
 	_enemies_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	enemy_panel.add_child(_enemies_vbox)
 
-	# Painel inferior central com log da ação + barra de cartas/itens + Passar Turno.
+	# Painel inferior central com log da ação + barra de equipamentos analógicos + Passar Turno.
 	var action_panel: PanelContainer = _create_styled_panel("ActionBarPanel")
 	action_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	action_panel.offset_left = 16.0
@@ -130,7 +130,7 @@ func ensure_ui_built() -> void:
 	_cards_hbox = HBoxContainer.new()
 	_cards_hbox.name = "CardsHBox"
 	_cards_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cards_hbox.add_theme_constant_override("separation", 8)
+	_cards_hbox.add_theme_constant_override("separation", 6)
 	controls_row.add_child(_cards_hbox)
 
 	_end_turn_button = Button.new()
@@ -138,7 +138,7 @@ func ensure_ui_built() -> void:
 	_end_turn_button.text = "[Espaço] Passar Turno"
 	# Causa raiz (fix): evita retenção de foco de teclado após clique no botão.
 	_end_turn_button.focus_mode = Control.FOCUS_NONE
-	_end_turn_button.custom_minimum_size = Vector2(180.0, 42.0)
+	_end_turn_button.custom_minimum_size = Vector2(170.0, 42.0)
 	_end_turn_button.pressed.connect(func() -> void: end_turn_button_pressed.emit())
 	controls_row.add_child(_end_turn_button)
 
@@ -170,15 +170,25 @@ func update_from_snapshot(snapshot: Dictionary) -> void:
 
 	var turn_num: int = int(snapshot.get("turn_number", 1))
 	var eff_ap: int = int(snapshot.get("effective_max_ap", PlayerStats.DEFAULT_MAX_AP))
-	var dmg_mult: float = float(snapshot.get("sanity_damage_multiplier", 1.0))
+	var ammo: int = int(snapshot.get("ammo", CombatManager.MAX_CYLINDER_AMMO))
+	var max_ammo: int = int(snapshot.get("max_ammo", CombatManager.MAX_CYLINDER_AMMO))
+	var steady: bool = bool(snapshot.get("steady_aim_active", false))
+	var tremor: bool = bool(snapshot.get("has_aim_tremor", false))
+	var san_label: String = str(snapshot.get("sanity_state_label", "Lúcido"))
+
+	var aim_tag: String = ""
+	if steady:
+		aim_tag = " | [MIRA FIRME]"
+	elif tremor:
+		aim_tag = " | [TREMOR ACTÉON]"
 
 	match state:
 		CombatTypes.CombatState.PLAYER_TURN:
-			_turn_label.text = "SEU TURNO #%d | AP Máx: %d | Dano Sanidade: %.0f%%" % [
-				turn_num, eff_ap, dmg_mult * 100.0
+			_turn_label.text = "SEU TURNO #%d | AP Máx: %d | .38: %d/%d | %s%s" % [
+				turn_num, eff_ap, ammo, max_ammo, san_label, aim_tag
 			]
 		CombatTypes.CombatState.ENEMY_TURN:
-			_turn_label.text = "TURNO DOS INIMIGOS #%d" % turn_num
+			_turn_label.text = "TURNO DOS INFECTADOS #%d" % turn_num
 		CombatTypes.CombatState.VICTORY:
 			_turn_label.text = "VITÓRIA! (Pressione C para encerrar)"
 			# Causa raiz (fix): em VICTORY/DEFEAT o raycast em _physics_process para; limpa o rótulo para não congelar alvo morto.
@@ -208,7 +218,7 @@ func update_aim_indicator(aim_result: Dictionary) -> void:
 	var is_weak: bool = bool(aim_result.get("is_weak_point", false))
 	var target_id: String = str(aim_result.get("enemy_id", ""))
 	if is_weak:
-		_aim_indicator_label.text = "[PONTO FRACO 2x] %s" % target_id
+		_aim_indicator_label.text = "[PONTO FRACO / EXPOSTO 2x] %s" % target_id
 		_aim_indicator_label.modulate = Color(1.0, 0.65, 0.2)
 	else:
 		_aim_indicator_label.text = "[ALVO] %s" % target_id
@@ -229,7 +239,7 @@ func get_displayed_combat_state() -> Dictionary:
 	}
 
 
-## Permite acionar o clique de um botão de carta em testes sem simular coordenadas de janela.
+## Permite acionar o clique de um botão de equipamento em testes sem simular coordenadas de janela.
 func press_card_button(slot_index: int) -> bool:
 	ensure_ui_built()
 	if slot_index < 0 or slot_index >= _card_buttons.size():
@@ -256,30 +266,47 @@ func _rebuild_enemy_list(enemies: Array) -> void:
 	_last_enemy_lines.clear()
 
 	var header: Label = Label.new()
-	header.text = "INIMIGOS (%d)" % enemies.size()
+	header.text = "INFECTADOS (%d)" % enemies.size()
 	_enemies_vbox.add_child(header)
 
 	for item: Variant in enemies:
 		if not (item is Dictionary):
 			continue
 		var enemy_dict: Dictionary = item as Dictionary
+		var alive: bool = bool(enemy_dict["alive"])
 		var status: String = (
-			"%d/%d HP" % [int(enemy_dict["hp"]), int(enemy_dict["max_hp"])]
-			if bool(enemy_dict["alive"])
+			"%d/%d HP | Post %d/%d" % [
+				int(enemy_dict["hp"]),
+				int(enemy_dict["max_hp"]),
+				int(enemy_dict.get("posture", 0)),
+				int(enemy_dict.get("max_posture", 50)),
+			]
+			if alive
 			else "ABATIDO"
 		)
-		var weak_arr: Array = enemy_dict.get("weakness_labels", []) as Array
-		var weak_text: String = ", ".join(PackedStringArray(weak_arr)) if not weak_arr.is_empty() else "-"
-		var line: String = "%s | %s | Fraco: %s" % [
+		var carapace_text: String = str(enemy_dict.get("carapace_label", "Leve"))
+		var flags: Array[String] = []
+		if bool(enemy_dict.get("exposed", false)):
+			flags.append("EXPOSTO")
+		if bool(enemy_dict.get("stunned", false)):
+			flags.append("ATORDOADO")
+		if bool(enemy_dict.get("disoriented", false)):
+			flags.append("DESORIENTADO")
+		if bool(enemy_dict.get("specimen_extracted", false)):
+			flags.append("EXTRAÍDO")
+		var flags_str: String = (" [" + ", ".join(PackedStringArray(flags)) + "]") if not flags.is_empty() else ""
+
+		var line: String = "%s | %s | %s%s" % [
 			str(enemy_dict["display_name"]),
 			status,
-			weak_text,
+			carapace_text,
+			flags_str,
 		]
 		_last_enemy_lines.append(line)
 
 		var lbl: Label = Label.new()
 		lbl.text = line
-		lbl.modulate = Color(1.0, 1.0, 1.0) if bool(enemy_dict["alive"]) else Color(0.55, 0.55, 0.58)
+		lbl.modulate = Color(1.0, 1.0, 1.0) if alive else Color(0.55, 0.55, 0.58)
 		_enemies_vbox.add_child(lbl)
 
 
@@ -296,14 +323,14 @@ func _rebuild_card_buttons(deck: Array, enabled: bool) -> void:
 		var card_dict: Dictionary = item as Dictionary
 		var btn: Button = Button.new()
 		btn.name = "CardButton_%d" % idx
-		# Causa raiz (fix): botões de carta usam clique/touch e não devem capturar foco de teclado.
+		# Causa raiz (fix): botões da barra usam clique/touch e não devem capturar foco de teclado.
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.custom_minimum_size = Vector2(150.0, 42.0)
+		btn.custom_minimum_size = Vector2(130.0, 42.0)
 		btn.disabled = not enabled
 
 		var cost_text: String = "%d AP" % int(card_dict["ap_cost"])
 		if int(card_dict["stamina_cost"]) > 0:
-			cost_text += " / %d STM" % int(card_dict["stamina_cost"])
+			cost_text += "/%d STM" % int(card_dict["stamina_cost"])
 		btn.text = "[%d] %s (%s)" % [idx + 1, str(card_dict["display_name"]), cost_text]
 
 		var captured_idx: int = idx
