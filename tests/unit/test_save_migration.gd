@@ -44,17 +44,20 @@ func test_v1_json_file_migrates_cleanly_to_latest_on_load_and_on_disk() -> void:
 	assert_eq(data.dialogue_flags.size(), 0)
 	assert_eq(data.inventory.size(), 0)
 	assert_eq(int(data.roguelike_state["seed"]), 0)
+	assert_eq(data.locale, "pt-BR")
+	assert_eq(int(data.world_state["day_number"]), 1)
+	assert_eq(int(data.world_state["time_block"]), WorldTypes.TimeBlock.MORNING)
 
-	# Migração explícita em disco regrava o arquivo com schema_version = 3.
+	# Migração explícita em disco regrava o arquivo com schema_version = 4.
 	var migrated_disk: Dictionary = _save_manager.migrate_slot_on_disk(1)
 	assert_true(bool(migrated_disk["ok"]))
 	var verify_file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	var raw_after: String = verify_file.get_as_text()
 	verify_file.close()
-	assert_string_contains(raw_after, '"schema_version": 3')
+	assert_string_contains(raw_after, '"schema_version": 4')
 
 
-func test_v2_json_file_migrates_cleanly_to_v3_preserving_investigation_data() -> void:
+func test_v2_json_file_migrates_cleanly_to_v4_preserving_investigation_data() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TEST_SAVE_DIR))
 	var path: String = _save_manager.get_slot_path(2)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -64,14 +67,16 @@ func test_v2_json_file_migrates_cleanly_to_v3_preserving_investigation_data() ->
 	file.close()
 
 	var loaded: Dictionary = _save_manager.load_slot(2)
-	assert_true(bool(loaded["ok"]), "Save v2 válido deve migrar automaticamente para v3.")
+	assert_true(bool(loaded["ok"]), "Save v2 válido deve migrar automaticamente para v4.")
 	var data: SaveSlotData = loaded["data"] as SaveSlotData
-	assert_eq(data.schema_version, 3)
+	assert_eq(data.schema_version, 4)
 	assert_eq(int(data.skills["logic"]), 6)
 	assert_eq(data.clues, ["mycelium_sample"])
 	assert_true(bool(data.dialogue_flags["survivor_cooperated"]))
 	assert_eq(data.inventory.size(), 0)
 	assert_eq(int(data.roguelike_state["seed"]), 0)
+	assert_eq(data.locale, "pt-BR")
+	assert_eq(int(data.world_state["time_block"]), WorldTypes.TimeBlock.MORNING)
 
 
 func test_migrator_rejects_fractional_nan_inf_future_and_corrupted_v1_payloads() -> void:
@@ -133,7 +138,9 @@ func test_v2_and_v3_strict_validation_for_skills_clues_flags_inventory_and_rogue
 			"cleared_rooms": [],
 		},
 	}
-	assert_true(bool(SaveSlotData.from_dict(valid_v3)["ok"]), "Payload v3 válido com floats inteiros do JSON deve passar.")
+	var res_v3: Dictionary = SaveSlotData.from_dict(valid_v3)
+	assert_true(bool(res_v3["ok"]), "Payload v3 válido com floats inteiros do JSON deve migrar para v4.")
+	assert_eq((res_v3["data"] as SaveSlotData).schema_version, 4)
 
 	var bad_skill: Dictionary = valid_v3.duplicate(true)
 	bad_skill["skills"] = {"logic": 3.5}
@@ -168,7 +175,7 @@ func test_v2_and_v3_strict_validation_for_skills_clues_flags_inventory_and_rogue
 	assert_eq(SaveSlotData.from_dict(bad_visited)["error"], "INVALID_ROGUELIKE_STATE_PAYLOAD")
 
 
-func test_v3_round_trip_persists_all_fields() -> void:
+func test_v4_strict_validation_and_round_trip_persists_world_state_and_locale() -> void:
 	var slot: SaveSlotData = SaveSlotData.new()
 	slot.scene_id = "proc_room_2"
 	slot.player_position = Vector3(-2.0, 0.1, 1.5)
@@ -186,31 +193,56 @@ func test_v3_round_trip_persists_all_fields() -> void:
 		"looted_rooms": ["proc_room_2"],
 		"cleared_rooms": ["proc_room_2"],
 	}
+	slot.locale = "jp"
+	var ws: WorldStateManager = WorldStateManager.new(3, WorldTypes.TimeBlock.LATE_NIGHT, 2)
+	ws.trigger_district_warning("district_3")
+	slot.world_state = ws.export_state()
 
 	assert_true(bool(_save_manager.save_slot(2, slot)["ok"]))
 	var loaded: Dictionary = _save_manager.load_slot(2)
 	assert_true(bool(loaded["ok"]))
 	var out: SaveSlotData = loaded["data"] as SaveSlotData
-	assert_eq(out.schema_version, 3)
+	assert_eq(out.schema_version, 4)
+	assert_eq(out.locale, "jp")
+	assert_eq(int(out.world_state["day_number"]), 3)
+	assert_eq(int(out.world_state["time_block"]), WorldTypes.TimeBlock.LATE_NIGHT)
+	assert_eq(int((out.world_state["districts"] as Dictionary)["district_3"]), WorldTypes.DistrictState.WARNING)
 	assert_eq(int(out.skills["logic"]), 6)
 	assert_eq(int(out.inventory["field_bandage"]), 2)
 	assert_eq(int(out.roguelike_state["seed"]), 4201)
 	assert_eq(out.roguelike_state["visited_rooms"], ["proc_room_0", "proc_room_2"])
 
+	# Validação estrita v4: rejeita locale desconhecido, time_block inválido, day fracionário e district_6 != CORRUPTED.
+	var v4_dict: Dictionary = out.to_dict()
+	var bad_loc: Dictionary = v4_dict.duplicate(true)
+	bad_loc["locale"] = "it-IT"
+	assert_eq(SaveSlotData.from_dict(bad_loc)["error"], "INVALID_LOCALE_PAYLOAD")
+
+	var bad_block: Dictionary = v4_dict.duplicate(true)
+	(bad_block["world_state"] as Dictionary)["time_block"] = 9
+	assert_eq(SaveSlotData.from_dict(bad_block)["error"], "INVALID_WORLD_STATE_PAYLOAD")
+
+	var bad_day: Dictionary = v4_dict.duplicate(true)
+	(bad_day["world_state"] as Dictionary)["day_number"] = 1.5
+	assert_eq(SaveSlotData.from_dict(bad_day)["error"], "INVALID_WORLD_STATE_PAYLOAD")
+
+	var bad_core: Dictionary = v4_dict.duplicate(true)
+	((bad_core["world_state"] as Dictionary)["districts"] as Dictionary)["district_6"] = WorldTypes.DistrictState.NORMAL
+	assert_eq(SaveSlotData.from_dict(bad_core)["error"], "INVALID_WORLD_STATE_CORE_DISTRICT")
+
 
 func test_v2_v3_legacy_skill_keys_hydrate_into_canonical_mental_skills() -> void:
-	# Mantém schema_version = 3 e valida hidratação retrocompatível de chaves legadas em MentalSkills.
-	var legacy_v3: SaveSlotData = SaveSlotData.new()
-	legacy_v3.slot_id = 3
-	legacy_v3.scene_id = "test_room"
-	legacy_v3.stats = PlayerStats.new().to_dict()
-	legacy_v3.skills = {"logic": 7, "empathy": 6, "perception": 8}
-	assert_true(bool(_save_manager.save_slot(3, legacy_v3)["ok"]))
+	var legacy_slot: SaveSlotData = SaveSlotData.new()
+	legacy_slot.slot_id = 3
+	legacy_slot.scene_id = "test_room"
+	legacy_slot.stats = PlayerStats.new().to_dict()
+	legacy_slot.skills = {"logic": 7, "empathy": 6, "perception": 8}
+	assert_true(bool(_save_manager.save_slot(3, legacy_slot)["ok"]))
 
 	var loaded: Dictionary = _save_manager.load_slot(3)
 	assert_true(bool(loaded["ok"]))
 	var slot_out: SaveSlotData = loaded["data"] as SaveSlotData
-	assert_eq(slot_out.schema_version, 3)
+	assert_eq(slot_out.schema_version, 4)
 
 	var skills: MentalSkills = MentalSkills.new()
 	skills.apply_dict(slot_out.skills)
