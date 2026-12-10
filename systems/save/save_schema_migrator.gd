@@ -302,6 +302,9 @@ static func validate_world_state_dict(raw: Variant) -> Dictionary:
 	# Regra de domínio obrigatória: Distrito 6 nasce e permanece permanentemente CORRUPTED.
 	if int(clean_districts[WorldTypes.CORE_DISTRICT_ID]) != WorldTypes.DistrictState.CORRUPTED:
 		return _fail("INVALID_WORLD_STATE_CORE_DISTRICT")
+	# Causa raiz (fix): no Ato 1, Distrito 1 (Hub) permanece obrigatoriamente NORMAL (LEVEL_DESIGN.md §2.2).
+	if act_val == 1 and int(clean_districts[WorldTypes.HUB_DISTRICT_ID]) != WorldTypes.DistrictState.NORMAL:
+		return _fail("INVALID_WORLD_STATE_HUB_ACT_1")
 
 	var clean_warning: Dictionary = {}
 	if src.has("warning_started_night"):
@@ -311,7 +314,7 @@ static func validate_world_state_dict(raw: Variant) -> Dictionary:
 		for wk: Variant in w_src.keys():
 			if not (wk is String) or not WorldTypes.is_valid_district_id(wk as String):
 				return _fail("INVALID_WORLD_STATE_PAYLOAD")
-			if not is_integer_number(w_src[wk]) or int(w_src[wk]) < 0:
+			if not is_integer_number(w_src[wk]) or int(w_src[wk]) < 0 or int(w_src[wk]) > night_cycles:
 				return _fail("INVALID_WORLD_STATE_PAYLOAD")
 			clean_warning[wk as String] = int(w_src[wk])
 
@@ -325,7 +328,11 @@ static func validate_world_state_dict(raw: Variant) -> Dictionary:
 				return _fail("INVALID_WORLD_STATE_PAYLOAD")
 			if not is_integer_number(s_src[sk]) or int(s_src[sk]) < 0:
 				return _fail("INVALID_WORLD_STATE_PAYLOAD")
-			clean_seeds[sk as String] = int(s_src[sk])
+			var seed_val: int = int(s_src[sk])
+			var d_def: Dictionary = WorldTypes.DISTRICT_DEFINITIONS[sk as String] as Dictionary
+			if seed_val > 0 and not bool(d_def["has_procedural_zone"]):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			clean_seeds[sk as String] = seed_val
 	else:
 		clean_seeds = (default_world_state()["district_seeds"] as Dictionary).duplicate(true)
 

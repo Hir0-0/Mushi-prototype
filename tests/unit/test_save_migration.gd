@@ -255,6 +255,52 @@ func test_v2_v3_legacy_skill_keys_hydrate_into_canonical_mental_skills() -> void
 	assert_true(reexported.has("mycelium_trail"))
 
 
+func test_v4_validation_rejects_corrupted_world_state_fields_and_import_is_fail_closed() -> void:
+	var world: WorldStateManager = WorldStateManager.new(2, WorldTypes.TimeBlock.AFTERNOON, 2)
+	assert_true(bool(world.travel_to_district("district_3")["ok"]))
+	var live_before: Dictionary = world.export_state()
+	var base_ws: Dictionary = SaveSchemaMigrator.default_world_state()
+
+	# 1) act_number <= 0 ou > 3 deve falhar.
+	var bad_act: Dictionary = base_ws.duplicate(true)
+	bad_act["act_number"] = 0
+	assert_false(bool(world.import_state(bad_act)["ok"]))
+
+	# 2) night_cycles_elapsed negativo ou fracionário deve falhar.
+	var bad_neg_night: Dictionary = base_ws.duplicate(true)
+	bad_neg_night["night_cycles_elapsed"] = -1
+	assert_false(bool(world.import_state(bad_neg_night)["ok"]))
+
+	var bad_frac_night: Dictionary = base_ws.duplicate(true)
+	bad_frac_night["night_cycles_elapsed"] = 1.5
+	assert_false(bool(world.import_state(bad_frac_night)["ok"]))
+
+	# 3) district_1 != NORMAL no Ato 1 deve falhar com INVALID_WORLD_STATE_HUB_ACT_1.
+	var bad_hub_act1: Dictionary = base_ws.duplicate(true)
+	(bad_hub_act1["districts"] as Dictionary)["district_1"] = WorldTypes.DistrictState.CORRUPTED
+	var hub_res: Dictionary = world.import_state(bad_hub_act1)
+	assert_false(bool(hub_res["ok"]))
+	assert_eq(hub_res["error"], "INVALID_WORLD_STATE_HUB_ACT_1")
+
+	# 4) district_seeds negativo ou positivo em distrito sem zona procedural deve falhar.
+	var bad_seed_neg: Dictionary = base_ws.duplicate(true)
+	(bad_seed_neg["district_seeds"] as Dictionary)["district_3"] = -99
+	assert_false(bool(world.import_state(bad_seed_neg)["ok"]))
+
+	var bad_seed_nonproc: Dictionary = base_ws.duplicate(true)
+	(bad_seed_nonproc["district_seeds"] as Dictionary)["district_1"] = 777
+	assert_false(bool(world.import_state(bad_seed_nonproc)["ok"]))
+
+	# 5) warning_started_night no futuro (> night_cycles_elapsed) deve falhar.
+	var bad_warn_future: Dictionary = base_ws.duplicate(true)
+	(bad_warn_future["districts"] as Dictionary)["district_2"] = WorldTypes.DistrictState.WARNING
+	(bad_warn_future["warning_started_night"] as Dictionary)["district_2"] = 5
+	assert_false(bool(world.import_state(bad_warn_future)["ok"]))
+
+	# Estado vivo do WorldStateManager deve permanecer 100% intacto após todas as rejeições.
+	assert_eq(world.export_state(), live_before, "import_state() falho não pode mutar estado vivo.")
+
+
 func _clean_dir() -> void:
 	for slot_id: int in range(1, 4):
 		if _save_manager != null and _save_manager.slot_exists(slot_id):
