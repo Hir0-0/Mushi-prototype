@@ -48,6 +48,7 @@ MUSHI/ (1h78D4Xch9V_UzVK98rirPQ54RfTCjMDf)
 │   ├── fonts/                 (1Cg8AoKp3x1ZUdc4FMR3K2kdK9t2J-QBY)
 │   └── vfx/                   (1sD_4BSFtBIczn08WwDhsmSxfJVkk_tPE)
 └── 03_REFERENCE/ (1i8FBHrqIM-hydQsnTNEEb53wkHbp7V92)
+    ├── raw_gemini_demo_mvp/   (1eAm2_Fn4n2nrrSxAOmEVd35VEKAWc46l — backup dos 27 JPEGs 2048×2048 originais do Gemini)
     └── (livre: concepts, plantas, referências e GDD)
 ```
 

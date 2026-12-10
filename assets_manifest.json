@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "last_sync": "2026-12-10T14:03:00Z",
+  "version": "2.1.0",
+  "last_sync": "2026-12-10T18:19:16Z",
   "drive_root_id": "1h78D4Xch9V_UzVK98rirPQ54RfTCjMDf",
   "art_direction_ref": "docs/design/ART_DIRECTION.md",
   "demo_pack_ref": "docs/design/DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md",
@@ -53,10 +53,11 @@
   },
   "summary": {
     "total_cataloged": 46,
-    "legacy_placeholders_on_disk": 5,
-    "demo_mvp_visuals": 26,
-    "demo_mvp_audio_required": 14,
-    "demo_mvp_audio_optional": 1,
+    "integrated_total": 31,
+    "legacy_placeholders_integrated": 5,
+    "demo_mvp_visuals_integrated": 26,
+    "demo_mvp_audio_pending_required": 14,
+    "demo_mvp_audio_pending_optional": 1,
     "audio_count_note": "A §8 de DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md menciona '12 arquivos' no cabeçalho, mas seus 10 grupos enumeram 14 arquivos .ogg obrigatórios + 1 opcional (sfx_step_concrete.ogg) para cobrir integralmente as 4 superfícies da §5.3 de DEMO_MVP_ARCHITECTURE_AND_ROOMS.md (asphalt, wood, concrete, mud)."
   },
   "assets": [
@@ -67,8 +68,8 @@
       "category": "environment",
       "repo_path": "assets/placeholders/floor_grid.png",
       "drive_placeholder": "01_PLACEHOLDERS/environment/floor_grid.png",
-      "drive_final": "02_FINAL/environment/floor_grid.png",
-      "status": "placeholder",
+      "drive_final": "02_FINAL/environment/env_wood_bar_floor.png",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "transition_target": "env_wood_bar_floor",
@@ -76,7 +77,9 @@
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder legado em disco (64x64 PNG, grade cinza-esverdeada). Mantido para compatibilidade/regressão de test_room e salas procedurais. Transição Demo MVP: mapeia para env_wood_bar_floor (assets/final/environment/env_wood_bar_floor.png) conforme DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md §3."
+      "notes": "Substituído na Parte 2 da Issue #11 por env_wood_bar_floor.png (128x128 PNG Nearest-Neighbor, espelhado em assets/placeholders/floor_grid.png para atualização imediata de test_room e salas procedurais sem quebra de contrato).",
+      "integrated_at": "2026-12-10T18:19:16Z",
+      "integrated_from": "env_wood_bar_floor"
     },
     {
       "id": "wall_grid",
@@ -85,8 +88,8 @@
       "category": "environment",
       "repo_path": "assets/placeholders/wall_grid.png",
       "drive_placeholder": "01_PLACEHOLDERS/environment/wall_grid.png",
-      "drive_final": "02_FINAL/environment/wall_grid.png",
-      "status": "placeholder",
+      "drive_final": "02_FINAL/environment/env_wood_bar_wall.png",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "transition_target": "env_wood_bar_wall",
@@ -94,7 +97,9 @@
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder legado em disco (64x64 PNG, grade azul-acinzentada). Mantido para compatibilidade/regressão de test_room e salas procedurais. Transição Demo MVP: mapeia para env_wood_bar_wall (assets/final/environment/env_wood_bar_wall.png) conforme DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md §3."
+      "notes": "Substituído na Parte 2 da Issue #11 por env_wood_bar_wall.png (128x128 PNG Nearest-Neighbor, espelhado em assets/placeholders/wall_grid.png para atualização imediata de test_room e salas procedurais sem quebra de contrato).",
+      "integrated_at": "2026-12-10T18:19:16Z",
+      "integrated_from": "env_wood_bar_wall"
     },
     {
       "id": "ceiling_grid",
@@ -103,8 +108,8 @@
       "category": "environment",
       "repo_path": "assets/placeholders/ceiling_grid.png",
       "drive_placeholder": "01_PLACEHOLDERS/environment/ceiling_grid.png",
-      "drive_final": "02_FINAL/environment/ceiling_grid.png",
-      "status": "placeholder",
+      "drive_final": "02_FINAL/environment/env_concrete_coop_floor.png",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "transition_target": "env_concrete_coop_floor",
@@ -112,7 +117,9 @@
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder legado em disco (64x64 PNG, grade grafite escuro). Mantido para compatibilidade/regressão de test_room e salas procedurais. Transição Demo MVP: mapeia como variante para env_concrete_coop_floor (assets/final/environment/env_concrete_coop_floor.png) conforme DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md §3."
+      "notes": "Substituído na Parte 2 da Issue #11 por env_concrete_coop_floor.png (128x128 PNG Nearest-Neighbor, espelhado em assets/placeholders/ceiling_grid.png para atualização imediata de test_room e salas procedurais sem quebra de contrato).",
+      "integrated_at": "2026-12-10T18:19:16Z",
+      "integrated_from": "env_concrete_coop_floor"
     },
     {
       "id": "door_marker",
@@ -121,8 +128,8 @@
       "category": "environment",
       "repo_path": "assets/placeholders/door_marker.png",
       "drive_placeholder": "01_PLACEHOLDERS/environment/door_marker.png",
-      "drive_final": "02_FINAL/environment/door_marker.png",
-      "status": "placeholder",
+      "drive_final": "02_FINAL/environment/env_door_wood_analog.png",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "transition_target": "env_door_wood_analog",
@@ -130,7 +137,9 @@
         "levels/test_room_builder.gd",
         "systems/roguelike/procedural_room_builder.gd"
       ],
-      "notes": "Placeholder legado em disco (64x64 PNG, retângulo marrom indicando porta). Mantido para compatibilidade/regressão de test_room e salas procedurais. Transição Demo MVP: mapeia para env_door_wood_analog (assets/final/environment/env_door_wood_analog.png) conforme DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md §3."
+      "notes": "Substituído na Parte 2 da Issue #11 por env_door_wood_analog.png (128x128 PNG Nearest-Neighbor, espelhado em assets/placeholders/door_marker.png para atualização imediata de test_room e salas procedurais sem quebra de contrato).",
+      "integrated_at": "2026-12-10T18:19:16Z",
+      "integrated_from": "env_door_wood_analog"
     },
     {
       "id": "project_icon",
@@ -140,13 +149,14 @@
       "repo_path": "assets/placeholders/project_icon.png",
       "drive_placeholder": "01_PLACEHOLDERS/ui/project_icon.png",
       "drive_final": "02_FINAL/ui/project_icon.png",
-      "status": "placeholder",
+      "status": "integrated",
       "format": "png",
       "dimensions": "512x512",
       "used_in": [
         "project.godot"
       ],
-      "notes": "Placeholder legado em disco (64x64 PNG). Asset final esperado (ART_DIRECTION.md §§1-2): ícone oficial do jogo 512x512 PNG alinhado à estética pixel art/noir anos 1980 (Nearest-Neighbor, sem blur)."
+      "notes": "Integrado na Parte 2 da Issue #11: ícone oficial 512x512 PNG pixel art (Nearest-Neighbor, lanterna âmbar envolvida por raízes/musgo e esporos bioluminescentes sobre #0B0F10).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_asphalt_wet",
@@ -156,13 +166,14 @@
       "repo_path": "assets/final/environment/env_asphalt_wet.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_asphalt_wet.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "ashpine_main_street (Frente A #9)"
       ],
-      "notes": "Lote 1 (#1): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de asfalto molhado rachado anos 1980 com musgo fúngico nas frestas para a pista da Rua Principal."
+      "notes": "Lote 1 (#1): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de asfalto molhado rachado anos 1980 com musgo fúngico nas frestas para a pista da Rua Principal.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_wood_bar_floor",
@@ -172,14 +183,15 @@
       "repo_path": "assets/final/environment/env_wood_bar_floor.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_wood_bar_floor.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "replaces_legacy_placeholder": "floor_grid",
       "used_in": [
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 1 (#2): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de tábuas de madeira escura gasta com manchas úmidas tarashikomi para o piso do Bar Local. Mapeamento de transição: corresponde ao legado floor_grid."
+      "notes": "Lote 1 (#2): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de tábuas de madeira escura gasta com manchas úmidas tarashikomi para o piso do Bar Local. Mapeamento de transição: corresponde ao legado floor_grid.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_wood_bar_wall",
@@ -189,14 +201,15 @@
       "repo_path": "assets/final/environment/env_wood_bar_wall.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_wood_bar_wall.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "replaces_legacy_placeholder": "wall_grid",
       "used_in": [
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 1 (#3): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de parede do Bar Local (lambri escuro na base + papel de parede vintage amarelado com manchas fúngicas). Mapeamento de transição: corresponde ao legado wall_grid."
+      "notes": "Lote 1 (#3): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de parede do Bar Local (lambri escuro na base + papel de parede vintage amarelado com manchas fúngicas). Mapeamento de transição: corresponde ao legado wall_grid.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_concrete_coop_floor",
@@ -206,7 +219,7 @@
       "repo_path": "assets/final/environment/env_concrete_coop_floor.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_concrete_coop_floor.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "replaces_legacy_placeholder": "ceiling_grid",
@@ -214,7 +227,8 @@
         "coop_archive_shed (Frente A #9)",
         "ashpine_main_street (Frente A #9)"
       ],
-      "notes": "Lote 1 (#4): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de piso de concreto industrial rachado com graxa e escorrimento químico tarashikomi (Cooperativa e concreto urbano). Mapeamento de transição: variante sugerida para o legado ceiling_grid."
+      "notes": "Lote 1 (#4): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de piso de concreto industrial rachado com graxa e escorrimento químico tarashikomi (Cooperativa e concreto urbano). Mapeamento de transição: variante sugerida para o legado ceiling_grid.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_corrugated_metal_wall",
@@ -224,13 +238,14 @@
       "repo_path": "assets/final/environment/env_corrugated_metal_wall.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_corrugated_metal_wall.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "coop_archive_shed (Frente A #9)"
       ],
-      "notes": "Lote 1 (#5): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de chapa galvanizada corrugada vertical com ferrugem úmida e musgo na base (paredes do Galpão da Cooperativa)."
+      "notes": "Lote 1 (#5): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de chapa galvanizada corrugada vertical com ferrugem úmida e musgo na base (paredes do Galpão da Cooperativa).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_forest_mud_roots",
@@ -240,13 +255,14 @@
       "repo_path": "assets/final/environment/env_forest_mud_roots.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_forest_mud_roots.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "hillside_trail (Frente A #9)"
       ],
-      "notes": "Lote 1 (#6): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de solo úmido de floresta temperada (lama escura, raízes retorcidas, agulhas de pinheiro e filamentos miceliais pálidos) para a Trilha da Encosta."
+      "notes": "Lote 1 (#6): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de solo úmido de floresta temperada (lama escura, raízes retorcidas, agulhas de pinheiro e filamentos miceliais pálidos) para a Trilha da Encosta.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_bark_pine_moss",
@@ -256,14 +272,15 @@
       "repo_path": "assets/final/environment/env_bark_pine_moss.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_bark_pine_moss.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "hillside_trail (Frente A #9)",
         "ashpine_main_street (Frente A #9)"
       ],
-      "notes": "Lote 1 (#7): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de casca de pinheiro Sitka Spruce coberta por musgo verde-oliva e cogumelos de prateleira pálidos (troncos e nurse logs da Trilha da Encosta)."
+      "notes": "Lote 1 (#7): Textura pixel art tileable 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de casca de pinheiro Sitka Spruce coberta por musgo verde-oliva e cogumelos de prateleira pálidos (troncos e nurse logs da Trilha da Encosta).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_door_wood_analog",
@@ -273,7 +290,7 @@
       "repo_path": "assets/final/environment/env_door_wood_analog.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_door_wood_analog.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "replaces_legacy_placeholder": "door_marker",
@@ -282,7 +299,8 @@
         "ashpine_main_street (Frente A #9)",
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 1 (#8): Textura pixel art frontal 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de porta pesada de madeira anos 1980 com vidro fosco superior âmbar e maçaneta de latão (Bar, Motel e Mercearia). Mapeamento de transição: corresponde ao legado door_marker."
+      "notes": "Lote 1 (#8): Integrado 128x128 PNG (Nearest-Neighbor) com crop justo no batente externo para preenchimento ideal da folha de InteractiveDoor3D. Também espelhado em assets/placeholders/door_marker.png.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "env_door_metal_coop",
@@ -292,7 +310,7 @@
       "repo_path": "assets/final/environment/env_door_metal_coop.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/env_door_metal_coop.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
@@ -300,7 +318,8 @@
         "ashpine_main_street (Frente A #9)",
         "coop_archive_shed (Frente A #9)"
       ],
-      "notes": "Lote 1 (#9): Textura pixel art frontal 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de porta pesada de aço industrial enferrujado com ferrolho para cadeado e marcações gastas (Cooperativa e Delegacia)."
+      "notes": "Lote 1 (#9): Textura pixel art frontal 128x128 (Nearest-Neighbor + Bayer 4x4, Prefixo A) de porta pesada de aço industrial enferrujado com ferrolho para cadeado e marcações gastas (Cooperativa e Delegacia).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_martha_bar",
@@ -310,13 +329,14 @@
       "repo_path": "assets/final/character/spr_martha_bar.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/character/spr_martha_bar.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 2 (#10): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Martha Kowalski (Dona do Bar) atrás do balcão."
+      "notes": "Lote 2 (#10): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Martha Kowalski (Dona do Bar) atrás do balcão.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_clara_bar",
@@ -326,13 +346,14 @@
       "repo_path": "assets/final/character/spr_clara_bar.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/character/spr_clara_bar.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 2 (#11): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Clara Kowalski (Filha — Estágio 1)."
+      "notes": "Lote 2 (#11): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Clara Kowalski (Filha — Estágio 1).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_sheriff_graves",
@@ -342,14 +363,15 @@
       "repo_path": "assets/final/character/spr_sheriff_graves.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/character/spr_sheriff_graves.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ashpine_main_street (Frente A #9)",
         "rusty_lantern_bar (Frente A #9)"
       ],
-      "notes": "Lote 2 (#12): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) do Xerife Arthur Graves (Estágio 1)."
+      "notes": "Lote 2 (#12): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) do Xerife Arthur Graves (Estágio 1).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_npc_sam_store",
@@ -359,13 +381,14 @@
       "repo_path": "assets/final/character/spr_npc_sam_store.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/character/spr_npc_sam_store.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ashpine_main_street (Frente A #9)"
       ],
-      "notes": "Lote 2 (#13): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Sam Delgado (Mercearia — base cotidiana do Distrito 1)."
+      "notes": "Lote 2 (#13): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de Sam Delgado (Mercearia — base cotidiana do Distrito 1).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_enemy_worker_stage3",
@@ -375,14 +398,15 @@
       "repo_path": "assets/final/character/spr_enemy_worker_stage3.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/character/spr_enemy_worker_stage3.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "hillside_trail (Frente A #9)",
         "systems/combat/enemy_target_3d.gd"
       ],
-      "notes": "Lote 2 (#14): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) do Operário Mutante (1º Combate — Estágio 3) com placas quitinosas, olhos compostos #E6F7B2 e glândula de extração #9ED9B6 visível."
+      "notes": "Lote 2 (#14): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) do Operário Mutante (1º Combate — Estágio 3) com placas quitinosas, olhos compostos #E6F7B2 e glândula de extração #9ED9B6 visível.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_fern_sword_cross",
@@ -392,14 +416,15 @@
       "repo_path": "assets/final/environment/spr_fern_sword_cross.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/spr_fern_sword_cross.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "hillside_trail (Frente A #9)",
         "ashpine_main_street (Frente A #9)"
       ],
-      "notes": "Lote 2 (#15): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de samambaias Sword Ferns com musgo e fungos para planos cruzados (X-planes) da Trilha da Encosta e trator."
+      "notes": "Lote 2 (#15): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) de samambaias Sword Ferns com musgo e fungos para planos cruzados (X-planes) da Trilha da Encosta e trator.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "spr_flora_night_biolum",
@@ -409,13 +434,14 @@
       "repo_path": "assets/final/environment/spr_flora_night_biolum.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/environment/spr_flora_night_biolum.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "hillside_trail (Frente A #9)"
       ],
-      "notes": "Lote 2 (#16): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) da Flora Bioluminescente Noturna (#9ED9B6 / #C8F2D6) para coleta exclusiva na Trilha da Encosta (Noite/Corrompida)."
+      "notes": "Lote 2 (#16): Sprite billboard 2D pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF) da Flora Bioluminescente Noturna (#9ED9B6 / #C8F2D6) para coleta exclusiva na Trilha da Encosta (Noite/Corrompida).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "por_john_mercer",
@@ -425,14 +451,15 @@
       "repo_path": "assets/final/ui/por_john_mercer.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/por_john_mercer.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "ui/investigation_hud.gd (Frente B #10)",
         "DetectiveNotebookUI (Frente B #10)"
       ],
-      "notes": "Lote 3 (#17): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A, sem transparência) de John Mercer para diálogo e ficha de investigação."
+      "notes": "Lote 3 (#17): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A, sem transparência) de John Mercer para diálogo e ficha de investigação.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "por_martha",
@@ -442,13 +469,14 @@
       "repo_path": "assets/final/ui/por_martha.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/por_martha.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "ui/investigation_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 3 (#18): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) de Martha Kowalski em moldura polaroid de diálogo."
+      "notes": "Lote 3 (#18): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) de Martha Kowalski em moldura polaroid de diálogo.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "por_clara",
@@ -458,13 +486,14 @@
       "repo_path": "assets/final/ui/por_clara.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/por_clara.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "ui/investigation_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 3 (#19): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) de Clara Kowalski em moldura polaroid de diálogo."
+      "notes": "Lote 3 (#19): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) de Clara Kowalski em moldura polaroid de diálogo.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "por_sheriff_graves",
@@ -474,13 +503,14 @@
       "repo_path": "assets/final/ui/por_sheriff_graves.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/por_sheriff_graves.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "128x128",
       "used_in": [
         "ui/investigation_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 3 (#20): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) do Xerife Arthur Graves em moldura polaroid de diálogo."
+      "notes": "Lote 3 (#20): Retrato noir pixel art 128x128 (Nearest-Neighbor + Bayer 4x4, fundo escuro #14171A) do Xerife Arthur Graves em moldura polaroid de diálogo.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "vm_flashlight",
@@ -490,14 +520,15 @@
       "repo_path": "assets/final/weapons/vm_flashlight.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/weapons/vm_flashlight.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ui/game_hud.gd (Frente B #10)",
         "ui/combat_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 4 (#21): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão/antebraço do sobretudo marrom #5A3E2B entrando pelo canto inferior direito segurando a Lanterna Analógica (Pilha D)."
+      "notes": "Lote 4 (#21): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão/antebraço do sobretudo marrom #5A3E2B entrando pelo canto inferior direito segurando a Lanterna Analógica (Pilha D).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "vm_crowbar",
@@ -507,14 +538,15 @@
       "repo_path": "assets/final/weapons/vm_crowbar.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/weapons/vm_crowbar.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ui/game_hud.gd (Frente B #10)",
         "ui/combat_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 4 (#22): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito segurando a Barra de Ferro Enferrujada."
+      "notes": "Lote 4 (#22): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito segurando a Barra de Ferro Enferrujada.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "vm_revolver_38",
@@ -524,14 +556,15 @@
       "repo_path": "assets/final/weapons/vm_revolver_38.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/weapons/vm_revolver_38.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ui/game_hud.gd (Frente B #10)",
         "ui/combat_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 4 (#23): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito mirando o Revólver .38."
+      "notes": "Lote 4 (#23): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito mirando o Revólver .38.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "vm_extraction_kit",
@@ -541,14 +574,15 @@
       "repo_path": "assets/final/weapons/vm_extraction_kit.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/weapons/vm_extraction_kit.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "ui/game_hud.gd (Frente B #10)",
         "ui/combat_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 4 (#24): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito segurando o Kit de Extração de Esporos (seringa analógica aço/vidro)."
+      "notes": "Lote 4 (#24): Viewmodel 1ª pessoa pixel art 256x256 (Nearest-Neighbor + Bayer 4x4, Prefixo B, fundo transparente após recorte de #FF00FF), mão entrando pelo canto inferior direito segurando o Kit de Extração de Esporos (seringa analógica aço/vidro).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "ui_notebook_paper",
@@ -558,13 +592,14 @@
       "repo_path": "assets/final/ui/ui_notebook_paper.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/ui_notebook_paper.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "256x256",
       "used_in": [
         "DetectiveNotebookUI (Frente B #10)"
       ],
-      "notes": "Lote 5 (#25): Textura pixel art tileable 256x256 (Nearest-Neighbor, sem blur) de papel pautado amarelado anos 1980 (#E6DEC8 / #CBBFA4) com linhas azul-acinzentadas, mancha sutil de café e bordas úmidas para o Caderno do Detetive."
+      "notes": "Lote 5 (#25): Textura pixel art tileable 256x256 (Nearest-Neighbor, sem blur) de papel pautado amarelado anos 1980 (#E6DEC8 / #CBBFA4) com linhas azul-acinzentadas, mancha sutil de café e bordas úmidas para o Caderno do Detetive.",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "ui_reticle_sheet",
@@ -574,7 +609,7 @@
       "repo_path": "assets/final/ui/ui_reticle_sheet.png",
       "drive_placeholder": null,
       "drive_final": "02_FINAL/ui/ui_reticle_sheet.png",
-      "status": "pending",
+      "status": "integrated",
       "format": "png",
       "dimensions": "80x16",
       "accepted_dimensions": [
@@ -585,7 +620,8 @@
         "ui/game_hud.gd (Frente B #10)",
         "ui/combat_hud.gd (Frente B #10)"
       ],
-      "notes": "Lote 5 (#26): Folha de retículo dinâmico pixel art (Nearest-Neighbor, fundo transparente após recorte de #FF00FF) com 5 ícones 16x16 na ordem: 1) ponto neutro, 2) porta, 3) cadeado, 4) olho/lupa, 5) cruz aberta FPS (.38). Dimensão canônica preferencial: strip horizontal 80x16 (5x 16x16); validação aceita alternativamente grade 64x64 (células 16x16, linha 0 índices 0..3 + linha 1 índice 0)."
+      "notes": "Lote 5 (#26): Integrado como strip horizontal canônico 80x16 PNG RGBA (5 células 16x16 pixel-perfect com contorno 1px #14171A e preenchimento #E6DEC8: ponto, porta, cadeado, olho, cruz FPS).",
+      "integrated_at": "2026-12-10T18:19:16Z"
     },
     {
       "id": "amb_rain_fog_loop",
@@ -866,5 +902,6 @@
       ],
       "notes": "Áudio CC0 §8 (Grupo 10): loop OGG Vorbis de zumbido grave de enxame/asas para aproximação do Operário Mutante e estado Actéon (Sanidade < 50%)."
     }
-  ]
+  ],
+  "drive_raw_backup_id": "1eAm2_Fn4n2nrrSxAOmEVd35VEKAWc46l"
 }
