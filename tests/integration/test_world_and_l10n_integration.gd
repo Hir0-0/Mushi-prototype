@@ -133,6 +133,45 @@ func test_transactional_v4_quick_save_and_quick_load_fail_closed() -> void:
 	assert_eq(_main.world_state_manager.get_clock().get_day_number(), 1, "Quick-load falho não pode sobrescrever o relógio.")
 
 
+func test_world_hud_guards_corrupted_bar_wing_atmosphere_and_v4_locale_hud_sync() -> void:
+	# 1) Entrar na ala procedural do Distrito 6 a partir do Distrito 1 sincroniza distrito ativo e aplica fog 6m (0 órfãos).
+	assert_true(bool(_main.enter_district_procedural_wing("district_6")["ok"]))
+	assert_eq(_main.world_state_manager.get_active_district_id(), "district_6")
+	var proc_node: Node = _main.scene_router.get_current_scene_node()
+	assert_eq(WorldAtmosphereApplier.count_world_environments(proc_node), 1)
+	assert_eq(str(proc_node.get_meta("visual_quadrant", "")), "night_corrupted")
+	assert_almost_eq(float(proc_node.get_meta("fog_depth_end", 0.0)), 6.0, 0.01)
+
+	# 2) Salva em francês (v4), muda para espanhol e dá quick-load -> GameHUD e WorldHUD voltam imediatamente para francês!
+	assert_true(bool(_main.localization_manager.set_locale("fr")["ok"]))
+	_main.unified_input.quick_save_pressed.emit()
+	assert_true(bool(_main.localization_manager.set_locale("es")["ok"]))
+	assert_eq(str(_main.hud.get_displayed_values()["sanity_text"]), "Cordura: 100 / 100")
+
+	_main.unified_input.quick_load_pressed.emit()
+	assert_eq(_main.localization_manager.get_locale(), "fr")
+	assert_eq(str(_main.hud.get_displayed_values()["sanity_text"]), "Santé mentale: 100 / 100")
+	assert_true(str(_main.world_hud.get_displayed_state()["banner_text"]).contains("Jour"))
+
+	# 3) Diálogo ativo e combate VICTORY/DEFEAT bloqueiam [L] e troca de idioma via WorldHUD.
+	assert_true(bool(_main.dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())["ok"]))
+	_main.unified_input.world_panel_toggle_pressed.emit()
+	assert_false(bool(_main.world_hud.get_displayed_state()["world_panel_visible"]), "[L] deve ficar bloqueado durante diálogo.")
+	_main.world_hud.locale_selected.emit("en")
+	assert_eq(_main.localization_manager.get_locale(), "fr", "Troca de idioma via WorldHUD deve ser bloqueada durante diálogo.")
+	_main.dialogue_engine.end_dialogue()
+
+	# 4) Quando district_1 entra em CORRUPTED (Ato 2), botão do Bar fica desabilitado no WorldHUD e Motel segue ativo.
+	_main.world_state_manager.set_act_number(2)
+	assert_true(bool(_main.world_state_manager.trigger_district_warning("district_1")["ok"]))
+	assert_true(bool(_main.world_state_manager.rest_at_hub(WorldTypes.REST_LOCATION_MOTEL, _main.player_stats)["ok"]))
+	assert_eq(_main.world_state_manager.get_district_state("district_1"), WorldTypes.DistrictState.CORRUPTED)
+
+	_main.unified_input.world_panel_toggle_pressed.emit()
+	assert_false(_main.world_hud.press_rest_button(WorldTypes.REST_LOCATION_BAR), "Botão do Bar deve estar desabilitado com Hub corrompido.")
+	assert_true(_main.world_hud.press_rest_button(WorldTypes.REST_LOCATION_MOTEL), "Botão do Motel deve continuar funcional com Hub corrompido.")
+
+
 func _clean_saves() -> void:
 	for slot_id: int in range(1, 4):
 		if _main != null and _main.save_manager != null and _main.save_manager.slot_exists(slot_id):

@@ -75,6 +75,12 @@ func _ready() -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
+func _exit_tree() -> void:
+	# Causa raiz (fix): remove traduções dinâmicas do TranslationServer ao encerrar MainScene.
+	if localization_manager != null:
+		localization_manager.unregister_from_translation_server()
+
+
 func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
@@ -397,6 +403,8 @@ func _on_quick_load_pressed() -> void:
 	inventory_manager.import_state(slot.inventory)
 	world_state_manager.import_state(slot.world_state)
 	localization_manager.set_locale(slot.locale)
+	# Causa raiz (fix): garante que GameHUD reflita sempre o idioma restaurado no quick-load v4.
+	hud.update_stats_from_dict(player_stats.to_dict())
 	_refresh_journal_ui()
 	_refresh_roguelike_ui()
 	_refresh_world_ui_and_atmosphere()
@@ -893,6 +901,9 @@ func _on_world_panel_toggle_pressed() -> void:
 
 
 func _on_locale_selected(locale_code: String) -> void:
+	# Causa raiz (fix): mantém paridade com demais ações do WorldHUD bloqueadas durante combate/diálogo.
+	if _is_combat_ui_open() or dialogue_engine.is_active():
+		return
 	var res: Dictionary = localization_manager.set_locale(locale_code)
 	if bool(res.get("ok", false)):
 		world_hud.set_world_feedback("Idioma alterado: %s" % locale_code)
