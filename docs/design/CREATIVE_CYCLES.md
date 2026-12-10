@@ -10,47 +10,38 @@
 | Ciclo Técnico (`ROADMAP.md`) | Estado Técnico Atual | Ciclo Criativo Correspondente | Bloqueio / Handoff |
 | :--- | :--- | :--- | :--- |
 | Ciclos 1–4 + Issues `#6` (Combate/Skills) & `#8` (Manifesto Pixel Art) + Hardening Bug Fix (`0a9ce0c`) | **Concluídos (CI Verde)** | **Ciclo Criativo 0 — Fundação** *(Concluído — `cc797c6`)* | 100% absorvido em `GDD.md`, `#6`, `#8` e `ASSETS_NEEDED.md`. |
-| **Ciclo 5 (`Issue #7`)** — Estados do Mundo (Relógio + Distritos) & Localização Híbrida (5 idiomas) + Save v4 | **Pronto para proposta técnica REA** | **Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N** *(Concluído em 2026-12-09)* | **100% Desbloqueado:** 4 salas em `ROOMS/`, diálogos do Hub/Rádio/Telefone, regra calibrada do Relógio (`0 blocos` intra-distrito + `WARNING` AM) e catálogo CSV/JSON prontos em `CYCLE5_PACING_AND_L10N.md`. |
-| **Ciclo 6** — Polimento, Mobile UX (`#4`), Baixa Sanidade e Assets Finais | Planejado | **Ciclo Criativo 2 — Ato 2, Zonas Procedurais & Revisão de Assets** *(Próximo)* | Aguarda conclusão do Ciclo 5 (`#7`) e eventual primeiro lote de arte em `02_FINAL/`. |
+| **Ciclo 5 (`Issue #7`)** + Hardening Bug Fix (`d3f4d88`) | **Concluídos (CI Verde)** | **Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N** *(Concluído — `92d2c8b`)* | Relógio, distritos, L10N 5 idiomas e Save v4 implementados e endurecidos. |
+| **Demo MVP Jogável (Vertical Slice Ato 1)** *(Pré-Ciclo 6 / Prioridade do Diretor)* | **Pronto para fatiamento em issues pelo PO** | **Etapa Criativa 01 — Blueprint da Demo MVP (Mapas Reais, Portas, UI Unificada & Assets/Gemini)** *(Concluída em 2026-12-10)* | **Anti-Slop Total:** elimina cubos 12×12, portas decorativas, `Label3D` flutuante e HUD cinza de debug; entrega specs das 4 salas reais + `UI_UX_SPEC.md` + 26 prompts travados para Gemini. |
+| **Ciclo 6** — Polimento Final, Mobile UX (`#4`) e Expansão Ato 2–3 | Planejado | **Ciclo Criativo 2 — Ato 2, Zonas Procedurais & Revisão de Assets** *(Próximo após Demo MVP)* | Aguarda vertical slice da Demo MVP rodando e 1º lote de assets em `02_FINAL/`. |
 
 ---
 
-## 2. Ciclo Criativo 0 — Fundação & Auditoria Anti-Slop *(Concluído em 2026-12-09 — `cc797c6`)*
+## 2. Ciclo Criativo 0 — Fundação & Auditoria Anti-Slop *(Concluído — `cc797c6`)*
+- [x] `ANTI_SLOP_CHECKLIST.md`, `NARRATIVE_BIBLE.md`, `CHARACTERS.md`, `GAMEPLAY.md`, `ITEMS_AND_SYNTHESIS.md`, `LEVEL_DESIGN.md`, `ART_DIRECTION.md`, `REFERENCES.md`, `DIALOGUES/bar_local.md`.
+
+## 3. Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N *(Concluído — `92d2c8b`)*
+- [x] `ROOMS/` (`rua_principal_hub.md`, `bar_local.md`, `galpao_cooperativa.md`, `trilha_encosta.md`), `DIALOGUES/` (`npc_cotidianos_hub.md`, `radio_am_e_telefone.md`) e `CYCLE5_PACING_AND_L10N.md` (Playtest Mental + 66 chaves L10N).
+
+---
+
+## 4. Etapa Criativa 01 — Blueprint da Demo MVP (Matar o "AI Slop") *(Concluída em 2026-12-10)*
+
+**Objetivo:** Transformar os sistemas já prontos (Ciclos 1–5 + `#6`) em uma **Demo MVP jogável de 15–20 min** (as 4 salas-âncora do Ato 1), com arquitetura baseada em referências reais, portas físicas interativas, UI analógica unificada e pacote fechado de assets finais.
 
 ### Entregues em `docs/design/`
-- [x] `ANTI_SLOP_CHECKLIST.md` — princípios e auditoria v1.
-- [x] `NARRATIVE_BIBLE.md` — premissa, esporo fóssil do Carbonífero, Hesperia Agroquímica, 3 camadas mitológicas, 3 atos e 3 finais.
-- [x] `CHARACTERS.md` — teia de 12 personagens nomeados (escalonados em Fases 1–3) + 4 NPCs cotidianos do tecido urbano.
-- [x] `GAMEPLAY.md` — costura sistêmica: *Phármakon*, coleta/extração, síntese, 12 skills contaminadas, dedução manual, combate 1vN sem grid (Equipamentos + *Phármakon* + Carapaça/Exposição + Stamina + Mira FPS) e limiares `50% / 30%`.
-- [x] `ITEMS_AND_SYNTHESIS.md` — catálogo de dados (equipamentos, insumos cotidianos, espécimes, receitas e provas físicas).
-- [x] `LEVEL_DESIGN.md` — 6 distritos, regra de relógio/transição/descanso (Bar e Motel), corrupção por distrito, matriz 2×2 e integração do procedural do Ciclo 4.
-- [x] `ART_DIRECTION.md` e `REFERENCES.md` — estética oficial travada (**FPS 1ª pessoa + cenários low-poly pixel art + sprites billboard**), paletas hex e referências justificadas.
-- [x] `DIALOGUES/bar_local.md` — cena-piloto do Hub atualizada e alinhada.
+- [x] `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md` — contrato de **Portas Físicas Interativas (`InteractiveDoor3D`)**, fim da troca de sala por `Tab`, iluminação por bolsões + Lanterna na mão (`[F]`), *headbob*/passos/corte *yohaku*, e especificação 3D real das 4 salas-âncora (*Roslyn WA*, *The Brick Saloon*, *Northern State Hospital*, *Hoh Rain Forest*).
+- [x] `UI_UX_SPEC.md` — redesign completo: remoção de `Label3D` flutuante e barra de atalhos fixa, retículo central dinâmico (`16×16`), HUD minimalista anos 1980, **Caderno do Detetive unificado** (4 abas em papel pautado), diálogo noir com retrato, combate com viewmodels em 1º plano e overlay diegético do cadeado `84-07-TK`.
+- [x] `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md` — pacote mínimo fechado de **26 assets visuais** (9 texturas `128×128`, 7 billboards `256×256`, 4 retratos `128×128`, 4 viewmodels `256×256`, 2 bases UI) com **Style Lock Prefixes** e prompts prontos para o Gemini + lista de **12 áudios CC0**.
+- [x] `REFERENCES.md` atualizado com as 4 referências arquitetônicas reais + UI diegética (*Signalis* / *Silent Hill 2*).
+
+### Sugestão de Fatiamento para o PO (3 Frentes Sequenciais para a Demo MVP)
+1. **Frente Técnica A — Mapas Reais, Portas Físicas & Game Feel (Engenheiro):** implementar `InteractiveDoor3D` (substituindo `Tab` de debug), as 4 salas-âncora reais com iluminação em bolsões/mobília low-poly, Lanterna na mão (`[F]`), *headbob* e o puzzle diegético `84-07-TK` (`DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`).
+2. **Frente Técnica B — UI Unificada "Caderno do Detetive" & Retículo Dinâmico (Engenheiro):** eliminar `Label3D` flutuantes e barra fixa de debug; unificar os 4 modais no Caderno de 4 abas + HUD analógico + viewmodels 2D + diálogo com retrato (`UI_UX_SPEC.md`).
+3. **Frente de Assets — Pacote Fechado da Demo (`02_FINAL/`):** conforme o Diretor gerar/subir os 26 PNGs (via prompts do Gemini) e os 12 áudios CC0 no Drive, o chat Assets integra os slots no manifesto (`DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`).
 
 ---
 
-## 3. Ciclo Criativo 1 — Salas-Âncora do Ato 1, Diálogos Core & Playtest/L10N *(Concluído em 2026-12-09)*
-
-**Objetivo:** Entregar plantas completas em `docs/design/ROOMS/`, diálogos complementares da Fase 1, playtest mental do ritmo `Dia ↔ Noite` e catálogo de chaves/strings-base para desbloquear o **Ciclo 5 (`Issue #7`)**.
-
-### Entregues em `docs/design/`
-- [x] `ROOMS/rua_principal_hub.md` (`ashpine_main_street`) — Hub urbano, 4 fachadas cotidianas, trator abandonado, barricada/patrulha nos 4 estados.
-- [x] `ROOMS/bar_local.md` (`rusty_lantern_bar`) — Interior *Engawa*, balcão, Rádio AM, Telefone de Disco, Bancada 1 e Quarto de Descanso.
-- [x] `ROOMS/galpao_cooperativa.md` (`coop_archive_shed`) — *Yohaku* espacial, **solução documentada do puzzle `84-07-TK`** (`Fichas dos Desaparecidos`), `Barra de Ferro` e `Kit de Extração`.
-- [x] `ROOMS/trilha_encosta.md` (`hillside_trail`) — *Sandô* fúngico, arena natural sem grid do 1º Operário Mutante, foco exclusivo de `Flora Noturna` e Barreira de Miasma (`Filtro "Ramo de Ouro"`).
-- [x] `DIALOGUES/npc_cotidianos_hub.md` — falas curtas nos 4 estados (`day_normal`, `night_normal`, `day_corrupted`, `night_corrupted`) para Helen Park, Sam Delgado, Ruth Carter e Roy Dawson com chaves `dlg_*`.
-- [x] `DIALOGUES/radio_am_e_telefone.md` — boletins ao vivo de Nora Bell (alertas `WARNING` por distrito + entrevista de Emily) e 3 ligações com Capitão Frank Miller (`Omissão da Capital` + quarentena).
-- [x] `CYCLE5_PACING_AND_L10N.md` — Playtest Mental (Perfis Metódico e Afoito validando `0 blocos` intra-distrito, `+1 bloco` por transição/combate/sessão de bancada/ala procedural, descanso seletivo e estado `WARNING`) + especificação híbrida CSV (`TranslationServer`) / JSON (`locales/<lang>/narrative.json`) e tabela de 66 chaves-base (`pt-BR` + `en` + notas `fr`/`jp`/`es`).
-- [x] `LEVEL_DESIGN.md` (§2) atualizado com a calibração do Playtest Mental.
-
-### Handoff pronto para o PO / Engenheiro (`Issue #7` — Ciclo 5)
-1. **Relógio & Distritos:** Implementar `4 blocos/dia` (`MORNING`, `AFTERNOON`, `DUSK`, `LATE_NIGHT`), `0 blocos` intra-distrito, `+1 bloco` por transição inter-distrito / combate / sessão de bancada / ala procedural, descanso voluntário (Bar ou Quarto 4 do *Pinecrest Motel*) e estado independente por distrito (`NORMAL` → `WARNING` → `CORROMPIDA`).
-2. **Localização Híbrida (5 idiomas):** Usar a convenção de chaves CSV + JSON e o fallback fail-closed (`ativo → en → pt-BR → [MISSING:key]`) especificados em `docs/design/CYCLE5_PACING_AND_L10N.md` §§2–3.
-3. **Referência de cenas e dados do Ato 1:** IDs canônicos de salas (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail`), NPCs (`npc_helen_park`, `npc_sam_delgado`, `npc_ruth_carter`, `npc_roy_dawson`, `npc_nora_bell`, `npc_frank_miller`) e objetos/pistas já padronizados nos docs de `ROOMS/` e `DIALOGUES/`.
-
----
-
-## 4. Ciclo Criativo 2 — Ato 2, Zonas Procedurais & Revisão de Assets *(Planejado)*
+## 5. Ciclo Criativo 2 — Ato 2, Zonas Procedurais & Revisão de Assets *(Planejado)*
 
 - Definir o conjunto de **módulos de sala** e **regras de bioma** para o gerador procedural do Ciclo 4 (`systems/roguelike/`) nos distritos Corrompidos (Vale Agrícola, alas da Hesperia Agroquímica, Subsolo).
 - Documentar `ROOMS/` das salas-âncora dos Atos 2 e 3 (Apiários, Central Telefônica, Estação de Bombeamento, Casa de Emily, Núcleo da Cratera).
