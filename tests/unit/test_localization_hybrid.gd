@@ -168,3 +168,52 @@ func test_fail_closed_fallback_chain_and_acteon_sanity_variants() -> void:
 	assert_eq(interjs.size(), 1)
 	assert_true(bool((interjs[0] as Dictionary)["unreliable"]))
 	assert_string_contains(str((interjs[0] as Dictionary)["text"]), "cell")
+
+
+func test_repeated_load_all_no_duplication_and_transactional_corrupt_rejection() -> void:
+	# 1) Normalização consistente pt-BR/pt_BR e jp/ja.
+	assert_eq(LocalizationManager.to_godot_locale("pt-BR"), "pt_BR")
+	assert_eq(LocalizationManager.to_godot_locale("pt_BR"), "pt_BR")
+	assert_eq(LocalizationManager.to_godot_locale("jp"), "ja")
+	assert_eq(LocalizationManager.to_godot_locale("ja"), "ja")
+	assert_eq(_loc.tr_narrative_for_sanity("", 50), "[MISSING:]")
+
+	# 2) Recargas repetidas de load_all() não duplicam traduções registradas.
+	for _i: int in range(4):
+		var reload_res: Dictionary = _loc.load_all()
+		assert_true(bool(reload_res["ok"]))
+	assert_eq(_loc._registered_translations.size(), 5, "Recargas repetidas devem manter exatamente 5 objetos Translation.")
+
+	# 3) load_all() transacional: JSON com valor não-String falha SEM sobrescrever tabelas válidas nem TranslationServer.
+	var tmp_root: String = "user://gut_l10n_corrupt_test"
+	var dir: DirAccess = DirAccess.open("user://")
+	dir.make_dir_recursive("gut_l10n_corrupt_test")
+	for loc_code: String in LocalizationManager.SUPPORTED_LOCALES:
+		dir.make_dir_recursive("gut_l10n_corrupt_test/" + loc_code)
+		var f: FileAccess = FileAccess.open(tmp_root.path_join(loc_code).path_join("narrative.json"), FileAccess.WRITE)
+		if loc_code == "fr":
+			f.store_string('{"bad_num_val": 12345}')
+		else:
+			f.store_string('{"ok_key": "ok"}')
+		f.close()
+
+	var bad_csv_path: String = tmp_root.path_join("unclosed.csv")
+	var cf: FileAccess = FileAccess.open(bad_csv_path, FileAccess.WRITE)
+	cf.store_string('keys,pt-BR,en,fr,jp,es\nUI_TEST,"unclosed,en,fr,jp,es\n')
+	cf.close()
+	var csv_fail: Dictionary = _loc.load_ui_csv(bad_csv_path)
+	assert_false(bool(csv_fail["ok"]), "CSV com aspas não fechadas deve falhar fail-closed.")
+	assert_eq(csv_fail["error"], "MALFORMED_CSV_UNCLOSED_QUOTE")
+
+	var trans_fail: Dictionary = _loc.load_all(LocalizationManager.DEFAULT_CSV_PATH, tmp_root)
+	assert_false(bool(trans_fail["ok"]), "JSON narrativo com valor não-String deve falhar fail-closed.")
+	assert_eq(trans_fail["error"], "INVALID_NARRATIVE_VALUE:bad_num_val")
+	# Cache vivo deve permanecer preservado!
+	assert_eq(_loc.tr_ui("UI_HUD_SANITY"), "Sanidade")
+	assert_true(_loc.get_narrative_keys_for_locale("pt-BR").has("dlg_radio_night1_intro"))
+
+	# Limpeza de arquivos temporários.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(bad_csv_path))
+	for loc_code: String in LocalizationManager.SUPPORTED_LOCALES:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_root.path_join(loc_code).path_join("narrative.json")))
+

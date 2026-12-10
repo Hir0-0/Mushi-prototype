@@ -49,6 +49,16 @@ func _init(auto_load: bool = true) -> void:
 		load_all(DEFAULT_CSV_PATH, DEFAULT_NARRATIVE_DIR)
 
 
+func _notification(what: int) -> void:
+	# Causa raiz (fix): remove traduções diretamente no PREDELETE sem invocar método em self
+	# (em Godot 4.7 RefCounted com refcount 0 rejeita dispatch de método GDScript em PREDELETE).
+	if what == NOTIFICATION_PREDELETE:
+		for tr_obj: Translation in _registered_translations:
+			if tr_obj != null:
+				TranslationServer.remove_translation(tr_obj)
+		_registered_translations.clear()
+
+
 static func is_supported_locale(locale_code: String) -> bool:
 	return SUPPORTED_LOCALES.has(locale_code)
 
@@ -59,7 +69,11 @@ static func get_supported_locales() -> Array[String]:
 
 ## Converte o código canônico do projeto para o código padronizado aceito pelo TranslationServer.
 static func to_godot_locale(canonical_locale: String) -> String:
-	return str(GODOT_LOCALE_MAP.get(canonical_locale, "pt_BR"))
+	if GODOT_LOCALE_MAP.has(canonical_locale):
+		return str(GODOT_LOCALE_MAP[canonical_locale])
+	if canonical_locale == "pt_BR" or canonical_locale == "ja":
+		return canonical_locale
+	return "pt_BR"
 
 
 func get_locale() -> String:
@@ -70,19 +84,24 @@ func is_loaded() -> bool:
 	return _loaded
 
 
-## Carrega dinamicamente CSV de UI (registrando no TranslationServer) e os 5 JSONs narrativos.
+## Carrega dinamicamente CSV de UI (registrando no TranslationServer) e os 5 JSONs narrativos
+## de forma transacional (fail-closed sem mutar tabelas vivas nem TranslationServer em falha).
 func load_all(
 	csv_path: String = DEFAULT_CSV_PATH,
 	narrative_dir: String = DEFAULT_NARRATIVE_DIR
 ) -> Dictionary:
-	var csv_res: Dictionary = load_ui_csv(csv_path)
+	# Causa raiz (fix): valida CSV e os 5 JSONs antes de comitar qualquer mutação em cache/TranslationServer.
+	var csv_res: Dictionary = _parse_ui_csv_tables(csv_path)
 	if not bool(csv_res.get("ok", false)):
 		return csv_res
 
-	var json_res: Dictionary = load_narrative_jsons(narrative_dir)
+	var json_res: Dictionary = _parse_narrative_json_tables(narrative_dir)
 	if not bool(json_res.get("ok", false)):
 		return json_res
 
+	_ui_tables = csv_res["data"]["tables"] as Dictionary
+	_narrative_tables = json_res["data"]["tables"] as Dictionary
+	_register_ui_translations_in_server()
 	_loaded = true
 	_sync_translation_server_locale()
 	return _ok({
@@ -94,6 +113,26 @@ func load_all(
 
 ## Lê res://locales/ui_strings.csv, popula o cache interno e sincroniza com o TranslationServer.
 func load_ui_csv(csv_path: String = DEFAULT_CSV_PATH) -> Dictionary:
+	var parsed_res: Dictionary = _parse_ui_csv_tables(csv_path)
+	if not bool(parsed_res.get("ok", false)):
+		return parsed_res
+
+	_ui_tables = parsed_res["data"]["tables"] as Dictionary
+	_register_ui_translations_in_server()
+	return _ok({"rows_parsed": int(parsed_res["data"]["rows_parsed"])})
+
+
+## Lê e valida fail-closed res://locales/<lang>/narrative.json para os 5 idiomas suportados.
+func load_narrative_jsons(narrative_dir: String = DEFAULT_NARRATIVE_DIR) -> Dictionary:
+	var parsed_res: Dictionary = _parse_narrative_json_tables(narrative_dir)
+	if not bool(parsed_res.get("ok", false)):
+		return parsed_res
+
+	_narrative_tables = parsed_res["data"]["tables"] as Dictionary
+	return _ok({"locales_loaded": int(parsed_res["data"]["locales_loaded"])})
+
+
+func _parse_ui_csv_tables(csv_path: String) -> Dictionary:
 	if not FileAccess.file_exists(csv_path):
 		return _fail("MISSING_CSV_FILE:" + csv_path)
 
@@ -102,6 +141,9 @@ func load_ui_csv(csv_path: String = DEFAULT_CSV_PATH) -> Dictionary:
 		return _fail("CANNOT_OPEN_CSV_FILE:" + csv_path)
 	var raw_text: String = file.get_as_text()
 	file.close()
+
+	if _has_unclosed_csv_quote(raw_text):
+		return _fail("MALFORMED_CSV_UNCLOSED_QUOTE")
 
 	var rows: Array = parse_csv_text(raw_text)
 	if rows.is_empty():
@@ -139,13 +181,10 @@ func load_ui_csv(csv_path: String = DEFAULT_CSV_PATH) -> Dictionary:
 			if not val.is_empty():
 				(parsed_tables[loc_code] as Dictionary)[key] = val
 
-	_ui_tables = parsed_tables
-	_register_ui_translations_in_server()
-	return _ok({"rows_parsed": rows.size() - 1})
+	return _ok({"tables": parsed_tables, "rows_parsed": rows.size() - 1})
 
 
-## Lê e valida fail-closed res://locales/<lang>/narrative.json para os 5 idiomas suportados.
-func load_narrative_jsons(narrative_dir: String = DEFAULT_NARRATIVE_DIR) -> Dictionary:
+func _parse_narrative_json_tables(narrative_dir: String) -> Dictionary:
 	var parsed_tables: Dictionary = {}
 	for loc: String in SUPPORTED_LOCALES:
 		var path: String = narrative_dir.path_join(loc).path_join("narrative.json")
@@ -175,8 +214,27 @@ func load_narrative_jsons(narrative_dir: String = DEFAULT_NARRATIVE_DIR) -> Dict
 				clean_table[k_var as String] = v_str
 		parsed_tables[loc] = clean_table
 
-	_narrative_tables = parsed_tables
-	return _ok({"locales_loaded": SUPPORTED_LOCALES.size()})
+	return _ok({"tables": parsed_tables, "locales_loaded": SUPPORTED_LOCALES.size()})
+
+
+static func _has_unclosed_csv_quote(text: String) -> bool:
+	var in_quotes: bool = false
+	var idx: int = 0
+	var length: int = text.length()
+	if length > 0 and text.unicode_at(0) == 0xFEFF:
+		idx = 1
+	while idx < length:
+		var ch: String = text.substr(idx, 1)
+		if in_quotes:
+			if ch == '"':
+				if idx + 1 < length and text.substr(idx + 1, 1) == '"':
+					idx += 2
+					continue
+				in_quotes = false
+		elif ch == '"':
+			in_quotes = true
+		idx += 1
+	return in_quotes
 
 
 ## Troca o idioma ativo em tempo real (aceita apenas os 5 códigos canônicos) e atualiza TranslationServer.
@@ -208,6 +266,8 @@ func tr_narrative_for_sanity(
 	sanity: int,
 	max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY
 ) -> String:
+	if base_key.is_empty():
+		return "[MISSING:]"
 	var suffix: String = "_acteon" if SanityRules.are_skills_unreliable(sanity, max_sanity) else "_lucid"
 	var variant_key: String = base_key + suffix
 	var resolved: String = _resolve_from_tables(_narrative_tables, variant_key)
