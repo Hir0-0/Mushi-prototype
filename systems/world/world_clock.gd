@@ -53,29 +53,16 @@ func get_night_cycles_elapsed() -> int:
 	return _night_cycles_elapsed
 
 
-## Avança o relógio exatamente N blocos (0 é no-op seguro; negativos falham fail-closed).
+## Avança o relógio exatamente N blocos (valores <= 0 falham fail-closed).
 func advance_blocks(count: int, reason: String = "") -> Dictionary:
-	if count < 0:
-		return {"ok": false, "error": "NEGATIVE_BLOCK_DELTA", "data": null}
+	# Causa raiz (fix): advance_blocks(<= 0) deve falhar explicitamente (fail-closed) sem mutar nem emitir sinais.
+	if count <= 0:
+		return {"ok": false, "error": "INVALID_BLOCK_DELTA", "data": null}
 
 	var prev_day: int = _day_number
 	var prev_block: int = _current_block
 	var prev_period: int = get_period()
 	var prev_nights: int = _night_cycles_elapsed
-
-	if count == 0:
-		return {
-			"ok": true,
-			"error": "",
-			"data": {
-				"blocks_advanced": 0,
-				"reason": reason,
-				"period_changed": false,
-				"day_rolled_over": false,
-				"night_cycles_completed": 0,
-				"snapshot": to_dict(),
-			},
-		}
 
 	var total_index: int = _current_block + count
 	var day_increments: int = int(floor(float(total_index) / float(WorldTypes.BLOCKS_PER_DAY)))

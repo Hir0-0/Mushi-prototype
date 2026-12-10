@@ -81,11 +81,17 @@ func get_active_visual_profile() -> Dictionary:
 
 ## Ação de custo 0 blocos (mover-se no mesmo distrito, ler pista, dedução, diálogo).
 func record_minor_action(reason: String = "minor_action") -> Dictionary:
-	var res: Dictionary = _clock.advance_blocks(0, reason)
 	return _ok({
 		"blocks_advanced": 0,
 		"reason": reason,
-		"clock": res["data"],
+		"clock": {
+			"blocks_advanced": 0,
+			"reason": reason,
+			"period_changed": false,
+			"day_rolled_over": false,
+			"night_cycles_completed": 0,
+			"snapshot": _clock.to_dict(),
+		},
 		"snapshot": get_snapshot(),
 	})
 
@@ -144,7 +150,13 @@ func on_procedural_wing_explored(district_id: String = "") -> Dictionary:
 	if not WorldTypes.is_valid_district_id(target_id):
 		return _fail("UNKNOWN_DISTRICT_ID:" + target_id)
 
+	# Causa raiz (fix): entrar na ala procedural de outro distrito (ex.: Distrito 6) deve sincronizar
+	# o distrito ativo para que WorldAtmosphereApplier aplique o quadrante CORRUPTED correto.
+	var prev_district: String = _active_district_id
+	_active_district_id = target_id
 	var clock_res: Dictionary = _advance_time_and_process_waves(1, "procedural_wing:" + target_id)
+	if prev_district != _active_district_id:
+		district_changed.emit(prev_district, _active_district_id)
 	var snap: Dictionary = get_snapshot()
 	world_state_changed.emit(snap)
 	return _ok({
@@ -158,12 +170,18 @@ func on_procedural_wing_explored(district_id: String = "") -> Dictionary:
 ## Descanso Voluntário no Hub (Bar Local ou Pinecrest Motel):
 ## - Pula para a próxima virada de período (Dia -> DUSK; Noite -> MORNING).
 ## - Recupera 100% Stamina, +30 HP e estabiliza erosão leve de Sanidade.
-## - Avança pressão de corrupção se houver distritos em WARNING após fechar ciclo noturno.
+## - Se Distrito 1 estiver CORRUPTED, o Bar fecha (BAR_CLOSED_HUB_CORRUPTED) e o Motel segue disponível.
 func rest_at_hub(location_id: String, player_stats: PlayerStats) -> Dictionary:
 	if location_id != WorldTypes.REST_LOCATION_BAR and location_id != WorldTypes.REST_LOCATION_MOTEL:
 		return _fail("INVALID_REST_LOCATION:" + location_id)
 	if player_stats == null:
 		return _fail("NULL_PLAYER_STATS")
+	# Causa raiz (fix): LEVEL_DESIGN.md §2.1 — Bar fecha se o Hub (district_1) corromper; Motel permanece aberto.
+	if (
+		location_id == WorldTypes.REST_LOCATION_BAR
+		and get_district_state(WorldTypes.HUB_DISTRICT_ID) == WorldTypes.DistrictState.CORRUPTED
+	):
+		return _fail("BAR_CLOSED_HUB_CORRUPTED")
 
 	var rest_res: Dictionary = _clock.rest_until_next_period("rest:" + location_id)
 	if not bool(rest_res.get("ok", false)):

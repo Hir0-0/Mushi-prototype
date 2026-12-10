@@ -152,3 +152,49 @@ func test_visual_matrix_2x2_matches_art_direction_palettes_and_fog_distances() -
 	assert_eq(night_corr["quadrant_id"], "night_corrupted")
 	assert_almost_eq(float(night_corr["fog_depth_end"]), 6.0, 0.01)
 	assert_eq(night_corr["fog_color"], Color("#2B4F38"))
+
+
+func test_clock_advance_blocks_non_positive_and_bar_closed_when_hub_corrupted() -> void:
+	# 1) WorldClock.advance_blocks(0) e negativo devem falhar fail-closed sem mutar nem emitir sinais.
+	var clock: WorldClock = WorldClock.new(1, WorldTypes.TimeBlock.DUSK, 0)
+	watch_signals(clock)
+	var zero_res: Dictionary = clock.advance_blocks(0, "invalid_zero")
+	assert_false(bool(zero_res["ok"]), "advance_blocks(0) deve falhar fail-closed.")
+	assert_eq(zero_res["error"], "INVALID_BLOCK_DELTA")
+
+	var neg_res: Dictionary = clock.advance_blocks(-2, "invalid_neg")
+	assert_false(bool(neg_res["ok"]), "advance_blocks(< 0) deve falhar fail-closed.")
+	assert_eq(neg_res["error"], "INVALID_BLOCK_DELTA")
+	assert_eq(clock.get_block(), WorldTypes.TimeBlock.DUSK)
+	assert_signal_not_emitted(clock, "time_changed")
+
+	# 2) No Ato 2, se district_1 passa por WARNING + 1 ciclo noturno -> CORRUPTED:
+	# Bar fecha (BAR_CLOSED_HUB_CORRUPTED) e Motel permanece disponível.
+	var world: WorldStateManager = WorldStateManager.new(1, WorldTypes.TimeBlock.DUSK, 2)
+	var stats: PlayerStats = PlayerStats.new()
+	stats.set_hp(50)
+	stats.set_stamina(20)
+	assert_true(bool(world.trigger_district_warning("district_1")["ok"]))
+	assert_eq(world.get_district_state("district_1"), WorldTypes.DistrictState.WARNING)
+	# Ainda no mesmo ciclo noturno -> promoção prematura bloqueada.
+	assert_eq(world.promote_district_to_corrupted("district_1")["error"], "WARNING_GRACE_NIGHT_REQUIRED")
+	# Completa 1 ciclo noturno descansando no Motel -> district_1 vira CORRUPTED.
+	assert_true(bool(world.rest_at_hub(WorldTypes.REST_LOCATION_MOTEL, stats)["ok"]))
+	assert_eq(world.get_district_state("district_1"), WorldTypes.DistrictState.CORRUPTED)
+
+	# Agora o Bar deve recusar descanso sem avançar o relógio nem curar.
+	stats.set_hp(40)
+	stats.set_stamina(10)
+	var block_before: int = world.get_clock().get_block()
+	var bar_fail: Dictionary = world.rest_at_hub(WorldTypes.REST_LOCATION_BAR, stats)
+	assert_false(bool(bar_fail["ok"]), "Bar deve fechar quando district_1 estiver CORRUPTED.")
+	assert_eq(bar_fail["error"], "BAR_CLOSED_HUB_CORRUPTED")
+	assert_eq(world.get_clock().get_block(), block_before)
+	assert_eq(stats.hp, 40)
+
+	# Motel continua disponível permanentemente (LEVEL_DESIGN.md §2.1).
+	var motel_ok: Dictionary = world.rest_at_hub(WorldTypes.REST_LOCATION_MOTEL, stats)
+	assert_true(bool(motel_ok["ok"]), "Pinecrest Motel deve continuar disponível mesmo com Hub CORRUPTED.")
+	assert_eq(stats.stamina, stats.max_stamina)
+	assert_eq(stats.hp, 70)
+

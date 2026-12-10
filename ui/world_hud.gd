@@ -259,7 +259,17 @@ func update_world_view(snapshot: Dictionary, loc: LocalizationManager) -> void:
 		var btn: Button = _locale_buttons[code] as Button
 		btn.text = ("[%s]" % code) if code == active_loc else code
 
-	_rebuild_districts_list(snapshot.get("districts", []) as Array, loc)
+	var districts_arr: Array = snapshot.get("districts", []) as Array
+	var hub_corrupted: bool = false
+	for item: Variant in districts_arr:
+		if item is Dictionary and str((item as Dictionary).get("district_id", "")) == WorldTypes.HUB_DISTRICT_ID:
+			hub_corrupted = int((item as Dictionary).get("state", WorldTypes.DistrictState.NORMAL)) == WorldTypes.DistrictState.CORRUPTED
+			break
+	# Causa raiz (fix): quando district_1 entra em CORRUPTED, o Bar fecha e apenas o Motel segue disponível.
+	_rest_bar_btn.disabled = hub_corrupted
+	_rest_motel_btn.disabled = false
+
+	_rebuild_districts_list(districts_arr, loc)
 
 
 func get_displayed_state() -> Dictionary:
@@ -284,7 +294,10 @@ func press_locale_button(locale_code: String) -> bool:
 	ensure_ui_built()
 	if not _world_panel.visible or not _locale_buttons.has(locale_code):
 		return false
-	(_locale_buttons[locale_code] as Button).pressed.emit()
+	var btn: Button = _locale_buttons[locale_code] as Button
+	if btn.disabled:
+		return false
+	btn.pressed.emit()
 	return true
 
 
@@ -315,9 +328,13 @@ func press_rest_button(location_id: String) -> bool:
 	if not _world_panel.visible:
 		return false
 	if location_id == WorldTypes.REST_LOCATION_BAR:
+		if _rest_bar_btn.disabled:
+			return false
 		_rest_bar_btn.pressed.emit()
 		return true
 	if location_id == WorldTypes.REST_LOCATION_MOTEL:
+		if _rest_motel_btn.disabled:
+			return false
 		_rest_motel_btn.pressed.emit()
 		return true
 	return false
@@ -325,7 +342,7 @@ func press_rest_button(location_id: String) -> bool:
 
 func press_synthesis_session_button() -> bool:
 	ensure_ui_built()
-	if not _world_panel.visible:
+	if not _world_panel.visible or _synthesis_btn.disabled:
 		return false
 	_synthesis_btn.pressed.emit()
 	return true
