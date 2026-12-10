@@ -15,16 +15,25 @@ const DEFAULT_BOX_SIZE: Vector3 = Vector3(0.7, 0.7, 0.7)
 
 var investigable_id: String = ""
 var display_name: String = ""
-var interaction_kind: String = "clue" # "clue" ou "dialogue"
+var interaction_kind: String = "clue" # "clue", "dialogue", "loot", "action" ou "pickup"
 var clue_id: String = ""
 var passive_skill_id: String = ""
 var passive_difficulty: int = 8
 var passive_note: String = ""
 var object_color: Color = Color(0.24, 0.62, 0.72)
 var object_size: Vector3 = DEFAULT_BOX_SIZE
+var show_floating_label: bool = true
+var billboard_texture_path: String = ""
+var billboard_height: float = 1.75
+var dialogue_id: String = ""
+var custom_action: String = ""
+var pickup_item_id: String = ""
+var pickup_quantity: int = 1
+var hide_visual_mesh: bool = false
 
 var _hitbox: StaticBody3D = null
 var _mesh_instance: MeshInstance3D = null
+var _sprite_3d: Sprite3D = null
 var _label_3d: Label3D = null
 var _rig_built: bool = false
 var _interaction_enabled: bool = true
@@ -44,6 +53,14 @@ func configure(config: Dictionary) -> void:
 	passive_skill_id = str(config.get("passive_skill_id", ""))
 	passive_difficulty = int(config.get("passive_difficulty", 8))
 	passive_note = str(config.get("passive_note", ""))
+	show_floating_label = bool(config.get("show_floating_label", true))
+	billboard_texture_path = str(config.get("billboard_texture_path", ""))
+	billboard_height = float(config.get("billboard_height", 1.75))
+	dialogue_id = str(config.get("dialogue_id", ""))
+	custom_action = str(config.get("custom_action", ""))
+	pickup_item_id = str(config.get("pickup_item_id", ""))
+	pickup_quantity = int(config.get("pickup_quantity", 1))
+	hide_visual_mesh = bool(config.get("hide_visual_mesh", false))
 	if config.has("color") and config["color"] is Color:
 		object_color = config["color"] as Color
 	if config.has("size") and config["size"] is Vector3:
@@ -82,13 +99,8 @@ func ensure_rig_built() -> void:
 	_mesh_instance.position = Vector3(0.0, object_size.y * 0.5, 0.0)
 	_hitbox.add_child(_mesh_instance)
 
-	_label_3d = Label3D.new()
-	_label_3d.name = "InvestigableLabel3D"
-	_label_3d.position = Vector3(0.0, object_size.y + 0.35, 0.0)
-	_label_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label_3d.font_size = 24
-	_label_3d.outline_size = 6
-	add_child(_label_3d)
+	if show_floating_label:
+		_create_label_3d()
 
 	_rig_built = true
 	_apply_visual_properties()
@@ -106,6 +118,23 @@ func get_world_center() -> Vector3:
 	return global_position + Vector3(0.0, object_size.y * 0.5, 0.0)
 
 
+## Retorna o Sprite3D billboard quando configurado (útil para inspeção nos testes GUT).
+func get_billboard_sprite() -> Sprite3D:
+	return _sprite_3d
+
+
+func _create_label_3d() -> void:
+	if _label_3d != null and is_instance_valid(_label_3d):
+		return
+	_label_3d = Label3D.new()
+	_label_3d.name = "InvestigableLabel3D"
+	_label_3d.position = Vector3(0.0, object_size.y + 0.35, 0.0)
+	_label_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label_3d.font_size = 24
+	_label_3d.outline_size = 6
+	add_child(_label_3d)
+
+
 func _apply_visual_properties() -> void:
 	if not _rig_built:
 		return
@@ -115,17 +144,41 @@ func _apply_visual_properties() -> void:
 		(col_node.shape as BoxShape3D).size = object_size
 		col_node.position = Vector3(0.0, object_size.y * 0.5, 0.0)
 
-	if _mesh_instance != null and _mesh_instance.mesh is BoxMesh:
-		(_mesh_instance.mesh as BoxMesh).size = object_size
-		_mesh_instance.position = Vector3(0.0, object_size.y * 0.5, 0.0)
-		var mat: StandardMaterial3D = StandardMaterial3D.new()
-		mat.albedo_color = object_color
-		mat.roughness = 0.6
-		mat.emission_enabled = true
-		mat.emission = object_color * 0.25
-		_mesh_instance.material_override = mat
+	# Suporte a sprite billboard real 2.5D com TEXTURE_FILTER_NEAREST (Demo MVP — Frente A).
+	var tex: Texture2D = DemoRoomAssets.load_texture(billboard_texture_path) if not billboard_texture_path.is_empty() else null
+	if tex != null:
+		if _sprite_3d == null or not is_instance_valid(_sprite_3d):
+			_sprite_3d = Sprite3D.new()
+			_sprite_3d.name = "InvestigableSprite3D"
+			add_child(_sprite_3d)
+		_sprite_3d.texture = tex
+		_sprite_3d.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_sprite_3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_sprite_3d.shaded = true
+		_sprite_3d.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		var tex_h: float = maxf(1.0, float(tex.get_height()))
+		_sprite_3d.pixel_size = billboard_height / tex_h
+		_sprite_3d.position = Vector3(0.0, billboard_height * 0.5, 0.0)
+		_sprite_3d.visible = true
+		if _mesh_instance != null:
+			_mesh_instance.visible = false
+	else:
+		if _sprite_3d != null and is_instance_valid(_sprite_3d):
+			_sprite_3d.visible = false
+		if _mesh_instance != null and _mesh_instance.mesh is BoxMesh:
+			_mesh_instance.visible = not hide_visual_mesh
+			(_mesh_instance.mesh as BoxMesh).size = object_size
+			_mesh_instance.position = Vector3(0.0, object_size.y * 0.5, 0.0)
+			var mat: StandardMaterial3D = StandardMaterial3D.new()
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			mat.albedo_color = object_color
+			mat.roughness = 0.65
+			mat.emission_enabled = true
+			mat.emission = object_color * 0.25
+			_mesh_instance.material_override = mat
 
-	if _label_3d != null:
+	if show_floating_label:
+		_create_label_3d()
 		_label_3d.position = Vector3(0.0, object_size.y + 0.35, 0.0)
 		# Causa raiz (fix): baús com interaction_kind == "loot" caíam no fallback "[PISTA] ".
 		var prefix: String = "[PISTA] "
@@ -134,6 +187,10 @@ func _apply_visual_properties() -> void:
 		elif interaction_kind == "loot":
 			prefix = "[LOOT] "
 		_label_3d.text = prefix + display_name
+	elif _label_3d != null and is_instance_valid(_label_3d):
+		remove_child(_label_3d)
+		_label_3d.queue_free()
+		_label_3d = null
 
 
 func _sync_state() -> void:

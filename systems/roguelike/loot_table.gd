@@ -197,6 +197,70 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 		"usable_in_combat": false,
 	}))
 
+	# --- Itens-chave e equipamentos do Ato 1 (Demo MVP — Frente A, Issue #9) ---
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "emily_letter",
+		"display_name": "Carta Amassada de Emily",
+		"description": "Bilhete de Emily Vance pedindo ajuda em Ashpine; menciona os caminhões da Hesperia.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "coop_keys",
+		"display_name": "Chaves da Cooperativa - Arquivo",
+		"description": "Molho de chaves entregue discretamente por Clara no The Rusty Lantern. Abre o Portão Norte.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "missing_persons_files",
+		"display_name": "Fichas dos Desaparecidos",
+		"description": "Pastas trancadas no armário 84-07-TK listando dezenas de moradores de Ashpine — incluindo um Kowalski.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "rural_map",
+		"display_name": "Mapa Rural de Ashpine",
+		"description": "Mapa rasgado do arquivo da Cooperativa marcando a passagem Leste até a Trilha da Encosta (Distrito 4).",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "revolver_38",
+		"display_name": "Revólver .38 do John",
+		"description": "Arma de serviço guardada no porta-luvas do Sedan. Equipamento balístico primário em combate FPS.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "crowbar",
+		"display_name": "Barra de Ferro",
+		"description": "Alavanca pesada encontrada no Galpão da Cooperativa. Quebra postura e carapaça contundente.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "extraction_kit",
+		"display_name": "Kit de Extração",
+		"description": "Seringa de vidro e frascos lacrados da Cooperativa para extração ativa de espécimes em alvo atordoado.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
 	# Receitas Phármakon oficiais + receitas retrocompatíveis do Ciclo 4.
 	inventory.register_combine_recipe({
 		"recipe_id": "craft_corrosive_serum",

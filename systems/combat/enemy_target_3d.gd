@@ -22,6 +22,7 @@ var _body_hitbox: StaticBody3D = null
 var _weak_point_hitbox: StaticBody3D = null
 var _body_material: StandardMaterial3D = null
 var _hp_label_3d: Label3D = null
+var _billboard_sprite: Sprite3D = null
 var _rig_built: bool = false
 
 
@@ -42,6 +43,44 @@ func bind_enemy(enemy: CombatEnemy, custom_body_color: Color = Color(0.28, 0.38,
 		_body_material.albedo_color = body_color
 	_apply_metadata()
 	sync_from_enemy()
+
+
+## Configura visualização 2.5D billboard (ex.: spr_enemy_worker_stage3.png) com TEXTURE_FILTER_NEAREST,
+## preservando intactas as hitboxes BodyHitbox e WeakPointHitbox na camada 1.
+func configure_billboard(texture_path: String, sprite_height: float = 1.95, hide_label: bool = true) -> void:
+	ensure_rig_built()
+	var tex: Texture2D = DemoRoomAssets.load_texture(texture_path)
+	if tex != null:
+		if _billboard_sprite == null or not is_instance_valid(_billboard_sprite):
+			_billboard_sprite = Sprite3D.new()
+			_billboard_sprite.name = "EnemyBillboardSprite3D"
+			add_child(_billboard_sprite)
+		_billboard_sprite.texture = tex
+		_billboard_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_billboard_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_billboard_sprite.shaded = true
+		_billboard_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		var tex_h: float = maxf(1.0, float(tex.get_height()))
+		_billboard_sprite.pixel_size = sprite_height / tex_h
+		_billboard_sprite.position = Vector3(0.0, sprite_height * 0.5, 0.0)
+		_billboard_sprite.visible = true
+
+		# Oculta as caixas visuais placeholder mantendo os CollisionShape3D ativos para FpsAimCaster.
+		var body_mesh: Node = _body_hitbox.get_node_or_null("BodyHitbox_Mesh")
+		if body_mesh is Node3D:
+			(body_mesh as Node3D).visible = false
+		var weak_mesh: Node = _weak_point_hitbox.get_node_or_null("WeakPointHitbox_Mesh")
+		if weak_mesh is Node3D:
+			(weak_mesh as Node3D).visible = false
+
+	if hide_label and _hp_label_3d != null and is_instance_valid(_hp_label_3d):
+		remove_child(_hp_label_3d)
+		_hp_label_3d.queue_free()
+		_hp_label_3d = null
+
+
+func get_billboard_sprite() -> Sprite3D:
+	return _billboard_sprite
 
 
 ## Constrói malhas e hitboxes via código (idempotente).
@@ -103,7 +142,8 @@ func sync_from_enemy() -> void:
 		_body_hitbox.collision_mask = 0
 		_weak_point_hitbox.collision_layer = 0
 		_weak_point_hitbox.collision_mask = 0
-		_hp_label_3d.text = ""
+		if _hp_label_3d != null and is_instance_valid(_hp_label_3d):
+			_hp_label_3d.text = ""
 		return
 
 	var alive: bool = _enemy_data.is_alive()
@@ -114,11 +154,12 @@ func sync_from_enemy() -> void:
 	_weak_point_hitbox.collision_layer = layer_bits
 	_weak_point_hitbox.collision_mask = layer_bits
 
-	_hp_label_3d.text = "%s\nHP: %d / %d" % [
-		_enemy_data.display_name,
-		_enemy_data.hp,
-		_enemy_data.max_hp,
-	]
+	if _hp_label_3d != null and is_instance_valid(_hp_label_3d):
+		_hp_label_3d.text = "%s\nHP: %d / %d" % [
+			_enemy_data.display_name,
+			_enemy_data.hp,
+			_enemy_data.max_hp,
+		]
 
 
 ## Retorna a posição global do centro do corpo (útil para testes determinísticos de mira).

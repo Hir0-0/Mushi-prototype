@@ -61,6 +61,24 @@ static func cast_ray(
 		return _empty_result()
 
 	var collider: Object = collider_variant as Object
+	var hit_pos: Vector3 = hit.get("position", origin) as Vector3
+	var dist: float = origin.distance_to(hit_pos)
+
+	# Suporte aditivo a InteractiveDoor3D (Demo MVP — Frente A, Issue #9).
+	if collider.has_meta("door_id"):
+		var d_id: String = str(collider.get_meta("door_id", ""))
+		if not d_id.is_empty():
+			return {
+				"hit": true,
+				"investigable_id": "",
+				"door_id": d_id,
+				"door_state": int(collider.get_meta("door_state", 0)),
+				"display_name": str(collider.get_meta("display_name", d_id)),
+				"interaction_kind": "door",
+				"clue_id": "",
+				"distance": dist,
+			}
+
 	if not collider.has_meta("investigable_id"):
 		return _empty_result()
 
@@ -68,14 +86,15 @@ static func cast_ray(
 	if inv_id.is_empty():
 		return _empty_result()
 
-	var hit_pos: Vector3 = hit.get("position", origin) as Vector3
 	return {
 		"hit": true,
 		"investigable_id": inv_id,
+		"door_id": "",
+		"door_state": -1,
 		"display_name": str(collider.get_meta("display_name", inv_id)),
 		"interaction_kind": str(collider.get_meta("interaction_kind", "clue")),
 		"clue_id": str(collider.get_meta("clue_id", "")),
-		"distance": origin.distance_to(hit_pos),
+		"distance": dist,
 	}
 
 
@@ -83,6 +102,8 @@ static func _empty_result() -> Dictionary:
 	return {
 		"hit": false,
 		"investigable_id": "",
+		"door_id": "",
+		"door_state": -1,
 		"display_name": "",
 		"interaction_kind": "",
 		"clue_id": "",

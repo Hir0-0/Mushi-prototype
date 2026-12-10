@@ -13,6 +13,7 @@ var _main: MainScene = null
 
 func before_each() -> void:
 	_main = MainScene.new()
+	_main.initial_scene_id = MainScene.SCENE_TEST_ROOM
 	add_child_autofree(_main)
 	_main.save_manager = SaveManager.new(TEST_SAVE_DIR, 3)
 	_clean_saves()

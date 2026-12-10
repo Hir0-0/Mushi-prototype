@@ -218,7 +218,15 @@ func update_interaction_prompt(cast_result: Dictionary) -> void:
 		return
 
 	var kind: String = str(cast_result.get("interaction_kind", "clue"))
-	var verb: String = "Conversar com" if kind == "dialogue" else "Examinar"
+	var verb: String = "Examinar"
+	if kind == "dialogue":
+		verb = "Conversar com"
+	elif kind == "door":
+		verb = "Abrir / Interagir"
+	elif kind == "pickup":
+		verb = "Pegar"
+	elif kind == "action":
+		verb = "Usar"
 	_prompt_button.text = "[E] %s: %s" % [verb, str(cast_result.get("display_name", "Objeto"))]
 	_prompt_button.visible = true
 

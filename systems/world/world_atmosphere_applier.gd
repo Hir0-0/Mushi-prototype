@@ -28,7 +28,10 @@ static func apply_to_room(room_node: Node, visual_profile: Dictionary) -> Dictio
 	env.background_color = visual_profile.get("background_color", Color("#4B5259")) as Color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = visual_profile.get("ambient_color", Color("#787E82")) as Color
-	env.ambient_light_energy = float(visual_profile.get("ambient_energy", 0.85))
+	if room_node.has_meta("ambient_energy_override"):
+		env.ambient_light_energy = float(room_node.get_meta("ambient_energy_override"))
+	else:
+		env.ambient_light_energy = float(visual_profile.get("ambient_energy", 0.85))
 
 	# Distance fog retrô (gl_compatibility): ~18m Dia/Normal, ~10m Noite/Normal e Dia/Corrompida, ~6m Noite/Corrompida.
 	env.fog_enabled = true
@@ -44,17 +47,32 @@ static func apply_to_room(room_node: Node, visual_profile: Dictionary) -> Dictio
 		room_light.light_color = visual_profile.get("light_color", Color("#E4E8EA")) as Color
 		room_light.light_energy = float(visual_profile.get("light_energy", 1.5))
 
-	room_node.set_meta("visual_quadrant", str(visual_profile.get("quadrant_id", "day_normal")))
+	var quadrant_id: String = str(visual_profile.get("quadrant_id", "day_normal"))
+	_update_bioluminescent_flora(room_node, quadrant_id != "day_normal")
+
+	room_node.set_meta("visual_quadrant", quadrant_id)
 	room_node.set_meta("fog_depth_end", env.fog_depth_end)
 
 	return {
 		"ok": true,
 		"error": "",
-		"quadrant_id": str(visual_profile.get("quadrant_id", "day_normal")),
+		"quadrant_id": quadrant_id,
 		"fog_depth_end": env.fog_depth_end,
 		"fog_color": env.fog_light_color,
 		"world_env_count": count_world_environments(room_node),
 	}
+
+
+static func _update_bioluminescent_flora(room_node: Node, glowing: bool) -> void:
+	for child: Node in room_node.find_children("*", "Node3D", true, false):
+		if not child.has_meta("night_biolum_flora"):
+			continue
+		for mesh_node: Node in child.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = mesh_node as MeshInstance3D
+			if mi != null and mi.material_override is StandardMaterial3D:
+				var mat: StandardMaterial3D = mi.material_override as StandardMaterial3D
+				mat.emission_enabled = glowing
+				mat.emission_energy_multiplier = 1.15 if glowing else 0.0
 
 
 ## Conta quantos WorldEnvironment existem sob a sala (deve ser sempre <= 1).

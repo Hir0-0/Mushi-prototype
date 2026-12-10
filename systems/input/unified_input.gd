@@ -33,6 +33,9 @@ signal map_toggle_pressed
 # Sinal aditivo do Ciclo 5 (painel de Estados do Mundo, Relógio e Idioma).
 signal world_panel_toggle_pressed
 
+# Sinal aditivo da Demo MVP Frente A (lanterna tátil na mão [F]).
+signal flashlight_toggle_pressed
+
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
 const ACTION_MOVE_LEFT: StringName = &"move_left"
@@ -113,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		quick_load_pressed.emit()
 		return
 
-	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3), inventário/mapa (Ciclo 4) e quick-load F6
+	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3), inventário/mapa (Ciclo 4), F6 e lanterna [F]
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
@@ -121,6 +124,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_F6:
 					# Causa raiz (fix): no Godot 4.7 com Game Embedding ativo, F9 é interceptado pelo editor (Pause/Suspend).
 					quick_load_pressed.emit()
+				KEY_F:
+					flashlight_toggle_pressed.emit()
 				KEY_C:
 					combat_toggle_pressed.emit()
 				KEY_J:

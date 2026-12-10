@@ -210,6 +210,25 @@ flowchart TD
 - `WorldHUD`: segunda linha topo-direito (`offset_top = 56.0`, zero colisão com `GameHUD`), todos os botões com `FOCUS_NONE`, seletor de idioma em tempo real, gestão dos 6 distritos, descanso no Hub e visor da Rádio AM 91.4.
 - `SaveSchemaMigrator`: pipeline fail-closed `v1 → v2 → v3 → v4` (`TARGET_SCHEMA_VERSION = 4`), persistindo `locale` e `world_state` com quick-load v4 transacional em `scenes/main.gd`.
 
+### Demo MVP — Frente A (4 Salas-Âncora Reais, `InteractiveDoor3D`, Game Feel & Fluxo Ato 1 — Issue `#9`)
+
+#### `InteractiveDoor3D` (`systems/world/interactive_door_3d.gd`) & `TransitionFadeOverlay` (`ui/transition_fade_overlay.gd`)
+- **Anatomia 3D**: batente recuado (`0.25m × 1.3m × 2.3m`), folha central usando `env_door_wood_analog.png` / `env_door_metal_coop.png` com `BaseMaterial3D.TEXTURE_FILTER_NEAREST`, maçaneta metálica, arandela âmbar opcional e zero `Label3D` flutuantes.
+- **Estados (`DoorState`)**: `OPEN_INTRA` (`0 blocos`, fade *yohaku* `0.35s`), `OPEN_INTER` (`+1 bloco`, fade *yohaku* `0.45s`), `LOCKED_KEY` (auto-destranca se possuir `required_key_id`), `LOCKED_MIASMA` (`-5 Sanidade` + recuo físico seguro via `move_and_slide()`), `LOCKED_CLOSED` (e suporte a `day_only_shop` / `rest_motel`).
+- **Isolamento físico**: colisão em camada `2` (`InteractionCaster` estendido aditivamente com `door_id`/`door_state`), desativada automaticamente durante combate (`PLAYER_TURN`/`ENEMY_TURN`/`VICTORY`/`DEFEAT`) e bloqueada com qualquer modal/diálogo aberto.
+
+#### 4 Salas-Âncora Reais (`levels/demo_rooms/`)
+- `DemoRoomAssets`: carregador centralizado dos 11 PNGs de ambiente e 5 sprites billboard de `res://assets/final/` sempre com `TEXTURE_FILTER_NEAREST`, folhagens X-plane `ALPHA_SCISSOR` e iluminação exclusiva por bolsões `SpotLight3D` âmbar + `AmbientLight` baixa (`0.18–0.24`, zero `OmniLight3D` branca central, zero `Label3D`, 1 `WorldEnvironment`).
+- `MainStreetBuilder` (`ashpine_main_street`, `district_1`, `"asphalt"`): `44m × 18m` com as 4 fachadas oficiais (*Pinecrest Motel* com descanso `REST_LOCATION_MOTEL`, *The Rusty Lantern*, *Delgado's General Store* fechada à noite/aberta de dia, *Posto Médico da Serra*), Portão da Cooperativa (`coop_keys → district_2`) e Passagem da Trilha (`rural_map → district_4`).
+- `BarLocalBuilder` (`rusty_lantern_bar`, `district_1`, `"wood"`): `12m × 10m × 3.4m`, 4 vigas, janela *Engawa*, balcão em L (Rádio AM 91.4, Telefone de Disco do Cap. Miller), Bancada 1, Quarto de Descanso (`rest_at_hub(WorldTypes.REST_LOCATION_BAR, player_stats)`) e billboards reais de Martha, Clara e Xerife Graves.
+- `CoopShedBuilder` (`coop_archive_shed`, `district_2`, `"concrete"`): `18m × 14m`, telhado 2 águas, 4 treliças, 3 janelas *clerestory*, divisória de vidro sujo, pistas `84`/`07`/`TK`, pickups `crowbar`/`extraction_kit` e armário trancado integrado a `CoopPadlockPuzzle` + `PadlockPuzzleOverlay` (`FOCUS_NONE`, dica falsa `"86"` em `Sanidade < 50%`, libera `missing_persons_files` + `rural_map` + `district_2 WARNING`).
+- `HillsideTrailBuilder` (`hillside_trail`, `district_4`, `"mud"`): corredor em S de `56m` com rampa física contínua `+4.0m`, `Nurse Log`, flora bioluminescente noturna (`spr_flora_night_biolum.png`), encontro real do Trabalhador Mutado Estágio 3 (`EnemyTarget3D.configure_billboard(spr_enemy_worker_stage3.png)`) e Barreira de Miasma no topo (`+4.0m`) exibindo `DemoEndingOverlay` (`FOCUS_NONE`).
+
+#### Game Feel, Hooks Silenciosos de Áudio & Compatibilidade
+- `PlayerController`: Lanterna na mão (`[F]` via `UnifiedInput.flashlight_toggle_pressed`, *sway* exponencial `0.06s`), *headbob* senoidal (`±0.035m`, desligado automaticamente durante mira FPS `.38`), sinal `footstep_triggered(surface_type)` e `apply_pushback()` respeitando `move_and_slide()`.
+- `AudioHooksManager` (`systems/audio/audio_hooks_manager.gd`): consulta `ResourceLoader.exists("res://assets/final/audio/...")` com fallback `concrete → sfx_step_asphalt.ogg`, degradando silenciosamente (0 erros/warnings) enquanto os `.ogg` estiverem `pending`.
+- `MainScene`: boot nativo em `ashpine_main_street` (`initial_scene_id`) preservando `test_room` e `secondary_room` no `SceneRouter`; `Tab` (`switch_room_pressed`) abre/fecha o Diário nas 4 salas Demo (pronto para Frente B `#10`) e preserva alternância `test_room ↔ secondary_room` no sandbox.
+
 ---
 
 ## 5. Convenções de Código

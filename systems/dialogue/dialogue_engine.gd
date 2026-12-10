@@ -194,6 +194,21 @@ func get_flags() -> Dictionary:
 	return _flags.duplicate(true)
 
 
+## Define uma única flag narrativa validando o valor primitivo (fail-closed).
+func set_flag(key: String, value: Variant) -> bool:
+	if key.is_empty() or not SaveSchemaMigrator.is_primitive_flag_value(value):
+		return false
+	_flags[key] = value
+	return true
+
+
+## Lê o valor de uma flag narrativa com fallback seguro.
+func get_flag(key: String, default_value: Variant = null) -> Variant:
+	if _flags.has(key):
+		return _flags[key]
+	return default_value
+
+
 ## Restaura flags narrativas (ex.: ao carregar SaveSlotData v2), aceitando apenas primitivos válidos.
 func set_flags(saved_flags: Dictionary) -> void:
 	_flags.clear()
@@ -270,6 +285,14 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 		for clue_id_variant: Variant in (node["grant_clue_ids"] as Array):
 			if clue_id_variant is String:
 				_journal.add_clue_by_id(clue_id_variant as String)
+
+	# 2b) Entrega itens-chave vinculados ao nó no inventário (sem duplicar se já possuído).
+	if _inventory != null and node.has("grant_item_ids") and node["grant_item_ids"] is Array:
+		for item_id_variant: Variant in (node["grant_item_ids"] as Array):
+			if item_id_variant is String and not (item_id_variant as String).is_empty():
+				var item_id: String = item_id_variant as String
+				if not _inventory.has_item(item_id, 1):
+					_inventory.add_item(item_id, 1)
 
 	# 3) Avalia interjeições passivas das 12 skills mentais (propagando instabilidade Actéon < 50%).
 	if node.has("passive_checks") and node["passive_checks"] is Array:
