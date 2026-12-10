@@ -66,8 +66,15 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Ciclo 6 — Polimento, Mobile UX, Baixa Sanidade e Assets Finais
+## Demo MVP Jogável — "Uma Noite em Ashpine" *(Vertical Slice Ato 1 — Prioridade Atual)*
+- [ ] **Frente A (`Issue #9` — Engenheiro):** Portas físicas interativas (`InteractiveDoor3D`, substituindo `Tab` de troca de sala), 4 salas-âncora 3D reais (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail`), iluminação em bolsões, Lanterna na mão (`[F]`), *headbob*, corte *yohaku*, puzzle `84-07-TK` e fluxo completo até a Barreira de Miasma (`DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`).
+- [ ] **Frente B (`Issue #10` — Engenheiro):** Redesign UI/UX anos 1980 — remoção de `Label3D` flutuantes e barra fixa de debug, Retículo Central Dinâmico (`16×16`), `GameHUD` minimalista, Caderno do Detetive unificado (4 abas em papel pautado), diálogo noir com retrato, `CombatHUD` com cápsulas de AP + viewmodels 2D, overlay tátil `84-07-TK` e shader Bayer 4×4 + vinheta de Sanidade (`UI_UX_SPEC.md`).
+- [ ] **Frente C (`Issue #11` — Assets):** Criação da pasta `weapons/` no Drive, expansão de `assets_manifest.json` + `docs/ASSETS_NEEDED.md` + `docs/ASSETS_SYNC.md` para o pacote fechado da Demo (26 visuais pixel art + áudios CC0) e integração incremental a partir de `MUSHI/02_FINAL/` (`DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`).
+
+---
+
+## Ciclo 6 — Polimento Final, Mobile UX e Expansão Ato 2–3
 - [ ] Refinamento dos controles touch (joystick visual dinâmico, botões de ação e mira mobile — Issue `#4`).
-- [ ] Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* e `< 30%` Colapso — `ART_DIRECTION.md` §4.3).
-- [ ] Substituição dos placeholders listados em `docs/ASSETS_NEEDED.md` pelo padrão retrô oficial (**pixel art `nearest-neighbor` `128×128`/`64×64` + sprites billboard 2D** — via chat Implementador de Assets, Issue `#8`).
+- [ ] Refinamento de efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* e `< 30%` Colapso — `ART_DIRECTION.md` §4.3).
+- [ ] Expansão de módulos procedurais de bioma e salas-âncora dos Atos 2–3 (pós-Ciclo Criativo 2).
 - [ ] Verificação de performance para exportação PC e Android.

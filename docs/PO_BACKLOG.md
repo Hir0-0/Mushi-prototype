@@ -1,40 +1,42 @@
 # Backlog — Mushi Prototype
 
-*Última atualização: 2026-12-09 (pós-Ciclo 5 `#7` `37b851e` — janela Bug Fix)*
+*Última atualização: 2026-12-10 (organização da Demo MVP — Frentes A, B e C)*
 
 Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · `Bloqueado`
 
 ---
 
-## Prioridade Alta (agora)
+## Prioridade Alta (agora — Demo MVP "Uma Noite em Ashpine")
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-14 | Auditoria e hardening pós-Ciclo 5 (`systems/world/*`, `LocalizationManager`, `locales/*`, `WorldHUD`, `SaveSchemaMigrator` v4 e `scenes/main.gd` + achados do playtest) | Bug Fix | — (abrir issues `bug` conforme achados) | Em andamento | Janela ativa agora com Engenheiro, Criativo e Assets em standby. |
+| DM-01 | `[Demo MVP — Frente C (Parte 1)]` Criar `weapons/` no Drive e expandir `assets_manifest.json` + `ASSETS_NEEDED.md` + `MUSHI/00_MANIFEST/` para os 26 visuais pixel art + áudios CC0 | Assets | [#11](https://github.com/Hir0-0/Mushi-prototype/issues/11) | Pronto | **Recomendado 1º (passo rápido):** fixa todos os `repo_path` antes da Frente A e libera `02_FINAL/` para upload do Diretor. |
+| DM-02 | `[Demo MVP — Frente A]` 4 salas-âncora 3D reais, `InteractiveDoor3D`, iluminação em bolsões, Lanterna (`[F]`), *headbob*, corte *yohaku*, puzzle `84-07-TK` e fluxo Ato 1 | Engenheiro | [#9](https://github.com/Hir0-0/Mushi-prototype/issues/9) | Pronto | Iniciar pela proposta técnica REA preservando regressão de `test_room`/`secondary_room` e fixes até `d3f4d88`. |
+| DM-03 | Hardening pós-Frente A (portas, colisões das 4 salas reais, Lanterna `[F]`, puzzle `84-07-TK` e transições) | Bug Fix | — (abrir `bug` se houver achados) | Planejado | Executar após conclusão e playtest da Frente A (`#9`). |
+| DM-04 | `[Demo MVP — Frente B]` Redesign UI/UX anos 1980: remover `Label3D`/barra debug, Retículo Dinâmico `16×16`, Caderno do Detetive unificado (4 abas), diálogo noir com retrato, `CombatHUD` com cápsulas AP + viewmodels 2D, overlay `84-07-TK` e shader Bayer 4×4 | Engenheiro | [#10](https://github.com/Hir0-0/Mushi-prototype/issues/10) | Planejado | Depende de `DM-02` (`#9`) + `DM-03`. |
 
 ---
 
 ## Prioridade Média (próximo)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| CC-02 | `[Ciclo Criativo 2]` Módulos procedurais de bioma, salas-âncora dos Atos 2–3 e revisão de assets (`CREATIVE_CYCLES.md` §4) | Criativo / Design | — | Pronto | Próxima etapa criativa opcional antes ou após o Ciclo 6 (decisão do Diretor). |
-| PO-11 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Pronto | Ciclo 6 (Polimento e Mobile UX). |
-| PO-12 | `[Ciclo 6]` Efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* / `< 30%` Colapso) e verificação de exportação PC/Android | Engenheiro | — (abrir no início do Ciclo 6) | Planejado | Ancorado em `ART_DIRECTION.md` §4.3. |
-| PO-10 | Integração dos 5 assets finais de ambiente e ícone do projeto (`floor_grid`, `wall_grid`, `ceiling_grid`, `door_marker` em `128×128` pixel art; `project_icon` `512×512`) | Assets | — | Bloqueado | Manifesto já alinhado (`#8`); aguarda upload de arte final em `MUSHI/02_FINAL/` pelo Diretor. |
+| DM-05 | Hardening pós-Frente B (Caderno unificado, retículo, viewmodels, shader Bayer 4×4 e overlay `84-07-TK`) | Bug Fix | — | Planejado | Após conclusão e playtest da Frente B (`#10`). |
+| DM-06 | `[Demo MVP — Frente C (Parte 2)]` Integração dos 26 PNGs pixel art (Gemini) + áudios CC0 a partir de `MUSHI/02_FINAL/` (`check_ready` / `integrate_all`) | Assets | [#11](https://github.com/Hir0-0/Mushi-prototype/issues/11) | Bloqueado | Aguarda `DM-01` + upload dos arquivos finais pelo Diretor em `MUSHI/02_FINAL/`. |
+| CC-02 | `[Ciclo Criativo 2]` Módulos procedurais de bioma, salas-âncora dos Atos 2–3 e revisão de assets (`CREATIVE_CYCLES.md` §5) | Criativo / Design | — | Planejado | Após vertical slice da Demo MVP rodando. |
 
 ---
 
-## Prioridade Baixa (futuro)
+## Prioridade Baixa (futuro — Ciclo 6)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| PO-13 | Catalogação e substituição de sprites billboard 2D de NPCs/inimigos, ícones `64×64` (12 skills, equipamentos, *phármakon*) e UI analógica anos 1980 | Assets | — | Bloqueado | Aguarda introdução de slots/placeholders em `assets/` e produção de arte final no Drive. |
+| PO-11 | `[Mobile/UX]` Joystick virtual visual dinâmico e botões touch no `GameHUD` | Engenheiro | [#4](https://github.com/Hir0-0/Mushi-prototype/issues/4) | Planejado | Ciclo 6 (Polimento e Mobile UX). |
+| PO-12 | `[Ciclo 6]` Refinamento de efeitos visuais/sonoros de baixa Sanidade e verificação de exportação PC/Android | Engenheiro | — (abrir no Ciclo 6) | Planejado | Após Demo MVP. |
 
 ---
 
 ## Bloqueados
 | ID | Tarefa | Bloqueado por | Ação necessária |
 |----|--------|---------------|-----------------|
-| PO-10 | Integração dos 5 placeholders catalogados (`assets_manifest.json`) | Arte final ausente em `02_FINAL/` no Google Drive | Diretor subir arquivos finais (`128×128` pixel art / `512×512` ícone) em `MUSHI/02_FINAL/` e acionar `check_ready` no chat Assets. |
-| PO-13 | Sprites billboard 2D e ícones `64×64` | Elementos ainda são procedurais via código (`docs/ASSETS_NEEDED.md` §2) | Engenheiro introduzir slots/arquivos placeholder em `assets/` e Assets rodar `update_manifest`. |
+| DM-06 | Integração dos 26 visuais pixel art + áudios CC0 da Demo MVP | Conclusão de `DM-01` (`#11` manifesto/pasta `weapons/`) + upload dos arquivos em `MUSHI/02_FINAL/` | Chat Assets concluir `DM-01` e Diretor gerar/subir os PNGs (via prompts de `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`) + OGGs CC0 em `MUSHI/02_FINAL/`. |
 
 ---
 
@@ -54,6 +56,8 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | CC-00 | `[Ciclo Criativo 0]` Publicação dos 10 documentos oficiais de design em `docs/design/` | Criativo / Design | `cc797c6` | Concluído |
 | PO-08 | Alinhamento de `assets_manifest.json`, `docs/ASSETS_NEEDED.md`, `ASSETS_SYNC.md` e Drive (`00_MANIFEST/`) ao padrão pixel art retrô (`128×128`/`64×64` + billboards 2D) | Assets | [#8](https://github.com/Hir0-0/Mushi-prototype/issues/8) (`b7d5f1c`) | Concluído |
 | PO-06 | `[Combate & Skills]` Equipamentos + *Phármakon*, Carapaça & Exposição, Stamina 1ª pessoa, Sanidade `50%/30%` e 12 Skills Contaminadas | Engenheiro | [#6](https://github.com/Hir0-0/Mushi-prototype/issues/6) (`60da5c6` → `ad985a2`) | Concluído |
-| PO-09 | Rodada de hardening pós-Issue `#6` (5 fixes: Stamina accum reset, `CombatHUD` cleanup, marcador *Actéon* ativo, rebote AP/`max_sanity`/distância e sync HUDs) | Bug Fix | `7449c09` → `0a9ce0c` | Concluído |
+| PO-09 | Rodada de hardening pós-Issue `#6` (5 fixes) | Bug Fix | `7449c09` → `0a9ce0c` | Concluído |
 | CC-01 | `[Ciclo Criativo 1]` 4 plantas `ROOMS/` do Ato 1, 2 diálogos `DIALOGUES/` e calibração `CYCLE5_PACING_AND_L10N.md` | Criativo / Design | `92d2c8b` | Concluído |
 | PO-07 | `[Ciclo 5]` Estados do Mundo (Relógio 4 blocos + 6 Distritos `NORMAL → WARNING → CORROMPIDA` + matriz 2×2 + integração `systems/roguelike/`) e Localização Híbrida (5 idiomas, CSV + JSON) + save v4 | Engenheiro | [#7](https://github.com/Hir0-0/Mushi-prototype/issues/7) (`6f2da22` → `37b851e`) | Concluído |
+| PO-14 | Rodada de hardening pós-Ciclo 5 (4 fixes: validação v4, `advance_blocks <= 0`/Bar fechado, `load_all` transacional/cleanup `TranslationServer`, guarda de idioma em combate/diálogo e refresh `GameHUD`) | Bug Fix | `1d65a40` → `d3f4d88` | Concluído |
+| EC-01 | `[Etapa Criativa 01]` Blueprint da Demo MVP (`DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`, `UI_UX_SPEC.md`, `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`) | Criativo / Design | `fcc1d4f` | Concluído |

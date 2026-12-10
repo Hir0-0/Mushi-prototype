@@ -1,50 +1,51 @@
-# Status do Projeto — Atualizado em 2026-12-09
+# Status do Projeto — Atualizado em 2026-12-10
 
 ## Visão geral
-- **Fase atual:** **Janela de Hardening pós-Ciclo 5 (`Issue #7`) no Chat Bug Fix** → próximos marcos: **Ciclo Criativo 2** + **Ciclo 6 (Polimento, Mobile UX `#4`, Baixa Sanidade e Assets Finais)**
-- **% concluído por ciclo:** Ciclos 1–5 + `#6` + `#8` + Ciclos Criativos 0–1: **100%** | Hardening pós-Ciclo 5 (Bug Fix): **Em andamento** | Ciclo 6: **0%**
-- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `37b851e`, run `48384032100` — 23s)
+- **Fase atual:** **Organização da Demo MVP Jogável ("Uma Noite em Ashpine" — Vertical Slice Ato 1)** fatiada em 3 Frentes sequenciais: **Frente C (`#11` — Manifesto/Drive)** · **Frente A (`#9` — 4 Salas Reais + Portas + Game Feel)** · **Frente B (`#10` — Redesign UI/UX + Caderno Unificado + Viewmodels)**
+- **% concluído por ciclo:** Ciclos 1–5 + `#6` + `#8` + Hardening pós-Ciclo 5 (`d3f4d88`) + Ciclos Criativos 0–1 + Etapa Criativa 01 (`fcc1d4f`): **100%** | Demo MVP (`#9`/`#10`/`#11`): **0%**
+- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `fcc1d4f`, run `48560343478` — 19s)
 - **Bloqueios ativos:** 0
-- **Aprovações pendentes:** 1 (commit da atualização dos docs de PO pós-Ciclo 5 abrindo a janela do Bug Fix)
+- **Aprovações pendentes:** 0 (sequência confirmada pelo Diretor: **`#11` Assets Parte 1 → `#9` Engenheiro Frente A → Bug Fix → `#10` Engenheiro Frente B → Bug Fix → `integrate_all` Assets**)
 
 ---
 
 ## Chats operacionais
 
-### Bug Fix *(ATIVO AGORA — HARDENING PÓS-CICLO 5)*
-- **Em andamento:** **Janela de auditoria e hardening pós-Ciclo 5 (`#7`)** (+ correção de eventuais bugs do playtest manual do Diretor).
-- **Foco desta janela (`docs/handoffs/bugfix.md`):** `systems/world/*` (`world_types.gd`, `world_clock.gd`, `world_state_manager.gd`, `world_atmosphere_applier.gd`), `systems/localization/localization_manager.gd`, `locales/*`, `systems/save/save_schema_migrator.gd` + `save_slot_data.gd` (migração `v1 → v2 → v3 → v4`), `systems/dialogue/dialogue_engine.gd`, `ui/world_hud.gd`, `ui/game_hud.gd` e `scenes/main.gd`.
-- **Demais chats:** Engenheiro, Criativo/Design e Assets em **standby** (zero colisão de arquivos).
+### Assets *(ATIVO AGORA — PASSO 1: FRENTE C PARTE 1 `Issue #11`)*
+- **Em andamento:** Pronto para executar a **Frente C — Parte 1 (`Issue #11`)**: criar `weapons/` no Drive (`01_PLACEHOLDERS/weapons/` e `02_FINAL/weapons/`), catalogar o pacote fechado da Demo MVP (**26 visuais pixel art + áudios CC0**) em `assets_manifest.json`, `docs/ASSETS_NEEDED.md` e `docs/ASSETS_SYNC.md`, e sincronizar `MUSHI/00_MANIFEST/`.
+- **Por que rodar `#11` primeiro (sequencial):** fixa os `repo_path` exatos no manifesto antes da Frente A (`#9`) para que o Engenheiro já aponte os loaders dinâmicos aos caminhos certos, e libera o Drive para o Diretor subir os PNGs gerados no Gemini enquanto o Engenheiro constrói as Frentes A e B.
 
-### Engenheiro
-- **Em andamento:** **Standby** durante a janela de hardening do Bug Fix pós-Ciclo 5.
-- **Concluído recente:** **Ciclo 5 (`Issue #7` fechada)** na `main` (`6f2da22`, `0440972`, `37b851e`, CI verde `48384032100`): Relógio determinístico 4 blocos (`MORNING`/`AFTERNOON`/`DUSK`/`LATE_NIGHT`), 6 distritos `NORMAL → WARNING → CORROMPIDA`, Matriz 2×2 via `WorldAtmosphereApplier`, integração `systems/roguelike/`, Localização Híbrida (`pt-BR`, `en`, `fr`, `jp`, `es` — CSV 80 linhas + 5 `narrative.json` + fallback fail-closed), `WorldHUD`, save `v4` e 3 novas suítes GUT.
-- **Próximo na fila (após Bug Fix e eventual Ciclo Criativo 2):** **Ciclo 6** (`#4` Mobile UX + Efeitos de Baixa Sanidade `<50%`/`<30%` + exportação PC/Android).
+### Engenheiro *(STANDBY — PASSO 2: FRENTE A `Issue #9`, DEPOIS FRENTE B `Issue #10`)*
+- **Concluído recente:** Ciclo 5 (`#7` fechada, `6f2da22` → `37b851e`).
+- **Próxima fila sequencial (`docs/handoffs/engenheiro.md`):**
+  1. **Frente A — Issue `#9`:** `InteractiveDoor3D`, 4 salas-âncora 3D reais (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail`), iluminação em bolsões, Lanterna (`[F]`), *headbob*, corte *yohaku*, puzzle `84-07-TK` e fluxo Ato 1 até Barreira de Miasma.
+  2. *(Hardening Bug Fix pós-Frente A)*
+  3. **Frente B — Issue `#10`:** Redesign UI/UX anos 1980, remoção de `Label3D` flutuantes e barra fixa de debug, Retículo Dinâmico (`16×16`), Caderno do Detetive unificado (4 abas), diálogo noir com retrato, `CombatHUD` com cápsulas de AP + viewmodels 2D, overlay tátil `84-07-TK` e shader Bayer 4×4 + vinheta de Sanidade.
+
+### Bug Fix
+- **Concluído recente:** Rodada de **4 fixes de hardening pós-Ciclo 5** (`1d65a40` → `d3f4d88`), CI verde (`48544984120` — 25s): validação v4 contra Hub Ato 1/seeds/warning futuros, fail-closed em `advance_blocks <= 0` + fechamento do Bar no Hub corrompido + sync de ala procedural, `LocalizationManager.load_all` transacional + limpeza do `TranslationServer`, e guarda de troca de idioma em combate/diálogo + refresh `GameHUD` no quick-load v4.
+- **Em andamento:** **Standby** (0 bugs abertos; próxima janela após a Frente A `#9`).
 
 ### Criativo / Design
-- **Em andamento:** **Standby** (Ciclo Criativo 1 concluído em `92d2c8b`; próximo marco: Ciclo Criativo 2 — módulos procedurais de bioma, salas-âncora Atos 2–3 e revisão de assets).
-
-### Assets
-- **Em andamento:** **Standby** (Issue `#8` concluída em `b7d5f1c`; aguarda arte final retrô `128×128`/`64×64` ou billboards 2D em `MUSHI/02_FINAL/`).
+- **Concluído recente:** **Etapa Criativa 01** (`fcc1d4f`, CI verde `48560343478`): `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`, `UI_UX_SPEC.md`, `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`, `REFERENCES.md` e `CREATIVE_CYCLES.md`.
+- **Em andamento:** **Standby** (próximo marco: Ciclo Criativo 2 após a Demo MVP).
 
 ---
 
 ## Aprovações pendentes com o Diretor
-1. **Commit da atualização dos docs de PO pós-Ciclo 5 (`docs(po): close Cycle 5 (#7) in backlog and open post-Cycle 5 Bug Fix window`)** — chat **PO** — *risco se não aprovar:* o chat Bug Fix não verá o handoff atualizado (`docs/handoffs/bugfix.md`) ao dar `git pull origin main`.
+Nada no momento. *(Aguardando conclusão da Parte 1 da Issue `#11` no chat Assets para liberar a proposta REA da Frente A `#9` no chat Engenheiro.)*
 
 ---
 
 ## Próximos passos sugeridos
-1. **Diretor responder `"aprovado"` aqui** para commitar os 4 docs de PO atualizados na `main`.
-2. **Diretor colar a mensagem abaixo no chat Bug Fix** (incluindo eventuais achados do playtest do Ciclo 5) para rodar o hardening pós-Ciclo 5 com testes de regressão GUT headless.
-3. **Após Bug Fix encerrar com CI verde**, definir se disparamos o **Ciclo Criativo 2** antes do **Ciclo 6** (Mobile UX `#4`, Efeitos de Baixa Sanidade e Assets Finais).
+1. **Disparar Issue `#11` (Frente C Parte 1) no chat Assets** (única frente ativa agora).
+2. **Assim que `#11` Parte 1 commitar na `main`**, disparar a **proposta técnica REA da Frente A (`#9`)** no chat Engenheiro já apontando para os `repo_path` oficiais do manifesto.
+3. **Revisar a proposta técnica REA da Frente A (`#9`)** aqui no PO antes de liberar a codificação.
 
 ---
 
 ## Riscos e conflitos
-- **Zero concorrência ativa:** somente o chat **Bug Fix** atuará agora.
-- **Pontos sensíveis do Ciclo 5 (`#7`) para auditoria do Bug Fix:**
-  - `WorldStateManager.import_state()` / `SaveSchemaMigrator` v4 com payloads malformados (`district_6 != CORRUPTED`, `act_number` fora de faixa, `night_cycles_elapsed` negativo/fracionário, `locale` inválido, `district_seeds` corrompidos).
-  - `WorldClock` + descanso voluntário (`bar_backroom` vs `pinecrest_motel`): validação de `location_id` inválido, comportamento quando Bar está fechado/corrompido, e promoção `WARNING → CORRUPTED` exigindo `>= 1` ciclo noturno completo.
-  - `LocalizationManager`: limpeza de `Translation` no `TranslationServer` em recargas repetidas (`load_all`), normalização `pt-BR`/`pt_BR` e `jp`/`ja`, CSV com aspas/vírgulas e fallback fail-closed `[MISSING:key]`.
-  - `WorldHUD` + `MainScene`: ações com modal fechado, limpeza ao fechar/quick-load `F6`/`F9`, bloqueio de `[L]` durante combate (`PLAYER_TURN`/`ENEMY_TURN`/`VICTORY`/`DEFEAT`) e diálogo, `ESC` bloqueado com modal aberto, e `WorldAtmosphereApplier` sem nós órfãos ao trocar de sala/seed.
+- **Zero concorrência:** manter execução estritamente sequencial (1 chat ativo por vez).
+- **Subpasta `weapons/` ausente no Google Drive (`ASSETS_SYNC.md`):** os 4 viewmodels do Lote 4 (`vm_*.png`) apontam para `02_FINAL/weapons/`; já incluído na Issue `#11` para o chat Assets criar `01_PLACEHOLDERS/weapons/` e `02_FINAL/weapons/`.
+- **Divergência de contagem de áudios na §8 de `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`:** o texto cita "12 áudios CC0", mas lista 14 arquivos `.ogg` nos 10 grupos (e `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md` §5.3 menciona ainda `concrete` como 4ª superfície de passo). O chat Assets deverá catalogar todos os `.ogg` de forma explícita na `#11`, e a Frente A (`#9`) terá fallback silencioso seguro para qualquer `.ogg` ainda ausente.
+- **Transição da tecla `Tab` e sala inicial (`#9` / `#10`):** os testes de regressão dos Ciclos 1–5 esperam `test_room`/`secondary_room` registradas e comportamento estável no `SceneRouter`/`MainScene`. O handoff da Frente A já instrui o Engenheiro a propor explicitamente na proposta técnica REA como manter 100% dos testes dos Ciclos 1–5 verdes enquanto o jogo abre na Demo MVP (`ashpine_main_street`).
