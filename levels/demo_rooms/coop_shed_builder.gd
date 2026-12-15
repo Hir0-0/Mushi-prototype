@@ -1,12 +1,13 @@
 class_name CoopShedBuilder
 extends RefCounted
 
-## Construtor 3D da Sala-Âncora 3: Galpão da Cooperativa (Distrito 2).
+## Construtor 3D da Sala-Âncora 3: Galpão da Cooperativa (Distrito 2 — Canon v4).
 ##
 ## Alinhado a DEMO_MVP_ARCHITECTURE_AND_ROOMS.md (§4.3) e ROOMS/galpao_cooperativa.md:
 ## - 18m × 14m em concreto úmido (env_concrete_coop_floor.png) e metal corrugado (env_corrugated_metal_wall.png, NEAREST).
 ## - Telhado em 2 águas + 4 treliças + 3 janelas clerestory + divisória de escritório em vidro sujo.
-## - Tambores químicos, ralo de resina, prateleiras de arquivo e armário trancado (puzzle 84-07-TK).
+## - Mesa de triagem (I1 Jornal 74), tambores químicos (I2 Lote 09), escritório (I3 Livro de Ponto 13),
+##   ralo de lama verde (I4) e arquivo metálico trancado (puzzle 74-09-13).
 ## - Bolsões SpotLight3D industriais + AmbientLight baixa (0.18), zero OmniLight3D central e zero Label3D.
 
 const SCENE_ID: String = "coop_archive_shed"
@@ -90,10 +91,11 @@ static func build_room() -> Node3D:
 			clerestory_mat
 		))
 
-	# 2) Divisória de escritório em vidro sujo (Oeste-Norte) + armário trancado 84-07-TK.
+	# 2) Divisória de escritório em vidro sujo (Oeste-Norte), mesa de triagem (I1) e arquivo metálico 74-09-13.
 	root.add_child(DemoRoomAssets.create_solid_box("OfficeLowWall", Vector3(5.0, 1.0, 0.2), Vector3(-6.3, 0.5, -1.2), steel_mat))
 	root.add_child(DemoRoomAssets.create_visual_box("OfficeDirtyGlass", Vector3(4.8, 1.6, 0.08), Vector3(-6.3, 1.8, -1.2), dirty_glass_mat))
 	root.add_child(DemoRoomAssets.create_solid_box("OfficeDesk", Vector3(2.2, 0.85, 1.0), Vector3(-6.4, 0.425, -4.0), steel_mat))
+	root.add_child(DemoRoomAssets.create_solid_box("SortingTableWest", Vector3(2.0, 0.85, 1.0), Vector3(-5.6, 0.425, 2.2), steel_mat))
 	root.add_child(DemoRoomAssets.create_solid_box("ArchiveCabinetBody", Vector3(1.5, 2.0, 0.7), Vector3(-2.4, 1.0, -6.2), steel_mat))
 
 	# Tambores químicos, ralo de resina e prateleiras metálicas (Leste).

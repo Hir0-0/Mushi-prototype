@@ -1,10 +1,10 @@
 class_name PadlockPuzzleOverlay
 extends CanvasLayer
 
-## Modal leve do cadeado analógico 84-07-TK da Cooperativa (Frente A — Issue #9).
+## Modal leve do cadeado analógico de 3 discos numéricos (74-09-13) da Cooperativa (Canon v4 — Patch 1).
 ##
 ## Todos os botões usam focus_mode = Control.FOCUS_NONE para nunca interceptar Espaço/Enter.
-## Exibe sussurro contaminado de Actéon ("86") em Sanidade < 50% sem alterar a solução real.
+## Exibe sussurro contaminado de Actéon ("76") em Sanidade < 50% sem alterar a solução real 74-09-13.
 
 signal unlock_requested(dial_1: String, dial_2: String, dial_3: String)
 signal close_requested
@@ -31,10 +31,10 @@ func ensure_ui_built() -> void:
 	_panel.name = "PadlockPanel"
 	_panel.visible = false
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.offset_left = -220.0
-	_panel.offset_right = 220.0
-	_panel.offset_top = -150.0
-	_panel.offset_bottom = 150.0
+	_panel.offset_left = -240.0
+	_panel.offset_right = 240.0
+	_panel.offset_top = -165.0
+	_panel.offset_bottom = 165.0
 	add_child(_panel)
 
 	var margin: MarginContainer = MarginContainer.new()
@@ -50,7 +50,7 @@ func ensure_ui_built() -> void:
 
 	var title: Label = Label.new()
 	title.name = "PadlockTitle"
-	title.text = "CADEADO DO ARQUIVO — COOPERATIVA"
+	title.text = "CADEADO DO ARQUIVO — COOPERATIVA (ANO · LOTE · TOTAL)"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 
@@ -61,18 +61,29 @@ func ensure_ui_built() -> void:
 
 	var dials_row: HBoxContainer = HBoxContainer.new()
 	dials_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	dials_row.add_theme_constant_override("separation", 12)
+	dials_row.add_theme_constant_override("separation", 14)
 	vbox.add_child(dials_row)
 
 	_dial_buttons.clear()
 	for idx: int in range(3):
+		var col: VBoxContainer = VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 4)
+		dials_row.add_child(col)
+
+		var dial_lbl: Label = Label.new()
+		dial_lbl.name = "DialCaption_%d" % idx
+		dial_lbl.text = CoopPadlockPuzzle.DIAL_LABELS[idx]
+		dial_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(dial_lbl)
+
 		var btn: Button = Button.new()
 		btn.name = "DialButton_%d" % idx
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.custom_minimum_size = Vector2(96.0, 48.0)
 		var dial_idx: int = idx
 		btn.pressed.connect(func() -> void: _on_dial_clicked(dial_idx))
-		dials_row.add_child(btn)
+		col.add_child(btn)
 		_dial_buttons.append(btn)
 
 	_feedback_label = Label.new()

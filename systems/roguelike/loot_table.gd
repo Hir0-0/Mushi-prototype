@@ -219,7 +219,7 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "missing_persons_files",
 		"display_name": "Fichas dos Desaparecidos",
-		"description": "Pastas trancadas no armário 84-07-TK listando dezenas de moradores de Ashpine — incluindo um Kowalski.",
+		"description": "Pastas trancadas no armário 74-09-13 listando o Ciclo Clínico de 3 Dias e moradores sumidos — incluindo um Kowalski.",
 		"category": DungeonTypes.ItemCategory.KEY_ITEM,
 		"usable_in_world": false,
 		"usable_in_combat": false,
@@ -228,7 +228,7 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "rural_map",
 		"display_name": "Mapa Rural de Ashpine",
-		"description": "Mapa rasgado do arquivo da Cooperativa marcando a passagem Leste até a Trilha da Encosta (Distrito 4).",
+		"description": "Mapa rasgado do arquivo da Cooperativa marcando a passagem Leste até a Trilha da Encosta / Minas Abandonadas (Distrito 4).",
 		"category": DungeonTypes.ItemCategory.KEY_ITEM,
 		"usable_in_world": false,
 		"usable_in_combat": false,
@@ -237,15 +237,55 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "revolver_38",
 		"display_name": "Revólver .38 do John",
-		"description": "Arma de serviço guardada no porta-luvas do Sedan. Equipamento balístico primário em combate FPS.",
+		"description": "Arma de serviço guardada no porta-luvas do Sedã (inicia com 2 balas no tambor; +4 cartuchos extras na Delegacia).",
 		"category": DungeonTypes.ItemCategory.KEY_ITEM,
 		"usable_in_world": false,
 		"usable_in_combat": false,
 	}))
 
 	inventory.register_item_definition(ItemData.new({
+		"item_id": "ammo_38_cartridge",
+		"display_name": "Cartucho .38",
+		"description": "Munição escassa calibre .38 (2 balas no Sedã + 4 cartuchos extras na gaveta de apreensões da Delegacia).",
+		"category": DungeonTypes.ItemCategory.MATERIAL,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "chewing_gum",
+		"display_name": "Caixa de Chicletes",
+		"description": "Ritual analógico de John (ex-fumante): alivia tensão leve (+5 Sanidade) sem apagar memória investigativa.",
+		"category": DungeonTypes.ItemCategory.CONSUMABLE,
+		"usable_in_world": true,
+		"usable_in_combat": false,
+		"restore_sanity": 5,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "coffee_cup",
+		"display_name": "Café (2,5 Colheres de Açúcar)",
+		"description": "Ritual de John no Motel/Bar com exatamente duas colheres e meia de açúcar: +8 Sanidade e +15 Stamina sem efeito Letes.",
+		"category": DungeonTypes.ItemCategory.CONSUMABLE,
+		"usable_in_world": true,
+		"usable_in_combat": false,
+		"restore_sanity": 8,
+		"restore_stamina": 15,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "whiskey_flask",
+		"display_name": "Uísque (Letes)",
+		"description": "Anti-Phármakon: +15 Estabilidade imediata, mas apaga 1 conexão recente no Quadro de Dedução (efeito Letes).",
+		"category": DungeonTypes.ItemCategory.CONSUMABLE,
+		"usable_in_world": true,
+		"usable_in_combat": false,
+		"restore_sanity": 15,
+	}))
+
+	inventory.register_item_definition(ItemData.new({
 		"item_id": "crowbar",
-		"display_name": "Barra de Ferro",
+		"display_name": "Barra de Ferro Enferrujada",
 		"description": "Alavanca pesada encontrada no Galpão da Cooperativa. Quebra postura e carapaça contundente.",
 		"category": DungeonTypes.ItemCategory.KEY_ITEM,
 		"usable_in_world": false,
@@ -254,7 +294,7 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 
 	inventory.register_item_definition(ItemData.new({
 		"item_id": "extraction_kit",
-		"display_name": "Kit de Extração",
+		"display_name": "Kit de Extração de Esporos",
 		"description": "Seringa de vidro e frascos lacrados da Cooperativa para extração ativa de espécimes em alvo atordoado.",
 		"category": DungeonTypes.ItemCategory.KEY_ITEM,
 		"usable_in_world": false,

@@ -78,3 +78,14 @@ UI_WORLD_ENTER_PROCEDURAL,Explorar Ala Mutável (+1 bloco),Enter Mutable Wing (+
 UI_WORLD_SYNTHESIS_SESSION,Sessão de Bancada Phármakon (+1 bloco),Pharmakon Bench Session (+1 block),Session d'établi Pharmakon (+1 bloc),薬理作業台セッション（+1ブロック）,Sesión de Banco Phármakon (+1 bloque)
 UI_WORLD_RADIO_TITLE,Rádio AM 91.4 — Nora Bell,AM Radio 91.4 — Nora Bell,Radio AM 91.4 — Nora Bell,AMラジオ 91.4 — ノラ・ベル,Radio AM 91.4 — Nora Bell
 UI_WORLD_CLOSE,[L] Fechar,[L] Close,[L] Fermer,[L] 閉じる,[L] Cerrar
+ITEM_NAME_CHEWING_GUM,Caixa de Chicletes,Pack of Chewing Gum,Paquet de Chewing-gum,チューインガムの箱,Paquete de Chicles
+ITEM_NAME_COFFEE_CUP,"Café (2,5 Colheres de Açúcar)","Coffee (2.5 Spoons of Sugar)","Café (2,5 Cuillères de Sucre)",コーヒー（砂糖2.5杯）,"Café (2,5 Cucharadas de Azúcar)"
+ITEM_NAME_AMMO_38,Cartucho .38,.38 Cartridge,Cartouche .38,.38口径実包,Cartucho .38
+UI_PADLOCK_TITLE,CADEADO DO ARQUIVO — 74-09-13,ARCHIVE PADLOCK — 74-09-13,CADENAS D'ARCHIVE — 74-09-13,書庫のダイヤル錠 — 74-09-13,CANDADO DE ARCHIVO — 74-09-13
+UI_PADLOCK_DIAL_YEAR,Ano,Year,Année,年,Año
+UI_PADLOCK_DIAL_LOT,Lote,Lot,Lot,ロット,Lote
+UI_PADLOCK_DIAL_COUNT,Total,Total,Total,総数,Total
+UI_PTSD_COUNTDOWN,[PTSD: 15→0] Contar Regressivamente,[PTSD: 15→0] Count Backwards,[PTSD: 15→0] Compter à rebours,[PTSD: 15→0] 逆算して落ち着く,[PTSD: 15→0] Contar Hacia Atrás
+UI_LETHE_WARNING,Uísque (Letes): apaga 1–2 conexões recentes,Whiskey (Lethe): erases 1–2 recent deductions,Whisky (Léthé) : efface 1–2 déductions récentes,ウイスキー（レーテー）：直近の推理を1〜2件消去,Whisky (Leteo): borra 1–2 deducciones recientes
+UI_DEDUCTION_SELECT_HINT,Selecione 2 ou 3 pistas para deduzir,Select 2 or 3 clues to deduce,Sélectionnez 2 ou 3 indices pour déduire,手がかりを2〜3件選んで推理,Selecciona 2 o 3 pistas para deducir
+

@@ -1,28 +1,33 @@
 class_name CoopPadlockPuzzle
 extends RefCounted
 
-## Domínio puro (RefCounted) do puzzle analógico de 3 roletes da Cooperativa: código 84-07-TK.
+## Domínio puro (RefCounted) do puzzle analógico de 3 discos numéricos da Cooperativa: código 74-09-13.
 ##
-## Alinhado a docs/design/ROOMS/galpao_cooperativa.md e DEMO_MVP_ARCHITECTURE_AND_ROOMS.md:
-## - Solução imutável: "84" (Lote), "07" (Mês), "TK" (Iniciais do técnico).
-## - Em Sanidade < 50% (Contaminação de Actéon), gera uma dica distorcida sugerindo "86" em vez
-##   de "84", sem alterar a solução verdadeira do cadeado físico.
+## Alinhado ao Canon Master v4 (docs/design/ROOMS/galpao_cooperativa.md §3 e DIALOGUES/demo_ato1_completo.md §5.1):
+## - Solução imutável (3 discos numéricos):
+##   - Disco 1 (Ano do acidente na mineradora): "74"
+##   - Disco 2 (Lote noturno Hesperia): "09"
+##   - Disco 3 (Trabalhadores sem baixa no livro de ponto): "13"
+## - Em Sanidade < 50% (Contaminação de Actéon), gera uma dica distorcida sugerindo "76" (memória
+##   intrusiva do caso da capital) em vez de "74", sem alterar a solução verdadeira do cadeado físico.
 
-const SOLUTION_DIAL_1: String = "84"
-const SOLUTION_DIAL_2: String = "07"
-const SOLUTION_DIAL_3: String = "TK"
-const SOLUTION_CODE: String = "84-07-TK"
+const SOLUTION_DIAL_1: String = "74"
+const SOLUTION_DIAL_2: String = "09"
+const SOLUTION_DIAL_3: String = "13"
+const SOLUTION_CODE: String = "74-09-13"
+const ACTEON_FALSE_DIAL_1: String = "76"
 
-const DIAL_1_OPTIONS: Array[String] = ["82", "84", "86", "89"]
-const DIAL_2_OPTIONS: Array[String] = ["03", "07", "11", "14"]
-const DIAL_3_OPTIONS: Array[String] = ["HS", "MK", "TK", "VN"]
+const DIAL_1_OPTIONS: Array[String] = ["71", "74", "76", "79"]
+const DIAL_2_OPTIONS: Array[String] = ["04", "09", "11", "15"]
+const DIAL_3_OPTIONS: Array[String] = ["08", "13", "16", "21"]
+const DIAL_LABELS: Array[String] = ["Ano", "Lote", "Total"]
 
-var _dials: Array[String] = ["82", "03", "HS"]
+var _dials: Array[String] = ["71", "04", "08"]
 var _unlocked: bool = false
 var _attempts: int = 0
 
 
-## Define diretamente os 3 roletes validando contra as opções suportadas.
+## Define diretamente os 3 discos numéricos validando contra as opções suportadas.
 func set_dials(dial_1: String, dial_2: String, dial_3: String) -> Dictionary:
 	var d1: String = dial_1.strip_edges().to_upper()
 	var d2: String = dial_2.strip_edges().to_upper()
@@ -41,7 +46,7 @@ func set_dials(dial_1: String, dial_2: String, dial_3: String) -> Dictionary:
 	}
 
 
-## Avança ou retrocede um rolete específico (índice 0..2).
+## Avança ou retrocede um disco específico (índice 0..2).
 func cycle_dial(dial_index: int, step: int = 1) -> String:
 	var options: Array[String] = get_options_for_dial(dial_index)
 	if options.is_empty():
@@ -121,19 +126,19 @@ func try_unlock(dial_1: String = "", dial_2: String = "", dial_3: String = "") -
 	}
 
 
-## Gera nota contextual do detetive; em Sanidade < 50% (Actéon) sugere o número falso "86".
+## Gera nota contextual do detetive; em Sanidade < 50% (Actéon) sugere o número falso "76".
 func get_hint_for_sanity(sanity: int, max_sanity: int = 100) -> Dictionary:
 	var state: int = SanityRules.get_state(sanity, max_sanity)
 	if state == SanityRules.SanityState.LUCID:
 		return {
 			"unreliable": false,
 			"suggested_dial_1": SOLUTION_DIAL_1,
-			"text": "Os carimbos do galpão cruzam Lote, Mês da entrega noturna e iniciais do técnico responsável.",
+			"text": "Bilhete colado no arquivo: Ano do acidente na mina / Lote noturno Hesperia / Trabalhadores sem baixa.",
 		}
 	return {
 		"unreliable": true,
-		"suggested_dial_1": "86",
-		"text": "[ACTÉON — NÃO CONFIÁVEL] Os números no metal tremem: você tem quase certeza de que o lote era 86, não 84.",
+		"suggested_dial_1": ACTEON_FALSE_DIAL_1,
+		"text": "[ACTÉON — NÃO CONFIÁVEL] Os números do caso antigo invadem sua mente: você tem quase certeza de que o ano no jornal era 76, não 74.",
 	}
 
 
@@ -152,6 +157,6 @@ func get_attempts() -> int:
 
 
 func reset() -> void:
-	_dials = ["82", "03", "HS"]
+	_dials = ["71", "04", "08"]
 	_unlocked = false
 	_attempts = 0

@@ -144,6 +144,9 @@ func choose_option(option_index: int, fixed_roll: int = -1) -> Dictionary:
 	_apply_flags(choice.get("set_flags", {}) as Dictionary)
 	if choice_sanity_delta != 0:
 		_stats.set_sanity(_stats.sanity + choice_sanity_delta)
+	var choice_erase_count: int = int(choice.get("erase_recent_deductions", 0))
+	if choice_erase_count > 0 and _journal != null:
+		_journal.erase_recent_deductions(choice_erase_count)
 
 	if has_active_check:
 		_last_check_summary = check_summary
@@ -274,11 +277,14 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 	_current_interjections.clear()
 	var node: Dictionary = _nodes[node_id] as Dictionary
 
-	# 1) Aplica flags e impacto em Sanidade vinculados ao nó.
+	# 1) Aplica flags, impacto em Sanidade e eventual efeito Letes vinculados ao nó.
 	_apply_flags(node.get("set_flags", {}) as Dictionary)
 	var node_sanity_delta: int = int(node.get("sanity_delta", 0))
 	if node_sanity_delta != 0:
 		_stats.set_sanity(_stats.sanity + node_sanity_delta)
+	var node_erase_count: int = int(node.get("erase_recent_deductions", 0))
+	if node_erase_count > 0 and _journal != null:
+		_journal.erase_recent_deductions(node_erase_count)
 
 	# 2) Entrega pistas vinculadas ao nó no diário de investigação.
 	if _journal != null and node.has("grant_clue_ids") and node["grant_clue_ids"] is Array:
@@ -293,6 +299,17 @@ func _enter_node(node_id: String, emit_signal: bool = true) -> Dictionary:
 				var item_id: String = item_id_variant as String
 				if not _inventory.has_item(item_id, 1):
 					_inventory.add_item(item_id, 1)
+
+	# 2c) Entrega lotes empilháveis (ex.: munição .38: 2 balas no Carro + 4 na Delegacia).
+	if _inventory != null and node.has("grant_items") and node["grant_items"] is Array:
+		for item_entry_var: Variant in (node["grant_items"] as Array):
+			if not (item_entry_var is Dictionary):
+				continue
+			var item_entry: Dictionary = item_entry_var as Dictionary
+			var item_id: String = str(item_entry.get("item_id", ""))
+			var qty: int = int(item_entry.get("quantity", 1))
+			if not item_id.is_empty() and qty > 0:
+				_inventory.add_item(item_id, qty)
 
 	# 3) Avalia interjeições passivas das 12 skills mentais (propagando instabilidade Actéon < 50%).
 	if node.has("passive_checks") and node["passive_checks"] is Array:

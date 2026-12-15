@@ -131,14 +131,44 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_eq(_main.world_state_manager.get_active_district_id(), "district_2")
 	assert_ne(_main.world_state_manager.get_clock().get_block(), block_before_coop)
 
-	# 6) Resolve puzzle 84-07-TK -> concede Fichas + Mapa Rural + promove district_2 para WARNING!
-	var pad_fail: Dictionary = _main.try_solve_coop_padlock("86", "07", "TK")
+	# 6) Resolve puzzle 74-09-13 -> erro aplica -3 Sanidade sem travar (Confirmação 1); sucesso concede Fichas + Mapa Rural + district_2 WARNING!
+	assert_not_null(_main.investigables_container.find_child("Investigable_obj_coop_newspaper", true, false))
+	assert_not_null(_main.investigables_container.find_child("Investigable_obj_coop_manifest", true, false))
+	assert_not_null(_main.investigables_container.find_child("Investigable_obj_coop_ledger", true, false))
+	var san_before_pad_err: int = _main.player_stats.sanity
+	var pad_fail: Dictionary = _main.try_solve_coop_padlock("76", "09", "13")
 	assert_false(bool(pad_fail["ok"]))
-	var pad_ok: Dictionary = _main.try_solve_coop_padlock("84", "07", "TK")
+	assert_eq(_main.player_stats.sanity, san_before_pad_err - 3, "Erro no cadeado 74-09-13 deve aplicar -3 Sanidade sem travar.")
+	var pad_ok: Dictionary = _main.try_solve_coop_padlock("74", "09", "13")
 	assert_true(bool(pad_ok["ok"]))
 	assert_true(_main.inventory_manager.has_item("missing_persons_files", 1))
 	assert_true(_main.inventory_manager.has_item("rural_map", 1))
 	assert_eq(_main.world_state_manager.get_district_state("district_2"), WorldTypes.DistrictState.WARNING)
+
+	# Ressalva 1: uso de whiskey_flask pelo inventário no mundo aplica efeito Letes fail-safe.
+	_main.investigation_journal.add_clue_by_id("clue_emily_letter")
+	_main.investigation_journal.add_clue_by_id("clue_precinct_truck_permits")
+	var ded3_res: Dictionary = _main.investigation_journal.combine_clue_list([
+		"clue_emily_letter",
+		"clue_precinct_truck_permits",
+		"clue_missing_persons_files",
+	])
+	assert_true(bool(ded3_res["ok"]))
+	assert_true(_main.investigation_journal.has_deduction("deduction_mines_origin"))
+	_main.inventory_manager.add_item("whiskey_flask", 2)
+	_main._on_use_inventory_item_requested("whiskey_flask")
+	assert_false(_main.investigation_journal.has_deduction("deduction_mines_origin"), "Uísque pelo inventário no mundo deve aplicar Letes.")
+	# Usar Uísque novamente com 0 deduções não falha (fail-safe).
+	_main._on_use_inventory_item_requested("whiskey_flask")
+	assert_eq(_main.investigation_journal.get_unlocked_deduction_ids().size(), 0)
+	# Reconstrói a dedução de 3 pistas após Letes (Ressalva 2).
+	var rebuild_res: Dictionary = _main.investigation_journal.combine_clue_list([
+		"clue_missing_persons_files",
+		"clue_emily_letter",
+		"clue_precinct_truck_permits",
+	])
+	assert_true(bool(rebuild_res["ok"]))
+	assert_true(_main.investigation_journal.has_deduction("deduction_mines_origin"))
 
 	# 7) Retorna ao Hub e destranca Trilha da Encosta com rural_map -> entra em district_4 (Ajuste 1!).
 	var coop_exit: InteractiveDoor3D = _main.find_door_in_current_room("door_coop_exit")
@@ -196,15 +226,16 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	for btn: Node in _main.demo_ending_overlay.find_children("*", "Button", true, false):
 		assert_eq((btn as Button).focus_mode, Control.FOCUS_NONE)
 
-	# 10) Round-trip Save/Load v4 preserva progresso da Demo (flags, cadeado resolvido, cena).
+	# 10) Round-trip Save/Load v4 preserva progresso da Demo (flags, cadeado resolvido, dedução 3 pistas, cena).
 	_main.demo_ending_overlay.close_modal()
 	_main.unified_input.quick_save_pressed.emit()
 	_main.coop_padlock.reset()
 	assert_false(_main.coop_padlock.is_unlocked())
 	_main.unified_input.quick_load_pressed.emit()
 	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_HILLSIDE_TRAIL)
-	assert_true(_main.coop_padlock.is_unlocked(), "Quick-load v4 deve restaurar estado resolvido do cadeado 84-07-TK.")
+	assert_true(_main.coop_padlock.is_unlocked(), "Quick-load v4 deve restaurar estado resolvido do cadeado 74-09-13.")
 	assert_true(bool(_main.dialogue_engine.get_flag("trail_worker_defeated", false)))
+	assert_true(_main.investigation_journal.has_deduction("deduction_mines_origin"))
 
 
 func _clean_saves() -> void:

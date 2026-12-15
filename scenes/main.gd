@@ -156,8 +156,9 @@ func _compose_scene_tree() -> void:
 
 	inventory_manager = InventoryManager.new()
 	LootTable.populate_default_catalog(inventory_manager)
-	# Kit inicial leve (Ciclo 4 + compostos Phármakon oficiais + Carta de Emily do Ato 1).
+	# Kit inicial leve (Ciclo 4 + compostos Phármakon + Carta de Emily e Chicletes do Ato 1 v4).
 	inventory_manager.add_item("emily_letter", 1)
+	inventory_manager.add_item("chewing_gum", 1)
 	inventory_manager.add_item("field_bandage", 1)
 	inventory_manager.add_item("alcohol_flask", 1)
 	inventory_manager.add_item("dry_cloth", 1)
@@ -275,6 +276,7 @@ func _connect_signals() -> void:
 	investigation_hud.dialogue_choice_selected.connect(_on_dialogue_choice_selected)
 	investigation_hud.dialogue_close_requested.connect(_on_dialogue_close_requested)
 	investigation_hud.deduction_combine_requested.connect(_on_deduction_combine_requested)
+	investigation_hud.deduction_combine_many_requested.connect(_on_deduction_combine_many_requested)
 
 	roguelike_hud.inventory_toggle_requested.connect(_on_inventory_toggle_pressed)
 	roguelike_hud.map_toggle_requested.connect(_on_map_toggle_pressed)
@@ -299,6 +301,7 @@ func _connect_signals() -> void:
 
 	investigation_journal.clue_added.connect(_on_journal_data_changed)
 	investigation_journal.deduction_unlocked.connect(_on_journal_data_changed)
+	investigation_journal.deduction_erased.connect(_on_journal_data_changed)
 	investigation_journal.journal_reset.connect(_refresh_journal_ui)
 	mental_skills.skills_changed.connect(_on_journal_data_changed)
 	inventory_manager.inventory_changed.connect(_on_inventory_data_changed)
@@ -930,49 +933,63 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 		}, Vector3(4.8, 0.0, -1.8))
 
 	elif scene_id == SCENE_COOP_ARCHIVE_SHED:
+		# Estações oficiais do Puzzle 74-09-13 (ROOMS/galpao_cooperativa.md §§3 e 6).
 		_add_investigable({
-			"investigable_id": "obj_coop_lot_84",
-			"display_name": "Prancheta nos Tambores (Lote 84)",
+			"investigable_id": "obj_coop_newspaper",
+			"display_name": "Recorte de Jornal — Mesa de Triagem (Ano 74)",
 			"interaction_kind": "clue",
-			"clue_id": "clue_coop_lot_84",
+			"clue_id": "clue_coop_drilling_news",
 			"passive_skill_id": "mycelium_trail",
 			"passive_difficulty": 7,
-			"passive_note": "O número '84' está gravado a punção metálica no selo da Hesperia.",
+			"passive_note": "O mofo nos motores não é bolor comum — são hifas rígidas ligadas ao acidente de 74 na mineradora.",
+			"show_floating_label": false,
+			"color": Color("#8E836B"),
+			"size": Vector3(0.55, 0.35, 0.55),
+		}, Vector3(-5.6, 0.85, 2.2))
+
+		_add_investigable({
+			"investigable_id": "obj_coop_manifest",
+			"display_name": "Guia de Entrega Química — Doca (Lote 09)",
+			"interaction_kind": "clue",
+			"clue_id": "clue_coop_chemical_batch",
+			"passive_skill_id": "badge_voice",
+			"passive_difficulty": 7,
+			"passive_note": "A rubrica oficial do condado ao lado do Lote 09 pertence ao Xerife Arthur Graves.",
 			"show_floating_label": false,
 			"color": Color("#8A7754"),
 			"size": Vector3(0.55, 0.45, 0.55),
 		}, Vector3(5.0, 0.0, -3.1))
 
 		_add_investigable({
-			"investigable_id": "obj_coop_lot_07",
-			"display_name": "Canhoto do Escritório (Mês 07)",
+			"investigable_id": "obj_coop_ledger",
+			"display_name": "Livro de Ponto Agrícola — Escritório (Total 13)",
 			"interaction_kind": "clue",
-			"clue_id": "clue_coop_lot_07",
-			"passive_skill_id": "badge_voice",
+			"clue_id": "clue_coop_ledger_names",
+			"passive_skill_id": "ash_memory",
 			"passive_difficulty": 7,
-			"passive_note": "A assinatura no carimbo '07' é do próprio Xerife Arthur Graves.",
+			"passive_note": "O livro ficou aberto no meio de uma frase — 13 trabalhadores sem baixa, incluindo um Kowalski.",
 			"show_floating_label": false,
 			"color": Color("#9A8E74"),
 			"size": Vector3(0.5, 0.35, 0.5),
 		}, Vector3(-6.0, 0.85, -4.0))
 
 		_add_investigable({
-			"investigable_id": "obj_coop_lot_tk",
-			"display_name": "Crachá Quebrado no Ralo (TK)",
+			"investigable_id": "obj_coop_drain",
+			"display_name": "Ralo da Doca com Lama Verde",
 			"interaction_kind": "clue",
-			"clue_id": "clue_coop_lot_tk",
+			"clue_id": "clue_drain_to_wells",
 			"passive_skill_id": "plague_taxonomy",
 			"passive_difficulty": 7,
-			"passive_note": "Resina seca envolve as iniciais 'TK' — idêntica às amostras da encosta.",
+			"passive_note": "Solvente orgânico e resina escorrem do tambor tombado direto para a drenagem dos poços.",
 			"show_floating_label": false,
-			"color": Color("#6A7D6B"),
-			"size": Vector3(0.5, 0.35, 0.5),
+			"color": Color("#5C7A5E"),
+			"size": Vector3(0.6, 0.35, 0.6),
 		}, Vector3(3.4, 0.0, -1.2))
 
 		if not inventory_manager.has_item("crowbar", 1):
 			_add_investigable({
 				"investigable_id": "obj_coop_crowbar",
-				"display_name": "Barra de Ferro",
+				"display_name": "Barra de Ferro Enferrujada",
 				"interaction_kind": "pickup",
 				"pickup_item_id": "crowbar",
 				"pickup_quantity": 1,
@@ -984,7 +1001,7 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 		if not inventory_manager.has_item("extraction_kit", 1):
 			_add_investigable({
 				"investigable_id": "obj_coop_extraction_kit",
-				"display_name": "Kit de Extração",
+				"display_name": "Kit de Extração de Esporos",
 				"interaction_kind": "pickup",
 				"pickup_item_id": "extraction_kit",
 				"pickup_quantity": 1,
@@ -995,7 +1012,7 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 
 		_add_investigable({
 			"investigable_id": "obj_coop_locked_cabinet",
-			"display_name": "Armário de Arquivos (Cadeado 84-07-TK)",
+			"display_name": "Armário de Arquivos (Cadeado 74-09-13)",
 			"interaction_kind": "action",
 			"custom_action": "open_padlock",
 			"show_floating_label": false,
@@ -1221,7 +1238,8 @@ func _execute_door_room_change(
 		hud.set_status_message(banner_msg)
 
 
-## Tenta resolver o cadeado 84-07-TK da Cooperativa (usado pela UI e testes GUT).
+## Tenta resolver o cadeado 74-09-13 da Cooperativa (usado pela UI e testes GUT).
+## Confirmação 1: erro de combinação aplica -3 Sanidade sem travar o puzzle (galpao_cooperativa.md §3).
 func try_solve_coop_padlock(dial_1: String, dial_2: String, dial_3: String) -> Dictionary:
 	var res: Dictionary = coop_padlock.try_unlock(dial_1, dial_2, dial_3)
 	if bool(res.get("unlocked", false)):
@@ -1237,11 +1255,15 @@ func try_solve_coop_padlock(dial_1: String, dial_2: String, dial_3: String) -> D
 		world_state_manager.trigger_district_warning("district_2")
 		padlock_overlay.close_modal()
 		_sync_player_locks_and_cursor()
-		hud.set_status_message("Armário 84-07-TK aberto! Coletados: Fichas dos Desaparecidos + Mapa Rural. [Rádio AM: Distrito 2 em ALERTA]")
+		hud.set_status_message("Armário 74-09-13 aberto! Coletados: Fichas dos Desaparecidos + Mapa Rural. [Rádio AM: Distrito 2 em ALERTA]")
 	else:
 		if audio_hooks != null:
 			audio_hooks.play_sfx("door_locked_rattle")
-		padlock_overlay.set_feedback("Combinação incorreta (%s). Tente novamente." % str(res.get("code", "")))
+		if str(res.get("error", "")) == "WRONG_COMBINATION" and player_stats != null:
+			player_stats.set_sanity(player_stats.sanity - 3)
+			padlock_overlay.set_feedback("Clique seco — combinação incorreta (%s) (-3 Sanidade). Tente novamente." % str(res.get("code", "")))
+		else:
+			padlock_overlay.set_feedback("Combinação inválida (%s). Tente novamente." % str(res.get("code", "")))
 	return res
 
 
@@ -1265,11 +1287,11 @@ func _show_demo_act1_ending() -> void:
 	var d2_label: String = "ALERTA (Rádio AM)" if d2_state == WorldTypes.DistrictState.WARNING else ("CORROMPIDA" if d2_state == WorldTypes.DistrictState.CORRUPTED else "NORMAL")
 	var summary: String = (
 		"Você atingiu a Barreira de Miasma no topo da Trilha da Encosta (+4.0m — Distrito 4).\n\n"
-		+ "• Armário 84-07-TK resolvido: %s\n" % ("Sim" if coop_padlock.is_unlocked() else "Não")
+		+ "• Armário 74-09-13 resolvido: %s\n" % ("Sim" if coop_padlock.is_unlocked() else "Não")
 		+ "• Trabalhador Mutado (Estágio 3) vencido: %s\n" % ("Sim" if worker_done else "Não")
 		+ "• Estado do Distrito 2 (Cooperativa): %s\n" % d2_label
 		+ "• Pistas registradas no Diário: %d\n\n" % investigation_journal.get_collected_clue_ids().size()
-		+ "Fim do recorte jogável do Ato 1 (Demo MVP — Frente A). Obrigado por jogar!"
+		+ "Fim do recorte jogável do Ato 1 (Demo MVP). Obrigado por jogar!"
 	)
 	demo_ending_overlay.show_ending(summary)
 	_sync_player_locks_and_cursor()
@@ -1366,7 +1388,7 @@ func _start_dialogue_for_investigable(target: InvestigableObject3D) -> void:
 			var is_day: bool = world_state_manager.get_clock().get_period() == WorldTypes.DayPeriod.DAY
 			dialogue_engine.start_dialogue(Act1DemoData.build_sam_delgado_dialogue(is_day))
 		"john_sedan":
-			dialogue_engine.start_dialogue(Act1DemoData.build_john_sedan_dialogue(inventory_manager.has_item("missing_persons_files", 1)))
+			dialogue_engine.start_dialogue(Act1DemoData.build_john_sedan_dialogue(inventory_manager.has_item("revolver_38", 1)))
 		_:
 			dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
 
@@ -1375,7 +1397,7 @@ func _execute_custom_investigable_action(target: InvestigableObject3D) -> void:
 	match target.custom_action:
 		"open_padlock":
 			if coop_padlock.is_unlocked():
-				hud.set_status_message("O armário 84-07-TK já foi aberto.")
+				hud.set_status_message("O armário 74-09-13 já foi aberto.")
 				return
 			_close_all_modals()
 			padlock_overlay.open_puzzle(coop_padlock, player_stats.sanity, player_stats.max_sanity)
@@ -1579,11 +1601,13 @@ func _refresh_world_ui_and_atmosphere() -> void:
 
 func _on_use_inventory_item_requested(item_id: String) -> void:
 	var result: Dictionary = {}
+	var used_in_world: bool = false
 	if combat_manager.get_state() == CombatTypes.CombatState.PLAYER_TURN:
 		var aimed_id: String = _get_valid_aimed_enemy_id()
 		result = inventory_manager.use_item_in_combat(item_id, combat_manager, aimed_id)
 	elif combat_manager.get_state() == CombatTypes.CombatState.INACTIVE:
 		result = inventory_manager.use_item_in_world(item_id, player_stats)
+		used_in_world = true
 	else:
 		result = {"ok": false, "error": "CANNOT_USE_ITEM_NOW"}
 
@@ -1591,8 +1615,15 @@ func _on_use_inventory_item_requested(item_id: String) -> void:
 	# o modal de Inventário; evita gravar texto obsoleto em um painel já fechado.
 	var inv_still_open: bool = bool(roguelike_hud.get_displayed_state()["inventory_visible"])
 	if bool(result.get("ok", false)):
+		var feedback: String = "Item usado: %s" % str(result["data"]["display_name"])
+		# Ressalva 1: efeito Letes consistente ao beber Uísque pelo inventário no mundo,
+		# mantendo InventoryManager puro/desacoplado de InvestigationJournal.
+		if used_in_world and item_id == "whiskey_flask" and investigation_journal != null:
+			var erased: Array[String] = investigation_journal.erase_recent_deductions(1)
+			if not erased.is_empty():
+				feedback += " (Letes: %d dedução borrada)" % erased.size()
 		if inv_still_open:
-			roguelike_hud.set_inventory_feedback("Item usado: %s" % str(result["data"]["display_name"]))
+			roguelike_hud.set_inventory_feedback(feedback)
 		_refresh_roguelike_ui()
 	elif inv_still_open:
 		roguelike_hud.set_inventory_feedback("Não foi possível usar: %s" % str(result.get("error", "")))
@@ -1638,7 +1669,14 @@ func _on_dialogue_ended(_dialogue_id: String, _flags: Dictionary) -> void:
 
 
 func _on_deduction_combine_requested(clue_a_id: String, clue_b_id: String) -> void:
-	var result: Dictionary = investigation_journal.combine_clues(clue_a_id, clue_b_id)
+	_apply_deduction_result(investigation_journal.combine_clues(clue_a_id, clue_b_id))
+
+
+func _on_deduction_combine_many_requested(clue_ids: Array[String]) -> void:
+	_apply_deduction_result(investigation_journal.combine_clue_list(clue_ids))
+
+
+func _apply_deduction_result(result: Dictionary) -> void:
 	if bool(result.get("ok", false)):
 		var ded: Dictionary = result["data"]["deduction"] as Dictionary
 		var status_tag: String = "Dedução concluída" if bool(ded["is_correct"]) else "Hipótese arriscada registrada"

@@ -13,6 +13,7 @@ signal interact_button_pressed
 signal dialogue_choice_selected(option_index: int)
 signal dialogue_close_requested
 signal deduction_combine_requested(clue_a_id: String, clue_b_id: String)
+signal deduction_combine_many_requested(clue_ids: Array[String])
 
 var _ui_built: bool = false
 var _journal_toggle_button: Button = null
@@ -478,7 +479,7 @@ func _toggle_clue_selection(clue_id: String) -> void:
 	if _selected_clue_ids.has(clue_id):
 		_selected_clue_ids.erase(clue_id)
 	else:
-		if _selected_clue_ids.size() >= 2:
+		if _selected_clue_ids.size() >= InvestigationJournal.MAX_DEDUCTION_CLUES:
 			_selected_clue_ids.pop_front()
 		_selected_clue_ids.append(clue_id)
 
@@ -493,13 +494,19 @@ func _toggle_clue_selection(clue_id: String) -> void:
 
 func _update_combine_button_state() -> void:
 	if _combine_button != null:
-		_combine_button.disabled = _selected_clue_ids.size() != 2
+		var count: int = _selected_clue_ids.size()
+		_combine_button.disabled = (
+			count < InvestigationJournal.MIN_DEDUCTION_CLUES
+			or count > InvestigationJournal.MAX_DEDUCTION_CLUES
+		)
 
 
 func _on_combine_button_pressed() -> void:
-	if _selected_clue_ids.size() != 2:
-		return
-	deduction_combine_requested.emit(_selected_clue_ids[0], _selected_clue_ids[1])
+	var count: int = _selected_clue_ids.size()
+	if count == 2:
+		deduction_combine_requested.emit(_selected_clue_ids[0], _selected_clue_ids[1])
+	elif count == 3:
+		deduction_combine_many_requested.emit(_selected_clue_ids.duplicate())
 
 
 func _create_button(btn_name: String, label_text: String) -> Button:

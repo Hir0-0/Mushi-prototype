@@ -78,34 +78,35 @@ func test_interactive_door_five_states_anatomy_and_nearest_filter() -> void:
 	assert_eq(str(disabled_res["action"]), "disabled")
 
 
-func test_coop_padlock_puzzle_84_07_tk_and_acteon_false_hint() -> void:
+func test_coop_padlock_puzzle_74_09_13_and_acteon_false_hint() -> void:
 	var puzzle: CoopPadlockPuzzle = CoopPadlockPuzzle.new()
 	assert_false(puzzle.is_unlocked())
 
-	# Dica lúcida (Sanidade >= 50%) vs dica contaminada Actéon (Sanidade < 50% sugerindo "86").
+	# Dica lúcida (Sanidade >= 50%) vs dica contaminada Actéon (Sanidade < 50% sugerindo "76").
 	var lucid_hint: Dictionary = puzzle.get_hint_for_sanity(80, 100)
 	assert_false(bool(lucid_hint["unreliable"]))
-	assert_eq(str(lucid_hint["suggested_dial_1"]), "84")
+	assert_eq(str(lucid_hint["suggested_dial_1"]), "74")
 
 	var acteon_hint: Dictionary = puzzle.get_hint_for_sanity(40, 100)
 	assert_true(bool(acteon_hint["unreliable"]))
-	assert_eq(str(acteon_hint["suggested_dial_1"]), "86")
+	assert_eq(str(acteon_hint["suggested_dial_1"]), "76")
 
-	# Combinação sugerida pela alucinação ("86-07-TK") falha; solução real ("84-07-TK") destranca.
-	var wrong_res: Dictionary = puzzle.try_unlock("86", "07", "TK")
+	# Combinação sugerida pela alucinação ("76-09-13") falha; solução real ("74-09-13") destranca.
+	var wrong_res: Dictionary = puzzle.try_unlock("76", "09", "13")
 	assert_false(bool(wrong_res["ok"]))
+	assert_eq(str(wrong_res["error"]), "WRONG_COMBINATION")
 	assert_false(puzzle.is_unlocked())
 	assert_eq(puzzle.get_attempts(), 1)
 
-	var invalid_res: Dictionary = puzzle.try_unlock("99", "07", "TK")
+	var invalid_res: Dictionary = puzzle.try_unlock("99", "09", "13")
 	assert_false(bool(invalid_res["ok"]))
 	assert_eq(str(invalid_res["error"]), "INVALID_DIAL_VALUE")
 
-	var ok_res: Dictionary = puzzle.try_unlock("84", "07", "TK")
+	var ok_res: Dictionary = puzzle.try_unlock("74", "09", "13")
 	assert_true(bool(ok_res["ok"]))
 	assert_true(bool(ok_res["unlocked"]))
 	assert_true(puzzle.is_unlocked())
-	assert_eq(puzzle.get_code_string(), "84-07-TK")
+	assert_eq(puzzle.get_code_string(), "74-09-13")
 
 
 func test_audio_hooks_manager_silent_degradation_and_concrete_fallback() -> void:
