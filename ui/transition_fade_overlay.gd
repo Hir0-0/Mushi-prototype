@@ -79,5 +79,17 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 
+## Cancela imediatamente qualquer fade yohaku pendente (evita callback obsoleto após F6/F9 ou combate).
+func cancel_transition() -> void:
+	# Causa raiz (fix): um Tween de porta pendente não pode disparar _execute_door_room_change()
+	# depois de um quick-load ou início de combate.
+	if _active_tween != null and _active_tween.is_valid():
+		_active_tween.kill()
+		_active_tween = null
+	_transitioning = false
+	if _fade_rect != null:
+		_fade_rect.color.a = 0.0
+
+
 func get_last_duration() -> float:
 	return _last_duration

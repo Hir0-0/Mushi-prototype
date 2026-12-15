@@ -119,8 +119,14 @@ func _physics_process(delta: float) -> void:
 	var modal_open: bool = _is_any_modal_open()
 
 	if not paused_by_menu and combat_manager != null:
-		# Contagem PTSD [C] 15->0 funciona tanto em exploração quanto em combate (sem modal aberto).
-		var ptsd_held: bool = not modal_open and unified_input != null and unified_input.is_ptsd_held()
+		# Contagem PTSD [C] 15->0 funciona tanto em exploração quanto em combate ACTIVE (nunca em VICTORY/DEFEAT/modal).
+		var cstate_ptsd: int = combat_manager.get_state()
+		var ptsd_allowed: bool = (
+			not modal_open
+			and cstate_ptsd != CombatTypes.CombatState.VICTORY
+			and cstate_ptsd != CombatTypes.CombatState.DEFEAT
+		)
+		var ptsd_held: bool = ptsd_allowed and unified_input != null and unified_input.is_ptsd_held()
 		combat_manager.update_ptsd_countdown(delta, ptsd_held)
 
 		if combat_manager.is_active():
@@ -393,6 +399,8 @@ func _reset_transient_controls_and_fov() -> void:
 	if player != null:
 		player.reset_dialogue_zoom()
 	if retro_post_process != null:
+		# Causa raiz (fix): limpa flash residual de gore (#6B1D24) ao pausar, encerrar combate ou dar quick-load.
+		retro_post_process.clear_transient_effects()
 		retro_post_process.update_from_sanity(
 			player_stats.sanity if player_stats != null else 100,
 			player_stats.max_sanity if player_stats != null else 100,
@@ -566,9 +574,13 @@ func _on_quick_load_pressed() -> void:
 	# Commit transacional após 100% das validações passarem.
 	var previous_seed: int = _dungeon_seed
 	var previous_room_count: int = int(active_dungeon.get("room_count", 0))
+	if transition_fade != null:
+		transition_fade.cancel_transition()
 	_reset_transient_controls_and_fov()
 	_close_all_modals()
 	_stop_test_encounter()
+	if combat_manager != null:
+		combat_manager.reset_for_save_load()
 
 	_apply_dungeon_to_router(candidate_dungeon, saved_seed, rstate)
 
@@ -809,6 +821,8 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 	if enemies.is_empty():
 		return
 
+	if transition_fade != null:
+		transition_fade.cancel_transition()
 	_reset_transient_controls_and_fov()
 	_close_all_modals()
 	_set_investigables_enabled(false)
@@ -839,6 +853,8 @@ func _start_combat_with_enemies(enemies: Array[CombatEnemy]) -> void:
 
 
 func _stop_test_encounter() -> void:
+	if transition_fade != null:
+		transition_fade.cancel_transition()
 	_reset_transient_controls_and_fov()
 	_clear_enemy_targets()
 	if notebook_ui != null:
@@ -874,6 +890,8 @@ func start_trail_worker_encounter() -> Dictionary:
 	if _is_combat_ui_open() or _is_any_modal_open():
 		return {"ok": false, "error": "BLOCKED_BY_ACTIVE_STATE"}
 
+	if transition_fade != null:
+		transition_fade.cancel_transition()
 	_reset_transient_controls_and_fov()
 	_close_all_modals()
 	_set_investigables_enabled(false)
@@ -1305,6 +1323,8 @@ func _execute_door_room_change(
 ) -> void:
 	if not scene_router.has_scene(target_scene):
 		return
+	# Causa raiz (fix): limpa holds [C]/[E], recarga em curso e FOV ao atravessar portas entre salas.
+	_reset_transient_controls_and_fov()
 	_close_all_modals()
 	if is_inter and not target_district.is_empty():
 		world_state_manager.travel_to_district(target_district)
@@ -1678,6 +1698,8 @@ func _refresh_world_ui_and_atmosphere() -> void:
 
 
 func _on_equip_pharmakon_requested(item_id: String) -> void:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
 	if combat_manager.set_equipped_pharmakon(item_id):
 		var def: ItemData = inventory_manager.get_item_definition(item_id)
 		var label: String = def.display_name if def != null else item_id
@@ -1687,8 +1709,9 @@ func _on_equip_pharmakon_requested(item_id: String) -> void:
 
 
 func _on_use_inventory_item_requested(item_id: String) -> void:
-	if combat_manager.is_active():
-		notebook_ui.set_inventory_feedback("Em combate tempo real use [Q] para Phármakon.")
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		if notebook_ui != null and notebook_ui.is_open():
+			notebook_ui.set_inventory_feedback("Em combate tempo real use [Q] para Phármakon.")
 		return
 	var result: Dictionary = inventory_manager.use_item_in_world(item_id, player_stats)
 	if bool(result.get("ok", false)):
@@ -1706,6 +1729,8 @@ func _on_use_inventory_item_requested(item_id: String) -> void:
 
 
 func _on_combine_inventory_items_requested(item_a_id: String, item_b_id: String) -> void:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
 	var result: Dictionary = inventory_manager.combine_items(item_a_id, item_b_id)
 	if bool(result.get("ok", false)):
 		notebook_ui.set_inventory_feedback("Criado: %s!" % str(result["data"]["result_display_name"]))
@@ -1752,10 +1777,14 @@ func _on_dialogue_ended(_dialogue_id: String, _flags: Dictionary) -> void:
 
 
 func _on_deduction_combine_requested(clue_a_id: String, clue_b_id: String) -> void:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
 	_apply_deduction_result(investigation_journal.combine_clues(clue_a_id, clue_b_id))
 
 
 func _on_deduction_combine_many_requested(clue_ids: Array[String]) -> void:
+	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
+		return
 	_apply_deduction_result(investigation_journal.combine_clue_list(clue_ids))
 
 
@@ -1951,6 +1980,10 @@ func _compute_distance_to_enemy(enemy_id: String) -> float:
 func _on_weapon_slot_pressed(slot_index: int) -> void:
 	if _is_any_modal_open():
 		return
+	# Causa raiz (fix): bloqueia troca de slot enquanto tela de VICTORY/DEFEAT aguarda confirmação.
+	var cstate: int = combat_manager.get_state() if combat_manager != null else CombatTypes.CombatState.INACTIVE
+	if cstate == CombatTypes.CombatState.VICTORY or cstate == CombatTypes.CombatState.DEFEAT:
+		return
 	var res: Dictionary = combat_manager.equip_slot(slot_index)
 	if bool(res.get("ok", false)):
 		if slot_index == CombatTypes.WeaponSlot.FLASHLIGHT and player != null and not player.is_flashlight_enabled():
@@ -1999,6 +2032,9 @@ func _on_primary_fire_pressed() -> void:
 func _on_reload_pressed() -> void:
 	if _is_any_modal_open():
 		return
+	var cstate: int = combat_manager.get_state() if combat_manager != null else CombatTypes.CombatState.INACTIVE
+	if cstate == CombatTypes.CombatState.VICTORY or cstate == CombatTypes.CombatState.DEFEAT:
+		return
 	var res: Dictionary = combat_manager.start_reload()
 	if not bool(res.get("ok", false)):
 		var err: String = str(res.get("error", ""))
@@ -2006,6 +2042,8 @@ func _on_reload_pressed() -> void:
 			hud.show_toast("Sem cartuchos .38 na reserva!", 2.5)
 		elif err == "CYLINDER_ALREADY_FULL":
 			hud.show_toast("Tambor .38 já está cheio.", 2.0)
+		elif err == "REVOLVER_NOT_EQUIPPED":
+			hud.show_toast("Equipe o Revólver .38 [1] para recarregar.", 2.0)
 	else:
 		_refresh_sulfur_hud()
 

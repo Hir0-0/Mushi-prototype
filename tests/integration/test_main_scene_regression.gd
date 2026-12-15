@@ -120,6 +120,54 @@ func test_cursor_capture_is_blocked_while_notebook_pause_or_dialogue_is_open() -
 	assert_true(_main.player.is_dialogue_zoom_active())
 
 
+func test_quick_load_clears_gore_ptsd_cooldown_supports_v1_to_v4_stats_and_locks_ended_combat_inputs() -> void:
+	# 1) Save v1 legado (com chaves antigas ap/max_ap) e save v4 sem ap/max_ap devem carregar intactos sem barra de AP.
+	var v1_legacy: Dictionary = {
+		"schema_version": 1,
+		"slot_id": 1,
+		"saved_at_unix": 1700000000,
+		"scene_id": MainScene.SCENE_TEST_ROOM,
+		"player_position": {"x": 0.5, "y": 0.1, "z": 1.5},
+		"stats": {"hp": 72, "max_hp": 100, "stamina": 64, "max_stamina": 100, "sanity": 80, "max_sanity": 100, "ap": 2, "max_ap": 4},
+	}
+	var migrated_res: Dictionary = SaveSlotData.from_dict(v1_legacy)
+	assert_true(bool(migrated_res["ok"]))
+	var slot_v4: SaveSlotData = migrated_res["data"] as SaveSlotData
+	assert_true(bool(_main.save_manager.save_slot(MainScene.QUICK_SAVE_SLOT, slot_v4)["ok"]))
+
+	# Dispara gore flash + cooldown PTSD antes do quick-load.
+	_main.retro_post_process.trigger_gore_flash(0.9)
+	assert_gt(float(_main.retro_post_process.get_effect_state()["gore_flash"]), 0.5)
+	_main.player_stats.set_sanity(40)
+	assert_true(bool(_main.combat_manager.update_ptsd_countdown(CombatManager.PTSD_HOLD_DURATION_SEC + 0.1, true)["ok"]))
+	assert_true(_main.combat_manager.is_calm_focus_active())
+
+	_main.unified_input.quick_load_pressed.emit()
+	assert_eq(_main.player_stats.hp, 72)
+	assert_eq(_main.player_stats.stamina, 64)
+	assert_eq(_main.player_stats.sanity, 80)
+	assert_false(bool(_main.hud.get_displayed_values()["has_ap_bar"]), "GameHUD v2.0 não deve exibir barra de AP após load de save v1.")
+	assert_almost_eq(float(_main.retro_post_process.get_effect_state()["gore_flash"]), 0.0, 0.001, "Quick-load deve limpar flash residual de gore.")
+	assert_false(_main.combat_manager.is_calm_focus_active(), "Quick-load deve limpar foco calmo/cooldown PTSD da timeline anterior.")
+
+	# 2) Em VICTORY, troca de slot [1..4] e recarga [R] devem permanecer bloqueados.
+	_main.inventory_manager.add_item("ammo_38_cartridge", 4)
+	_main.unified_input.combat_toggle_pressed.emit()
+	var e1: CombatEnemy = _main.combat_manager.get_enemy_by_id("sporling_1")
+	var e2: CombatEnemy = _main.combat_manager.get_enemy_by_id("stalker_1")
+	e1.hp = 1
+	e2.hp = 1
+	_main.combat_manager.fire_revolver({"hit": true, "enemy_id": "sporling_1", "is_weak_point": false})
+	_main.combat_manager.step(0.5, _main.player.global_position)
+	_main.combat_manager.fire_revolver({"hit": true, "enemy_id": "stalker_1", "is_weak_point": false})
+	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.VICTORY)
+
+	_main.unified_input.weapon_slot_pressed.emit(CombatTypes.WeaponSlot.CROWBAR)
+	assert_eq(_main.combat_manager.get_active_slot(), CombatTypes.WeaponSlot.REVOLVER_38, "Troca de arma deve ficar bloqueada em VICTORY.")
+	_main.unified_input.reload_pressed.emit()
+	assert_false(_main.combat_manager.is_reloading(), "Recarga [R] deve ficar bloqueada em VICTORY.")
+
+
 func _clean_test_saves() -> void:
 	if _main == null or _main.save_manager == null:
 		return
