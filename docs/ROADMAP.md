@@ -66,15 +66,17 @@ Cada ciclo segue o fluxo REA: **proposta de plano → aprovação do PO → impl
 
 ---
 
-## Demo MVP Jogável — "Uma Noite em Ashpine" *(Vertical Slice Ato 1 — Prioridade Atual)*
-- [x] **Frente A (`Issue #9` — Engenheiro):** Portas físicas interativas (`InteractiveDoor3D`, migrando `Tab` para o Diário nas salas Demo), 4 salas-âncora 3D reais (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail` em `district_4`), 16 PNGs finais `NEAREST`, iluminação em bolsões `SpotLight3D`, Lanterna na mão (`[F]`), *headbob*, corte *yohaku*, hooks silenciosos de áudio, puzzle `84-07-TK` e fluxo completo do Ato 1 até a Barreira de Miasma (`DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`).
-- [ ] **Frente B (`Issue #10` — Engenheiro):** Redesign UI/UX anos 1980 — remoção de `Label3D` flutuantes e barra fixa de debug, Retículo Central Dinâmico (`16×16`), `GameHUD` minimalista, Caderno do Detetive unificado (4 abas em papel pautado), diálogo noir com retrato, `CombatHUD` com cápsulas de AP + viewmodels 2D, overlay tátil `84-07-TK` e shader Bayer 4×4 + vinheta de Sanidade (`UI_UX_SPEC.md`).
-- [ ] **Frente C (`Issue #11` — Assets):** Criação da pasta `weapons/` no Drive, expansão de `assets_manifest.json` + `docs/ASSETS_NEEDED.md` + `docs/ASSETS_SYNC.md` para o pacote fechado da Demo (26 visuais pixel art + áudios CC0) e integração incremental a partir de `MUSHI/02_FINAL/` (`DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`).
+## Demo MVP & Alinhamento Canon Master v4 — Vertical Slice Ato 1 *(Prioridade Atual)*
+- [x] **Frente C Visuais (`Issue #11` Partes 1–2 — Assets):** Pasta `weapons/` no Drive, manifesto v2.1.0 (46 entradas) e **26/26 PNGs pixel art finais + 5/5 legados** integrados em `assets/final/` e `assets/placeholders/` (`ffd9ec8`, `1572ed7`).
+- [x] **Frente A (`Issue #9` — Engenheiro):** Portas físicas interativas (`InteractiveDoor3D`, migrando `Tab` para o Diário nas salas Demo), 4 salas-âncora 3D reais (`ashpine_main_street`, `rusty_lantern_bar`, `coop_archive_shed`, `hillside_trail` em `district_4`), 16 PNGs finais `NEAREST`, iluminação em bolsões `SpotLight3D`, Lanterna na mão (`[F]`), *headbob*, corte *yohaku*, hooks silenciosos de áudio, puzzle inicial e fluxo do Ato 1 (`bf41649`).
+- [ ] **Patch 1 Canon v4 (`Issue #12` — Engenheiro):** Dados, lore e textos do roteiro v4 (`DIALOGUES/demo_ato1_completo.md`), migração do cadeado `84-07-TK` → **`74-09-13`** (3 discos numéricos), itens de ritual (chiclete/café 2,5 colheres), `.38` (`2+4` balas), dedução de 3 pistas (`deduction_mines_origin`) e paridade L10N nos 5 idiomas.
+- [ ] **Patch 2 Canon v4 / Frente B (`Issue #10` — Engenheiro):** Refatoração de `systems/combat/` de turnos/AP para **Combate Tempo Real estilo *Sulfur*** (tiro/recarga manual `[R]`, corpo a corpo, esquiva com Stamina, `[Q]` *Phármakon*, extração segurando `[E]`, contagem PTSD `[C]` `15→0`, *gore* `#6B1D24`) + **Redesign UI/UX v2.0** (sem AP, zero `Label3D`/barra debug, Retículo `80×16`, Viewmodels `vm_*`, Caderno do Detetive 4 abas, diálogos com retratos `por_*` e shader Bayer 4×4).
+- [ ] **Patch 3 Canon v4 (`Issue #13` — Engenheiro):** **Tempo Híbrido** (tick tempo real pausável em `WorldClock` + saltos em blocos), Cena 1 no Sedã, novos interiores **Motel Hub (Quarto 4 + Minigame 1 Filtro)** e **Delegacia (3 rotas *immersive sim*)**, **Minigame 2 (Galões)** no Bar e evolução da trilha para **Entrada das Minas Abandonadas** (vagonetas + Infectado Estágio 3 + Casulo pulsando).
+- [ ] **Frente C Áudio (`Issue #11` Parte 3 — Assets):** Integração dos 15 áudios CC0 `.ogg` em `assets/final/audio/` e fechamento de `#11`.
 
 ---
 
 ## Ciclo 6 — Polimento Final, Mobile UX e Expansão Ato 2–3
 - [ ] Refinamento dos controles touch (joystick visual dinâmico, botões de ação e mira mobile — Issue `#4`).
-- [ ] Refinamento de efeitos visuais/sonoros de baixa Sanidade (`< 50%` *Actéon* e `< 30%` Colapso — `ART_DIRECTION.md` §4.3).
-- [ ] Expansão de módulos procedurais de bioma e salas-âncora dos Atos 2–3 (pós-Ciclo Criativo 2).
+- [ ] Expansão dos 15 locais restantes de Ashpine (Atos 2–3), módulos procedurais de bioma (Minas/Floresta/Pátio Industrial) e 4 Finais.
 - [ ] Verificação de performance para exportação PC e Android.

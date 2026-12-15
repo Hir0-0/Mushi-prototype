@@ -1,52 +1,52 @@
-# Status do Projeto — Atualizado em 2026-12-10
+# Status do Projeto — Atualizado em 2026-12-15
 
 ## Visão geral
-- **Fase atual:** **Demo MVP Jogável ("Uma Noite em Ashpine") — Transição para Frente A (`Issue #9` — Engenheiro)** (Frente C Visuais `26/26` + `5/5` legados **100% integrados** em `1572ed7`; Lote Áudio CC0 adiado para etapa posterior por decisão do Diretor)
-- **% concluído Demo MVP:** Frente C Visuais (`#11` Parte 1 + Visuais): **100%** (31/46 integrados; 15 `.ogg` adiados) | Frente A (`#9` — Salas Reais + Portas + Game Feel): **0% (pronto para proposta REA)** | Frente B (`#10` — UI/UX + Caderno + Viewmodels): **0%**
-- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `1572ed7`, run `48616672747` — 31s; 25 scripts, 107/107 testes, 1372 asserts, 0 falhas)
+- **Fase atual:** **Alinhamento Canon Master v4 & Vertical Slice Ato 1 em 3 Patches Sequenciais** (`#12` Patch 1 → `#10` Patch 2 *Sulfur* + UI Frente B v2.0 → Bug Fix → `#13` Patch 3 Tempo Híbrido + Motel/Delegacia/Minas + 2 Minigames → Bug Fix → `#11` Áudio CC0)
+- **% concluído:** Ciclos 1–5 + `#6` + `#8` + `#11` (26/26 Visuais) + Frente A `#9` (`bf41649`) + Consolidação Canon Master v4 (`807ba07`): **100%** | Patches Canon v4 (`#12` / `#10` / `#13`): **0%**
+- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `807ba07`, run `49543301295` — 24s)
 - **Bloqueios ativos:** 0
-- **Aprovações pendentes:** 1 (commit dos docs de PO atualizados registrando os 26 visuais integrados e liberando o disparo da Frente A `#9` no Engenheiro)
+- **Aprovações pendentes:** 1 (commit do alinhamento de `docs/GDD.md`, `docs/ROADMAP.md`, `docs/PO_STATUS.md`, `docs/PO_BACKLOG.md` e `docs/handoffs/*.md` para liberar a proposta técnica REA do **Patch 1 `#12`** no chat Engenheiro)
 
 ---
 
 ## Chats operacionais
 
-### Engenheiro *(PRONTO PARA DISPARO — FRENTE A `Issue #9`)*
-- **Em andamento:** Pronto para iniciar a **Proposta Técnica REA da Frente A (`Issue #9`)** já consumindo os **26 PNGs pixel art finais em `res://assets/final/`** (texturas `128×128` com `TEXTURE_FILTER_NEAREST` + sprites billboard `256×256` em `character/` e `environment/`), com ganchos de áudio silenciosos para os 15 `.ogg` (`res://assets/final/audio/`) adiados para depois.
-- **Fila sequencial:**
-  1. **Frente A (`#9`):** `InteractiveDoor3D`, 4 salas-âncora 3D reais, bolsões `SpotLight3D`, Lanterna `[F]`, *headbob*, corte *yohaku*, puzzle `84-07-TK` e fluxo Ato 1 até Barreira de Miasma.
-  2. *(Hardening Bug Fix pós-Frente A)*
-  3. **Frente B (`#10`):** Redesign UI/UX anos 1980, remoção de `Label3D`/barra debug, retículo dinâmico `ui_reticle_sheet.png` (`80×16`), Caderno Unificado (`ui_notebook_paper.png`), retratos `por_*.png` (`128×128`), viewmodels `vm_*.png` (`256×256`), overlay `84-07-TK` e shader Bayer 4×4.
-
-### Assets
-- **Concluído recente:**
-  - `ffd9ec8` — Frente C Parte 1: criação de `weapons/` no Drive, expansão do manifesto v2.0.0 (46 entradas) e sincronização de `MUSHI/00_MANIFEST/`.
-  - `1572ed7` — Frente C Parte 2 (Visuais): **26/26 PNGs finais da Demo MVP** integrados em `assets/final/{environment,character,ui,weapons}/` + **5/5 placeholders legados** atualizados em `assets/placeholders/` (CI verde: 107/107 testes).
-- **Em andamento:** **Standby** (Issue `#11` permanece aberta apenas para o Lote Áudio CC0 — 15 `.ogg` — que o Diretor deixou para depois das Frentes A e B).
+### Engenheiro *(PRONTO PARA DISPARO — PATCH 1 `Issue #12`)*
+- **Concluído recente:** **Frente A (`#9` fechada)** em `bf41649` (CI verde `48660057788` — 29s): `InteractiveDoor3D`, 4 salas-âncora 3D reais com 11 texturas/folhagens + 5 billboards `TEXTURE_FILTER_NEAREST`, Lanterna `[F]`, *headbob*, corte *yohaku*, puzzle da Cooperativa, `AudioHooksManager` silencioso e 3 novas suítes GUT.
+- **Fila sequencial Canon Master v4 (`docs/handoffs/engenheiro.md`):**
+  1. **Patch 1 — Issue `#12` (Complexidade Baixa — AGORA):** Dados, lore, roteiro `demo_ato1_completo.md`, migração do cadeado `84-07-TK` → **`74-09-13`** (3 discos numéricos), itens de ritual (chiclete/café 2,5 colheres), `.38` (`2+4` balas), dedução de 3 pistas (`deduction_mines_origin`) e paridade L10N nos 5 idiomas.
+  2. **Patch 2 / Frente B — Issue `#10` (Complexidade Alta — próxima):** Refatoração de `systems/combat/` para **combate FPS em tempo real estilo *Sulfur*** (sem turnos/AP: tiro/recarga `[R]`, corpo a corpo, esquiva Stamina, `[Q]` *Phármakon*, extração segurando `[E]`, PTSD `[C]` `15→0`, *gore* `#6B1D24`) + **Redesign UI/UX v2.0** (sem AP, Caderno Unificado 4 abas, retículo `80×16`, viewmodels `vm_*`, retratos `por_*`, shader Bayer 4×4).
+  3. *(Janela dedicada de Hardening Bug Fix pós-Patch 2)*
+  4. **Patch 3 — Issue `#13` (Complexidade Média/Alta):** **Tempo Híbrido** (tick tempo real pausável em `WorldClock` + saltos em blocos), Cena 1 no Sedã, interiores novos **Motel Hub (Quarto 4 + Minigame 1)** e **Delegacia (3 rotas)**, **Minigame 2** no Bar e evolução da trilha para **Entrada das Minas Abandonadas** (vagonetas + Infectado Estágio 3 + Casulo pulsando).
+  5. *(Janela final de Hardening Bug Fix pós-Patch 3)*
 
 ### Bug Fix
-- **Em andamento:** **Standby** (0 bugs abertos; próxima janela após a Frente A `#9`).
+- **Em andamento:** **Standby** (0 bugs abertos). Próxima janela dedicada programada **logo após o Patch 2 (`#10`)** — onde ocorrerá a grande refatoração de combate tempo real *Sulfur* + UI v2.0 — e outra **pós-Patch 3 (`#13`)**. *(Nota: não vale a pena rodar Bug Fix agora sobre o combate de turnos/AP nem sobre o puzzle `84-07-TK` da Frente A, pois ambos serão substituídos nos Patches 1 e 2!)*
+
+### Assets
+- **Em andamento:** **Standby.** Todos os **26/26 PNGs pixel art** integrados em `1572ed7` continuam 100% reaproveitados nos Patches 1–3. A Issue `#11` segue aberta apenas para o **Lote Áudio CC0 (15 `.ogg`)**, adiado para após o Patch 3 (e eventual lote extra de texturas/sprites de Motel/Delegacia/Casulo caso o Diretor decida produzir depois).
 
 ### Criativo / Design
-- **Em andamento:** **Standby** (Etapa Criativa 01 concluída em `fcc1d4f`; Ciclo Criativo 2 após a Demo MVP).
+- **Concluído recente:** **Consolidação Canon Master v4** (`807ba07`, CI verde `49543301295`): 17 arquivos consolidados em `docs/design/` (`CANON_MASTER.md`, `ENREDO_3_ATOS_COMPLETO.md`, `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md` v2.0, `UI_UX_SPEC.md` v2.0, `DIALOGUES/demo_ato1_completo.md`, etc.).
+- **Em andamento:** **Standby.**
 
 ---
 
 ## Aprovações pendentes com o Diretor
-1. **Commit da atualização dos docs de PO pós-integração visual (`docs(po): record 26 Demo MVP visuals integrated and prepare Frente A (#9)`)** — chat **PO** — *risco se não aprovar:* o chat Engenheiro não verá em `docs/handoffs/engenheiro.md` a confirmação de que todos os 26 PNGs finais já estão em `res://assets/final/` e que o áudio ficará em modo silencioso seguro até o fim.
+1. **Commit do alinhamento Canon Master v4 nos docs de PO + GDD + Roadmap** (`docs/GDD.md`, `docs/ROADMAP.md`, `docs/PO_STATUS.md`, `docs/PO_BACKLOG.md`, `docs/handoffs/*.md`) — chat **PO** — *risco se não aprovar:* `GDD.md`, `ROADMAP.md` e `docs/handoffs/engenheiro.md` na `main` ficam desalinhados com `CANON_MASTER.md` (`807ba07`) e com as novas issues `#12`, `#10` e `#13`.
 
 ---
 
 ## Próximos passos sugeridos
-1. **Diretor responder `"aprovado"` aqui** para commitar os 4 docs de PO atualizados na `main`.
-2. **Diretor colar a mensagem da Frente A (`#9`) no chat Engenheiro** para receber a proposta técnica REA (já usando os 26 PNGs reais em `res://assets/final/`).
-3. **Diretor trazer a proposta da Frente A (`#9`) aqui no PO** para revisão antes de aprovar a codificação.
-4. **Sequência restante (1 chat por vez):** Frente A (`#9`) → Bug Fix → Frente B (`#10`) → Bug Fix → Lote Áudio CC0 no chat Assets (fechando `#11`).
+1. **Diretor responder `"aprovado"` aqui** para commitar os 7 docs atualizados na `main` (`docs(po): align GDD, roadmap, backlog, and handoffs with Canon Master v4`).
+2. **Diretor colar a mensagem do Patch 1 (`#12`) no chat Engenheiro** para receber a proposta técnica REA (patch rápido e de baixo risco).
+3. **Revisar a proposta do Patch 1 (`#12`) aqui no PO** → executar `#12` → partir para a proposta arquitetural dedicada do **Patch 2 (`#10` — Combate *Sulfur* + UI v2.0)**!
 
 ---
 
 ## Riscos e conflitos
-- **Zero concorrência ativa:** Assets volta para standby; somente o **Engenheiro** atuará na Frente A (`#9`).
-- **Filtro `Nearest-Neighbor` obrigatório nas 26 artes finais:** garantir na proposta da Frente A (`#9`) que todos os `StandardMaterial3D` das 4 salas e todos os `Sprite3D` billboard configurem explicitamente `texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST` (sem blur/mipmaps borrados, conforme `ART_DIRECTION.md` §2).
-- **Áudio CC0 adiado (15 `.ogg` ausentes em disco):** garantir que o sistema de passos/portas/lanterna/ambiências use `ResourceLoader.exists("res://assets/final/audio/...")` com degradação silenciosa (0 erros/warnings no GUT headless e no playtest local) até o Diretor subir os `.ogg` no Drive.
-- **Compatibilidade dos 107 testes GUT existentes:** preservar `test_room` e `secondary_room` no `SceneRouter` e propor explicitamente a estratégia da cena inicial da Demo (`ashpine_main_street`) + migração da tecla `Tab`.
+- **Zero concorrência ativa:** execução 100% sequencial (1 chat ativo por vez).
+- **Economia de retrabalho (Bug Fix):** pular hardening imediato sobre a Frente A (`bf41649`) economiza trabalho descartável, já que `coop_padlock_puzzle.gd` (`84-07-TK`) muda no Patch 1 (`#12`) e todo o combate por turnos/AP + HUD mudam no Patch 2 (`#10`); o Bug Fix entrará com força total pós-Patch 2 e pós-Patch 3.
+- **Dedução de 3 pistas no Patch 1 (`#12`):** `InvestigationJournal` hoje combina 2 pistas; o roteiro v4 exige conectar 3 pistas (`Carta + Autorizações + Fichas` → `deduction_mines_origin`). O handoff já orienta suportar receitas de 2 e 3 pistas sem quebrar os testes de 2 pistas existentes.
+- **Retrocompatibilidade de Save v4 no Patch 2 (`#10`):** ao remover AP do combate/HUD, `PlayerStats.apply_dict()` e `SaveSlotData` devem continuar tolerando campos legados `ap`/`max_ap` presentes em JSONs v1–v4 para 0 regressões em `test_save_migration.gd`.
+- **Assets extras do Patch 3:** Motel interior, Delegacia interior e Casulo pulsando podem reaproveitar os 26 PNGs já integrados + geometria low-poly `Nearest-Neighbor`; se o Diretor quiser artes exclusivas para esses 3 pontos, abrimos um mini-lote de Assets após o Patch 3.

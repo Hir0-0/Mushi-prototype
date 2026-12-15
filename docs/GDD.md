@@ -1,83 +1,66 @@
 # GDD — MUSHI (working title)
 
-> **Alinhamento Criativo:** Este GDD resume os pilares oficiais do projeto e aponta para a documentação criativa detalhada em [`docs/design/`](design/CREATIVE_CYCLES.md) (`NARRATIVE_BIBLE.md`, `CHARACTERS.md`, `GAMEPLAY.md`, `ITEMS_AND_SYNTHESIS.md`, `LEVEL_DESIGN.md`, `ART_DIRECTION.md`).
+> **Alinhamento Canônico (Canon Master v4 — `807ba07`):** Este GDD consolida os pilares oficiais do projeto a partir da fonte única de verdade em [`docs/design/CANON_MASTER.md`](design/CANON_MASTER.md) e dos documentos em [`docs/design/`](design/CREATIVE_CYCLES.md) (`NARRATIVE_BIBLE.md`, `ENREDO_3_ATOS_COMPLETO.md`, `CHARACTERS.md`, `GAMEPLAY.md`, `ITEMS_AND_SYNTHESIS.md`, `LEVEL_DESIGN.md`, `ART_DIRECTION.md`, `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`, `UI_UX_SPEC.md`).
 
 ## 1. Fantasia central
-Um ex-detetive de 35 anos (**John Mercer**), corroído pela culpa e pelo alcoolismo, fica preso em uma cidade montanhesa isolada e analógica no final dos anos 1980 (**Ashpine**). Um **esporo fúngico fóssil do Carbonífero**, despertado pela **Hesperia Agroquímica**, transforma a infraestrutura urbana em floresta úmida e os habitantes em insetos humanoides. Ele investiga cenas, interroga sobreviventes, testa pistas no quadro de dedução, extrai espécimes, sintetiza compostos *phármakon* e sobrevive a perigos enquanto os distritos da cidade se corrompem.
+Um ex-detetive de 35 anos (**John Mercer**), afastado há **10 anos** por conduta inapropriada (caso da menina de 9 anos na capital), lidando com **PTSD** (contagem regressiva `15→0`), alcoolismo, chiclete no lugar do cigarro e café com exatamente **2 colheres e meia de açúcar**, chega a **Ashpine** — cidade montanhesa isolada de tecnologia *soft-tech* anos 1980 (sem internet), marcada por 100 anos de mineração de carvão e pelo fechamento do cinema drive-in. Nas ruínas da mineradora, a **Hesperia Agroquímica** despertou o fungo pré-Carbonífero ***Athropodaceae Insectaria*** (esporos psicoativos, flora hiperoxigenada, **Ciclo Clínico de 3 Dias + Casulo** e sociedade de colmeia com *body horror* e *gore* `#6B1D24`). John investiga os desaparecimentos procurando **Emily Vance** — sem saber que ela já se tornou a **Rainha da Colmeia**.
 
 ## 2. Loop principal
-Explorar (1ª pessoa / Metroidvania) → investigar/interrogar/deduzir → coletar/extrair espécimes (campo ou contenção em combate) → enfrentar infectados (1vN por AP + Stamina + Mira FPS) → voltar ao Hub (Bar Local / *Pinecrest Motel* / Mercearia / Posto Médico) → descansar (avança Dia↔Noite) + sintetizar *phármakon* em bancada → evoluir skills / abrir gating → repetir enquanto distritos se corrompem.
+Explorar em 1ª pessoa (**Tempo Híbrido**: tempo real na exploração, pausado em diálogos/leitura/quadro, saltos em blocos por viagem/estabelecimento/minigame) → investigar cenas com **12 skills mentais** e **Quadro de Dedução Manual** → conquistar confiança comunitária *immersive sim* (conversas, ajuda cotidiana e **minigames táteis**) → coletar/extrair espécimes e sintetizar ***phármakon*** na Bancada do Hub → enfrentar infectados em **combate FPS em tempo real estilo *Sulfur*** (sem turnos e sem AP) → retornar ao **Motel da Beira de Estrada (*Hub Principal*)** para descansar, revisar o quadro e avançar nos 3 Atos.
 
 ## 3. Loop secundário
-Gerenciar inventário persistente, resolver puzzles analógicos/narrativos/mecânicos (obrigatórios e opcionais), interagir com a teia de NPCs recorrentes e moradores cotidianos do Hub, e executar os dois sistemas temáticos oficiais (substituindo pesca e culinária genéricas):
-- **Coleta e Extração de Campo / Combate** (`GAMEPLAY.md` §3): colheita ambiental (sensível a Dia/Noite e estado do distrito) e extração ativa de espécimes em hospedeiros atordoados com `Kit de Extração`.
-- **Síntese de *Phármakon*** (`GAMEPLAY.md` §4 & `ITEMS_AND_SYNTHESIS.md`): preparo de reagentes, filtros, tônicos e antídotos na Bancada do Bar e na Bancada da Hesperia, sempre com escassez competitiva e custo colateral obrigatório (lei do *phármakon* / *Ma*).
+Gerenciar inventário persistente, lidar com crises de **PTSD (`15→0` vs. Álcool *Letes*)**, resolver puzzles analógicos/mecânicos (`74-09-13`), construir confiança comunitária via **minigames táteis de coleta/*crafting*** (ex.: Vedação do Filtro de Carvão no Motel e Triagem de Galões no Bar) e operar os dois sistemas biológicos temáticos:
+- **Coleta e Extração de Campo / Combate (`GAMEPLAY.md`):** colheita ambiental e extração ativa em tempo real segurando `[E]` com `Kit de Extração` em hospedeiros atordoados (`Mão Cirúrgica`).
+- **Síntese de *Phármakon* (`ITEMS_AND_SYNTHESIS.md` v3):** preparo de filtros (`Filtro "Ramo de Ouro"`), tônicos (`Tônico de Lúcido Despertar`), antídotos (`Antídoto Estabilizador`) e compostos de combate (`Soro Corrosivo de Quitina`, `Isca de Ressonância`) com escassez competitiva e custo colateral obrigatório.
 
 ## 4. Estrutura de progressão
-Campanha contínua (estilo *Silent Hill*), **sem runs**. Progressão narrativa em 3 atos com save persistente (`SaveManager` com migração versionada). Roguelike entra apenas como **arquitetura híbrida** (`LEVEL_DESIGN.md` §4):
-- **Salas-Âncora Autorais** para hubs, espaços dramáticos e puzzles narrativos.
-- **Zonas Mutáveis Procedurais** (`systems/roguelike/`) em distritos no estado **Corrompida** (geração determinística por seed de corredores metroidvania do *Labirinto de Dédalo*).
-- Encontros periódicos determinísticos e loot procedural dentro das zonas mutáveis.
-- Evolução permanente de skills, equipamentos analógicos e provas físicas persistentes.
+Campanha contínua em **3 Atos e 4 Finais** (estilo *Silent Hill*), **sem runs**, com save persistente (`SaveManager` com migração versionada). Arquitetura espacial híbrida (`LEVEL_DESIGN.md` v5.1):
+- **20 Locais Oficiais de Ashpine** com **Motel da Beira de Estrada (Quarto 4)** como *Hub Principal* e salas-âncora autorais para hubs, espaços dramáticos e puzzles.
+- **Zonas Mutáveis Procedurais (`systems/roguelike/`):** aplicadas nas Minas Abandonadas, Floresta e Pátio Industrial em estado **Corrompida** (geração determinística por seed + encontros/loot).
+- Confiança comunitária *immersive sim* (determinando ajuda, atalhos e sobrevivência nos finais), evolução das 12 skills, equipamentos analógicos e provas físicas persistentes.
 
 ## 5. Pilares de gameplay
 
-### 5.1 Investigação (Disco Elysium-like)
-- Coleta de pistas: objetos investigáveis em 1ª pessoa, interrogatórios com provas físicas, interjeições passivas das 12 skills e dedução manual.
-- **12 skills mentais contaminadas** em 4 pilares × 3 skills (`GAMEPLAY.md` §5):
-  - **Intelecto (*O Cálculo na Ruína*):** Rastro de Micélio, Taxonomia da Praga, Memória de Cinza
-  - **Psique (*O Espelho da Culpa*):** Faro de Matilha, Zumbido de Colmeia, Voz de Distintivo
-  - **Físico (*A Carne no Limiar*):** Fôlego de Subsolo, Couraça e Osso, Sede Química
-  - **Motor (*O Gesto e a Retícula*):** Reflexo de Lanterna, Mão Cirúrgica, Passo de Sombra
-- Skills afetam **diálogo + combate/extração + investigação/puzzle**, e passam a **mentir/superdiagnosticar** abaixo de `50%` de Sanidade (*Actéon*).
-- Sistema de **dedução manual** (quadro analógico de papel, alfinetes e barbante, sem auto-solve): o jogador cruza provas físicas e hipóteses manualmente; beber álcool (*Anti-Phármakon* / *Rio Letes*) alivia o tremor da mira mas apaga 1–2 conexões recentes.
-- Escolhas com ramificação real (Camadas 1 e 2 de pressão com provas físicas) + consequências reais na teia de NPCs e na estabilidade do `Soro Reverso`.
+### 5.1 Investigação (*Disco Elysium*-like)
+- Coleta de pistas em 1ª pessoa, interrogatórios com provas físicas, **checagens passivas** e **testes ativos** das **12 skills mentais contaminadas** (4 pilares × 3 skills — IDs canônicos estáveis em `systems/investigation/`):
+  - **Intelecto (*O Cálculo na Ruína*):** Rastro de Micélio (`mycelium_trail`), Taxonomia da Praga (`plague_taxonomy`), Memória de Cinza (`ash_memory`)
+  - **Psique (*O Espelho da Culpa*):** Faro de Matilha (`pack_scent`), Zumbido de Colmeia (`hive_hum`), Voz de Distintivo (`badge_voice`)
+  - **Físico (*A Carne no Limiar*):** Fôlego de Subsolo (`subsoil_breath`), Couraça e Osso (`carapace_and_bone`), Sede Química (`chemical_thirst`)
+  - **Motor (*O Gesto e a Retícula*):** Reflexo de Lanterna (`lantern_reflex`), Mão Cirúrgica (`surgical_hand`), Passo de Sombra (`shadow_step`)
+- **Quadro de Dedução Manual (sem *auto-solve*):** cruza 2 ou 3 provas físicas manualmente; beber álcool (*Anti-Phármakon* / *Letes*) dá estabilidade imediata mas apaga 1–2 conexões recentes, enquanto a **Contagem PTSD (`15→0`)** preserva 100% da memória.
 
-### 5.2 Combate (1vN, Sem Grid, 1ª Pessoa)
-- **1vN em espaço 3D contínuo em 1ª pessoa (sem grid)**, apenas o protagonista é controlável.
-- **Ação por ação** com **AP** (pool base 4 AP/turno) + **Stamina** integrada ao reposicionamento em 1ª pessoa, golpes contundentes, evasão em terreno *Sandô* e contenção/extração.
-- **Mira em primeira pessoa (FPS)** sem *vertex jitter* para disparos precisos (`Revólver .38`) em pontos fracos e glândulas expostas.
-- **Barra de Equipamentos + Compostos *Phármakon*** (substitui deckbuilding genérico): `Lanterna Analógica`, `Barra de Ferro`, `Revólver .38`, `Kit de Extração`, `Recarregar / Firmar Fôlego` e compostos preparados no inventário (`Soro Corrosivo de Quitina`, `Isca de Ressonância`, `Tônico de Lúcido Despertar`).
-- **Sistema de Carapaça & Exposição** (substitui fraqueza elemental genérica — `GAMEPLAY.md` §7.3): **Balístico**, **Contundente**, **Corrosivo**, **Ressonância** e **Foto-exposição**.
-- **Extração Ativa em Combate:** atordoar/conter hospedeiros sem destruí-los permite extrair espécimes de pureza alta em curto alcance (`2 AP + Stamina`).
-- Início de combate: encontros fixos, zonas de perigo/patrulhas procedurais e investigação barulhenta (ex.: vibração de cabos *Aracne* ou tiros noturnos).
+### 5.2 Combate Tempo Real estilo *Sulfur* (SEM turnos e SEM AP)
+- **Combate FPS 100% em tempo real** (sem turnos, sem AP e sem grid), mantendo tela contínua entre exploração e perigo (`UI_UX_SPEC.md` v2.0).
+- Furtividade (lanterna `[F]` apagada), diálogo e iscas evitam encontros, mas há **combates obrigatórios dinâmicos** em tempo real.
+- **Recursos de Combate:** **HP** + **Stamina** (esquiva lateral/*strafe*, corrida e corpo a corpo com regeneração contínua) + **Sanidade** (`50% / 30%`) + **munição escassa com recarga manual `[R]`** (`.38` com 2 balas no Carro + 4 cartuchos na Delegacia).
+- **Barra Rápida *Sulfur*:** `[1]` `.38` · `[2]` Lanterna (`[F]`) · `[3]` Barra de Ferro · `[4]` Kit de Extração (`Segurar [E]` em alvo atordoado) · `[Q]` Arremesso/uso rápido de *Phármakon* (`Soro Corrosivo`, `Isca de Ressonância`, `Tônico`) · `[C]` Segurar para Contagem PTSD `15→0`.
+- **Carapaça, Exposição & *Gore* (`#6B1D24`):** Balístico, Contundente, Corrosivo (dissolvendo hexoplacas), Ressonância e Foto-exposição (revelando olhos compostos e glândulas), com impacto visceral e *gore* localizado.
 
-### 5.3 Sanidade (Limiares Unificados — `GAMEPLAY.md` §2)
-- **`≥ 50%` (Lúcido):** 12 skills confiáveis, mira FPS estável, extração em taxa normal.
-- **`30% – 49%` (Contaminado / *Actéon*):** skills passam a mentir/superdiagnosticar (tipografia tremida), falsos destaques cromáticos, tremor fino na mira FPS, risco elevado de quebra de agulha na extração e zumbido de asas no áudio.
-- **`< 30%` (Colapso):** penalidade de **`-1 AP`** por turno em combate, alucinações visuais/auditivas severas, eventos críticos no Hub e alto risco de conclusões falsas.
+### 5.3 Sanidade & PTSD (Limiares Unificados)
+- **`≥ 50%` (Lúcido):** 12 skills confiáveis, mira FPS estável, extração normal.
+- **`30% – 49%` (Contaminado / *Actéon*):** skills passam a mentir/superdiagnosticar (`[ACTÉON]`), mancha *tarashikomi* na UI, tremor na mira FPS e risco elevado na extração.
+- **`< 30%` (Colapso):** vinheta cardíaca, alucinações severas, eventos críticos e risco de conclusões falsas.
+- **PTSD (`[C]` `15→0`) vs. Uísque (*Letes*):** `15→0` consome segundos em *yohaku* sonoro e estabiliza sem apagar pistas; Uísque dá alívio imediato mas apaga 1–2 conexões no quadro.
 
-### 5.4 Exploração, Estados do Mundo e Puzzles
-- Exploração 100% em 1ª pessoa com interação contextual e mapa metroidvania dos **6 distritos** de Ashpine (`LEVEL_DESIGN.md` §§5–6).
-- **Relógio por Ações/Transições (Dia ↔ Noite):** 4 blocos táticos (`Manhã`/`Tarde` = **DIA**; `Anoitecer`/`Madrugada` = **NOITE**), avançando em transições entre distritos e ações maiores, mais **descanso voluntário** no Bar Local ou no *Pinecrest Motel* (sem timer estressante em tempo real).
-- **Estado `NORMAL` vs. `CORROMPIDA` independente por distrito:** matriz cruzada 2×2 (neblina, paletas hex, NPCs, coleta noturna e ativação das zonas procedurais).
-- Inventário persistente com equipamentos, insumos cotidianos, espécimes, compostos *phármakon* e provas físicas analógicas.
-- Puzzles analógicos (registros da cooperativa, áudio em fita), narrativos e mecânicos.
+### 5.4 Exploração, Tempo Híbrido e Estados do Mundo
+- Exploração 100% em 1ª pessoa com **Portas Físicas Interativas (`InteractiveDoor3D`)**, corte *yohaku* (`0.35s`/`0.45s`), Lanterna (`[F]`), *headbob* e 3 rotas *immersive sim* em pontos-chave (ex.: Delegacia).
+- **Tempo Híbrido:** relógio corre em tempo real durante a exploração (`DIA 1 · 17:45`), **pausa** durante diálogos, leitura de provas, Caderno do Detetive e minigames, e **salta em blocos** ao trocar de região, entrar em estabelecimentos, descansar ou concluir minigames.
+- **Estado `NORMAL` → `WARNING` (Rádio AM 91.4) → `CORROMPIDA`** independente por distrito/região, com Matriz Visual 2×2 de paletas hex e *distance fog*.
 
-### 5.5 Narrativa
-- Estrutura em **3 Atos** com ramificações e **3 Finais** (Final A *Despertar do Letes*, Final B *Lobo na Gruta*, Final C *Semente de Prosérpina* — `NARRATIVE_BIBLE.md` §§5–6).
-- Teia de **12 personagens recorrentes** + **4 NPCs cotidianos do Hub** com arcos próprios (`CHARACTERS.md`).
-- Protagonista fixo: **John Mercer** (ex-detetive afastado da capital).
+### 5.5 Narrativa (3 Atos & 4 Finais — `ENREDO_3_ATOS_COMPLETO.md`)
+- **Fim do Ato 1 (Vertical Slice):** primeiro infectado encontrado no **Estágio 3** (ruptura física pré-casulo) na Entrada das Minas Abandonadas + *cliffhanger* do casulo pulsando.
+- **Fim do Ato 2:** descoberta de que **Emily está viva** e é a **Rainha da Colmeia**.
+- **4 Finais no Ato 3:** (1) Salvar Emily / Colmeia Gigante; (2) Salvar a Cidade e o Mundo / Deixar Emily Morrer; (3) Sacrifício Simbiótico de John; (4) Colapso Total (sem ajudar a comunidade). John termina **ambíguo — nem monstro, nem humano**.
 
-## 6. Progressão do personagem
-Evolução permanente das 12 skills, equipamentos analógicos desbloqueados na exploração, receitas de síntese *phármakon*, provas físicas e atalhos/gating metroidvania (ex.: `Filtro Respiratório "Ramo de Ouro"`, `Cartão Perfurado da Hesperia`).
+## 6. Plataformas & Localização
+PC (Windows/Linux/macOS) e mobile (Android/iOS), input unificado (`UnifiedInput`) e **Localização Híbrida** em 5 idiomas (`pt-BR`, `en`, `fr`, `jp`, `es`): CSV (`res://locales/ui_strings.csv` → `TranslationServer`) + JSON por idioma (`res://locales/<lang>/narrative.json`) com fallback fail-closed `[MISSING:key]`.
 
-## 7. Plataformas
-PC (Windows/Linux/macOS) e mobile (Android/iOS). Input: mouse/teclado + touch (sem gamepad no MVP). UI responsiva analógica anos 1980 com abstração de input unificada (`UnifiedInput`).
+## 7. Direção de Arte & Pipeline de Assets (`ART_DIRECTION.md` v2)
+Estética oficial: ***Silent Hill f*** (atmosfera, *body horror*, *gore* `#6B1D24`) × ***Sulfur*** (combate FPS visceral em tempo real) × ***Shroom and Gloom*** / ***Ovates of the Wheel*** (cenários 3D low-poly retrô + texturas pixel art `128×128` `Nearest-Neighbor` + *dithering* Bayer 4×4 + **sprites billboard 2D `256×256`** + retratos `128×128` + viewmodels `256×256`). Manifesto [`assets_manifest.json`](../assets_manifest.json) e [`docs/ASSETS_NEEDED.md`](ASSETS_NEEDED.md) mantidos pelo chat **Implementador de Assets** (26/26 visuais da Demo já integrados em `res://assets/final/`).
 
-## 8. Localização
-`pt-BR`, `en`, `fr`, `jp`, `es`. Híbrido: CSV do Godot (`TranslationServer`) para UI + JSON por idioma para diálogos/pistas.
-
-## 9. Escopo e Ordem de Ciclos
-**MVP (Ciclo 1 — Concluído):** movimento FPS em um cômodo, HUD básico (HP/Stamina/Sanidade/AP), cena de teste rodando, save multi-slot stub, input unificado, GUT configurado, CI mínimo (GitHub Actions headless).
-**Evolução incremental (ver [`docs/ROADMAP.md`](ROADMAP.md)):** (1) movimento + HUD + cena teste → (2) combate stub → (3) investigação/pistas/12 skills → (4) procedural + inventário → (4.5 / `#6`) realinhamento de combate (Equipamentos + *Phármakon* + Carapaça/Exposição + 12 skills contaminadas + Sanidade `50%/30%`) → (5) estados do mundo (Relógio + Distritos `NORMAL`/`CORROMPIDA`) + localização híbrida → (6) polimento, mobile UX, baixa sanidade e integração de assets finais.
-
-## 10. Direção de Arte, Assets e Placeholders (`ART_DIRECTION.md`)
-Estética oficial travada: **FPS 1ª pessoa + cenários 3D low-poly retrô com texturas pixel art `nearest-neighbor` (`128×128` tileable para cenários, `64×64` para props/ícones) + dithering Bayer 4×4 + sprites billboard 2D pixel art (`256×256` ou dedicados)** para personagens e inimigos. Documento [`docs/ASSETS_NEEDED.md`](ASSETS_NEEDED.md) e [`assets_manifest.json`](../assets_manifest.json) mantidos sincronizados com o Google Drive pelo chat **Implementador de Assets**.
-
-## 11. Fluxo de trabalho (chats coordenados pelo PO)
+## 8. Fluxo de trabalho (chats coordenados pelo PO)
 1. **PO:** coordena prioridades, issues, backlog, docs-mestre e handoffs.
-2. **Design / Criativo:** mantém a bíblia e especificações em `docs/design/`.
-3. **Engenheiro:** implementa mecânicas no repositório seguindo REA e GUT headless.
-4. **Implementador de Assets:** mantém o manifesto e substitui placeholders por assets finais via Google Drive.
-5. **Bug Fix:** investiga, corrige bugs e executa rodadas de hardening com testes de regressão.
+2. **Design / Criativo:** mantém a bíblia canônica e especificações em `docs/design/`.
+3. **Engenheiro:** implementa mecânicas seguindo REA e GUT headless.
+4. **Implementador de Assets:** mantém manifesto/Drive e integra assets finais.
+5. **Bug Fix:** audita, corrige bugs e executa rodadas de hardening com testes de regressão.
