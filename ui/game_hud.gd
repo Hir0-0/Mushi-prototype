@@ -115,7 +115,9 @@ func _process(delta: float) -> void:
 ## Avança fade do toast de 4s, tremor do retículo (< 50% Sanidade) e retorno de coice do viewmodel.
 func step_visuals(delta: float) -> void:
 	ensure_ui_built()
-	var dt: float = maxf(0.0, delta)
+	if not is_finite(delta) or delta < 0.0:
+		return
+	var dt: float = delta
 	if _toast_timer > 0.0:
 		_toast_timer = maxf(0.0, _toast_timer - dt)
 		if _toast_timer <= 0.0:
@@ -627,8 +629,10 @@ func update_reticle_and_prompt(
 		verb = "Pegar"
 	elif kind == "action":
 		var custom_act: String = str(interaction_result.get("custom_action", ""))
-		_set_reticle_frame(ReticleFrame.LOCK if custom_act == "coop_padlock" else ReticleFrame.EYE)
-		verb = "Usar"
+		# Causa raiz (fix): MainScene registra o armário 74-09-13 com custom_action = "open_padlock".
+		var is_padlock_action: bool = custom_act == "open_padlock" or custom_act == "coop_padlock"
+		_set_reticle_frame(ReticleFrame.LOCK if is_padlock_action else ReticleFrame.EYE)
+		verb = "Abrir" if is_padlock_action else "Usar"
 	else:
 		_set_reticle_frame(ReticleFrame.EYE)
 		verb = "Examinar"

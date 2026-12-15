@@ -75,6 +75,7 @@ static func cast_ray(
 				"door_state": int(collider.get_meta("door_state", 0)),
 				"display_name": str(collider.get_meta("display_name", d_id)),
 				"interaction_kind": "door",
+				"custom_action": "",
 				"clue_id": "",
 				"distance": dist,
 			}
@@ -93,6 +94,8 @@ static func cast_ray(
 		"door_state": -1,
 		"display_name": str(collider.get_meta("display_name", inv_id)),
 		"interaction_kind": str(collider.get_meta("interaction_kind", "clue")),
+		# Causa raiz (fix): propaga custom_action do InvestigableObject3D para GameHUD selecionar o ícone correto do retículo.
+		"custom_action": str(collider.get_meta("custom_action", "")),
 		"clue_id": str(collider.get_meta("clue_id", "")),
 		"distance": dist,
 	}
@@ -106,6 +109,7 @@ static func _empty_result() -> Dictionary:
 		"door_state": -1,
 		"display_name": "",
 		"interaction_kind": "",
+		"custom_action": "",
 		"clue_id": "",
 		"distance": 0.0,
 	}

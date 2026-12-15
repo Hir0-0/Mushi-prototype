@@ -114,8 +114,12 @@ func _process(delta: float) -> void:
 
 ## Avança decaimento de gore e relógio do shader de forma determinística (testável no GUT).
 func step_effects(delta: float) -> void:
-	var dt: float = maxf(0.0, delta)
-	_time_sec += dt
+	# Causa raiz (fix): protege contra delta NaN/INF e aplica wrap em _time_sec para preservar precisão
+	# do shader Bayer/grain em mediump float (gl_compatibility / Android) em sessões longas.
+	if not is_finite(delta) or delta < 0.0:
+		return
+	var dt: float = delta
+	_time_sec = fmod(_time_sec + dt, 3600.0)
 	if _gore_flash > 0.0:
 		_gore_flash = maxf(0.0, _gore_flash - dt * 1.9)
 	_sync_shader_uniforms()

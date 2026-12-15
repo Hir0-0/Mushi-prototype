@@ -242,6 +242,37 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_true(_main.investigation_journal.has_deduction("deduction_mines_origin"))
 
 
+func test_padlock_cabinet_raycast_exposes_custom_action_and_shows_lock_reticle_frame() -> void:
+	_main.inventory_manager.add_item("coop_keys", 1)
+	var coop_gate: InteractiveDoor3D = _main.find_door_in_current_room("door_coop_gate")
+	assert_true(bool(_main.interact_with_door(coop_gate)["ok"]))
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_COOP_ARCHIVE_SHED)
+
+	var cabinet: InvestigableObject3D = _main.investigables_container.find_child("Investigable_obj_coop_locked_cabinet", true, false) as InvestigableObject3D
+	assert_not_null(cabinet)
+	var center: Vector3 = cabinet.get_world_center()
+	_main.player.set_spawn_position(Vector3(center.x, 0.1, center.z + 2.0), 0.0)
+	_main.player.get_camera().look_at(center, Vector3.UP)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	var cast_res: Dictionary = InteractionCaster.cast_from_camera(
+		_main.player.get_camera(),
+		InteractionCaster.DEFAULT_MAX_RANGE,
+		[_main.player.get_rid()]
+	)
+	assert_true(bool(cast_res["hit"]))
+	assert_eq(str(cast_res["investigable_id"]), "obj_coop_locked_cabinet")
+	assert_eq(str(cast_res["custom_action"]), "open_padlock")
+
+	_main.hud.update_reticle_and_prompt(cast_res, false, {}, false)
+	assert_eq(
+		int(_main.hud.get_displayed_values()["reticle_frame"]),
+		GameHUD.ReticleFrame.LOCK,
+		"Mirar no armário 74-09-13 deve ativar a célula LOCK (frame 2) de ui_reticle_sheet.png."
+	)
+
+
 func _clean_saves() -> void:
 	for i: int in range(1, 4):
 		var path: String = "%s/slot_%d.json" % [TEST_SAVE_DIR, i]
