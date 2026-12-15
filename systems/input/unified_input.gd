@@ -8,7 +8,7 @@ extends Node
 ## de teclado ou toque. Tudo passa por este contrato público normalizado:
 ## - get_move_vector(): Vector2 em [-1, 1], sendo y = -1 para frente (W) e x = +1 para direita (D).
 ## - consume_look_delta(): Vector2 em radianos (x = yaw horizontal, y = pitch vertical).
-## - Sinais discretos para interagir, alternar cursor, trocar sala e salvar/carregar.
+## - Sinais discretos e estados segurados (holds) determinísticos para GUT headless.
 
 signal interact_pressed
 signal toggle_cursor_pressed
@@ -17,24 +17,25 @@ signal quick_save_pressed
 signal quick_load_pressed
 signal touch_stick_updated(origin: Vector2, current: Vector2, active: bool)
 
-# Sinais aditivos do Ciclo 2 (combate 1vN + mira FPS) — sem quebrar contratos do Ciclo 1.
+# Sinais preservados de combate (Confirmação 1: combat_toggle_pressed mantido em [F8] no sandbox).
 signal primary_fire_pressed
 signal combat_toggle_pressed
 signal end_turn_pressed
 signal combat_card_pressed(slot_index: int)
 
-# Sinal aditivo do Ciclo 3 (investigação / diário & 12 skills).
+# Sinais do Caderno Unificado (abas [J], [I], [M], [K]) e painel legado [L].
 signal journal_toggle_pressed
-
-# Sinais aditivos do Ciclo 4 (inventário persistente e mapa procedural metroidvania).
 signal inventory_toggle_pressed
 signal map_toggle_pressed
-
-# Sinal aditivo do Ciclo 5 (painel de Estados do Mundo, Relógio e Idioma).
+signal voices_tab_pressed
 signal world_panel_toggle_pressed
 
-# Sinal aditivo da Demo MVP Frente A (lanterna tátil na mão [F]).
+# Lanterna [F] + Sinais aditivos do Combate Tempo Real Sulfur (Issue #10 — Ressalva 2).
 signal flashlight_toggle_pressed
+signal weapon_slot_pressed(slot_index: int)
+signal reload_pressed
+signal quick_pharmakon_pressed
+signal dodge_pressed
 
 const ACTION_MOVE_FORWARD: StringName = &"move_forward"
 const ACTION_MOVE_BACK: StringName = &"move_back"
@@ -57,12 +58,15 @@ var touch_mode_forced: bool = false
 ## Quando falso, movimento do mouse só gira a câmera se o cursor estiver capturado.
 var allow_uncaptured_mouse_look: bool = false
 
-# Estado acumulado de câmera (consumido uma vez por passo de física).
 var _look_delta_accumulator: Vector2 = Vector2.ZERO
-
-# Estado de injeção determinística (usado em testes automatizados e controles virtuais).
 var _has_injected_move: bool = false
 var _injected_move_vector: Vector2 = Vector2.ZERO
+
+# Estados segurados (holds) para Extração [E] e Contagem PTSD [C] 15->0.
+var _extract_held: bool = false
+var _ptsd_held: bool = false
+var _injected_extract_hold: int = -1 # -1 = hardware, 0 = false, 1 = true
+var _injected_ptsd_hold: int = -1 # -1 = hardware, 0 = false, 1 = true
 
 # Rastreamento dos dedos no touch: metade esquerda = movimento, metade direita = câmera.
 var _move_touch_index: int = -1
@@ -82,7 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look_delta_accumulator += mouse_motion.relative * mouse_sensitivity
 		return
 
-	# 2) Clique esquerdo com cursor capturado dispara a ação primária (tiro FPS em combate).
+	# 2) Clique esquerdo com cursor capturado dispara a ação primária (.38 / Barra de Ferro).
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -99,8 +103,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		handle_touch_event(event, viewport_width)
 		return
 
-	# 4) Ações discretas (InputMap do Ciclo 1)
+	# 4) Rastreamento de soltar tecla para holds ([E] Extração e [C] PTSD 15->0).
+	if event is InputEventKey:
+		var key_hold: InputEventKey = event as InputEventKey
+		if not key_hold.pressed:
+			if key_hold.physical_keycode == KEY_E:
+				_extract_held = false
+			elif key_hold.physical_keycode == KEY_C:
+				_ptsd_held = false
+			return
+
+	# 5) Ações discretas (InputMap do Ciclo 1)
 	if _is_action_just_pressed(event, ACTION_INTERACT):
+		_extract_held = true
 		interact_pressed.emit()
 		return
 	if _is_action_just_pressed(event, ACTION_TOGGLE_CURSOR):
@@ -116,38 +131,50 @@ func _unhandled_input(event: InputEvent) -> void:
 		quick_load_pressed.emit()
 		return
 
-	# 5) Atalhos de combate (Ciclo 2), investigação (Ciclo 3), inventário/mapa (Ciclo 4), F6 e lanterna [F]
+	# 6) Atalhos Canon v4 Sulfur + Caderno Unificado (Ressalva 2: R exclusivo para recarga).
 	if event is InputEventKey:
 		var key_ev: InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
 			match key_ev.physical_keycode:
 				KEY_F6:
-					# Causa raiz (fix): no Godot 4.7 com Game Embedding ativo, F9 é interceptado pelo editor (Pause/Suspend).
 					quick_load_pressed.emit()
+				KEY_F8:
+					# Confirmação 1: toggle de combate sandbox em [F8], preservando sinal público.
+					combat_toggle_pressed.emit()
+				KEY_C:
+					# Confirmação 1: [C] dedicado a segurar Contagem PTSD 15->0.
+					_ptsd_held = true
+				KEY_R:
+					# Ressalva 2: KEY_R exclusivo para recarga manual do .38.
+					reload_pressed.emit()
+				KEY_Q:
+					quick_pharmakon_pressed.emit()
 				KEY_F:
 					flashlight_toggle_pressed.emit()
-				KEY_C:
-					combat_toggle_pressed.emit()
 				KEY_J:
 					journal_toggle_pressed.emit()
 				KEY_I:
 					inventory_toggle_pressed.emit()
 				KEY_M:
 					map_toggle_pressed.emit()
+				KEY_K:
+					voices_tab_pressed.emit()
 				KEY_L:
 					world_panel_toggle_pressed.emit()
-				KEY_SPACE:
-					end_turn_pressed.emit()
+				KEY_SHIFT, KEY_SPACE:
+					dodge_pressed.emit()
 				KEY_1:
+					weapon_slot_pressed.emit(CombatTypes.WeaponSlot.REVOLVER_38)
 					combat_card_pressed.emit(0)
 				KEY_2:
+					weapon_slot_pressed.emit(CombatTypes.WeaponSlot.FLASHLIGHT)
 					combat_card_pressed.emit(1)
 				KEY_3:
+					weapon_slot_pressed.emit(CombatTypes.WeaponSlot.CROWBAR)
 					combat_card_pressed.emit(2)
 				KEY_4:
+					weapon_slot_pressed.emit(CombatTypes.WeaponSlot.EXTRACTION_KIT)
 					combat_card_pressed.emit(3)
-				KEY_5:
-					combat_card_pressed.emit(4)
 
 
 ## Processa eventos de toque separando a tela ao meio:
@@ -191,7 +218,6 @@ func handle_touch_event(event: InputEvent, viewport_width: float) -> void:
 
 
 ## Retorna o vetor de movimento normalizado (comprimento <= 1.0).
-## Prioridade: input injetado (testes) -> joystick touch ativo -> teclado (WASD/setas).
 func get_move_vector() -> Vector2:
 	if _has_injected_move:
 		return _clamp_unit_vector(_injected_move_vector)
@@ -216,6 +242,36 @@ func consume_look_delta() -> Vector2:
 	var delta: Vector2 = _look_delta_accumulator
 	_look_delta_accumulator = Vector2.ZERO
 	return delta
+
+
+## Indica se a tecla/ação de extração [E] está sendo segurada no momento.
+func is_extract_held() -> bool:
+	if _injected_extract_hold != -1:
+		return _injected_extract_hold == 1
+	return _extract_held
+
+
+## Indica se a tecla/ação de Contagem PTSD [C] está sendo segurada no momento.
+func is_ptsd_held() -> bool:
+	if _injected_ptsd_hold != -1:
+		return _injected_ptsd_hold == 1
+	return _ptsd_held
+
+
+## Permite injetar holds determinísticos ("extract" ou "ptsd") em testes GUT ou botões touch.
+func set_injected_hold(hold_name: String, active: bool) -> void:
+	if hold_name == "extract":
+		_injected_extract_hold = 1 if active else 0
+	elif hold_name == "ptsd":
+		_injected_ptsd_hold = 1 if active else 0
+
+
+## Limpa imediatamente todos os holds ativos (Ressalva 1: pausa ESC, fim de combate, quick-load).
+func clear_holds() -> void:
+	_extract_held = false
+	_ptsd_held = false
+	_injected_extract_hold = -1
+	_injected_ptsd_hold = -1
 
 
 ## Injeta um vetor de movimento determinístico (ideal para testes headless no GUT).
@@ -248,22 +304,25 @@ func reset_state() -> void:
 	_move_touch_index = -1
 	_look_touch_index = -1
 	_touch_move_vector = Vector2.ZERO
+	clear_holds()
+
+
+func _has_movement_actions() -> bool:
+	return (
+		InputMap.has_action(ACTION_MOVE_FORWARD)
+		and InputMap.has_action(ACTION_MOVE_BACK)
+		and InputMap.has_action(ACTION_MOVE_LEFT)
+		and InputMap.has_action(ACTION_MOVE_RIGHT)
+	)
+
+
+func _is_action_just_pressed(event: InputEvent, action_name: StringName) -> bool:
+	if not InputMap.has_action(action_name):
+		return false
+	return event.is_action_pressed(action_name, false, true)
 
 
 func _clamp_unit_vector(vec: Vector2) -> Vector2:
 	if vec.length() > 1.0:
 		return vec.normalized()
 	return vec
-
-
-func _has_movement_actions() -> bool:
-	return (
-		InputMap.has_action(ACTION_MOVE_LEFT)
-		and InputMap.has_action(ACTION_MOVE_RIGHT)
-		and InputMap.has_action(ACTION_MOVE_FORWARD)
-		and InputMap.has_action(ACTION_MOVE_BACK)
-	)
-
-
-func _is_action_just_pressed(event: InputEvent, action: StringName) -> bool:
-	return InputMap.has_action(action) and event.is_action_pressed(action, false)

@@ -49,26 +49,23 @@ func test_world_item_usage_and_order_independent_crafting() -> void:
 
 func test_combat_item_usage_delegates_to_combat_manager_and_is_fail_closed() -> void:
 	var combat: CombatManager = CombatManager.new()
+	_inv.add_item("molotov_improvised", 1)
+
+	# Fora de combate ativo, CombatManager recusa com COMBAT_NOT_ACTIVE e o inventário NÃO consome o item.
+	var fail_inactive: Dictionary = _inv.use_item_in_combat("molotov_improvised", combat, "s1")
+	assert_false(bool(fail_inactive["ok"]))
+	assert_eq(fail_inactive["error"], "COMBAT_NOT_ACTIVE")
+	assert_eq(_inv.get_item_count("molotov_improvised"), 1, "Item não pode ser consumido quando CombatManager recusa.")
+
 	var sporling: CombatEnemy = CombatEnemy.create_sporling_worker("s1")
 	sporling.hp = 30 # Coquetel corrosivo causa 30 em Carapaça Leve -> abate e gera VICTORY!
 	combat.start_combat(_stats, [sporling])
 
-	_inv.add_item("molotov_improvised", 1)
-
-	# Se faltar AP (1 < 2 AP), CombatManager recusa e o inventário NÃO consome o item.
-	_stats.set_ap(1)
-	var fail_ap: Dictionary = _inv.use_item_in_combat("molotov_improvised", combat, "s1")
-	assert_false(bool(fail_ap["ok"]))
-	assert_eq(fail_ap["error"], "INSUFFICIENT_AP")
-	assert_eq(_inv.get_item_count("molotov_improvised"), 1, "Item não pode ser consumido quando CombatManager recusa por AP.")
-
-	# Com AP suficiente, CombatManager resolve dano elemental, emite sinais e decreta VICTORY.
-	_stats.set_ap(4)
+	# Em combate ACTIVE, CombatManager resolve dano corrosivo, emite sinais e decreta VICTORY.
 	watch_signals(combat)
 	var ok_use: Dictionary = _inv.use_item_in_combat("molotov_improvised", combat, "s1")
 	assert_true(bool(ok_use["ok"]))
 	assert_eq(_inv.get_item_count("molotov_improvised"), 0, "Item deve ser consumido após execução bem-sucedida.")
-	assert_eq(_stats.ap, 2, "AP deve ser consumido pelo CombatManager.")
 	assert_eq(combat.get_state(), CombatTypes.CombatState.VICTORY)
 	assert_signal_emitted(combat, "action_resolved")
 	assert_signal_emitted(combat, "combat_ended")

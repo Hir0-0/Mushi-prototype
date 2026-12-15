@@ -1,12 +1,13 @@
 class_name EnemyTarget3D
 extends Node3D
 
-## Representação 3D placeholder de um inimigo em combate (construída 100% via código).
+## Representação 3D de um infectado em combate tempo real Sulfur (Issue #10).
 ##
-## Possui duas hitboxes StaticBody3D independentes identificadas por metadados:
-## - BodyHitbox (is_weak_point = false): tronco/corpo principal.
-## - WeakPointHitbox (is_weak_point = true): ponto fraco fúngico brilhante exposto no topo.
-## Quando o inimigo morre, as colisões são desativadas para não bloquear disparos seguintes.
+## Regras UI_UX_SPEC v2.0 + ART_DIRECTION v2:
+## - ZERO Label3D flutuando no espaço 3D (leitura ocorre no retículo central).
+## - Duas hitboxes StaticBody3D independentes (BodyHitbox e WeakPointHitbox) na camada 1.
+## - Sincroniza posição espacial com CombatEnemy.world_position e exibe feedback visual
+##   de gore (#6B1D24), telegrafia de WINDUP e estado STUNNED no sprite billboard.
 
 const BODY_SIZE: Vector3 = Vector3(0.85, 1.35, 0.55)
 const BODY_CENTER_Y: float = 0.675
@@ -21,7 +22,6 @@ var _enemy_data: CombatEnemy = null
 var _body_hitbox: StaticBody3D = null
 var _weak_point_hitbox: StaticBody3D = null
 var _body_material: StandardMaterial3D = null
-var _hp_label_3d: Label3D = null
 var _billboard_sprite: Sprite3D = null
 var _rig_built: bool = false
 
@@ -38,7 +38,6 @@ func bind_enemy(enemy: CombatEnemy, custom_body_color: Color = Color(0.28, 0.38,
 	body_color = custom_body_color
 	name = "EnemyTarget_" + (enemy_id if not enemy_id.is_empty() else "Stub")
 	ensure_rig_built()
-	# Causa raiz (fix): reaplica a cor do corpo quando bind_enemy é chamado após o rig já ter sido construído.
 	if _body_material != null:
 		_body_material.albedo_color = body_color
 	_apply_metadata()
@@ -47,7 +46,7 @@ func bind_enemy(enemy: CombatEnemy, custom_body_color: Color = Color(0.28, 0.38,
 
 ## Configura visualização 2.5D billboard (ex.: spr_enemy_worker_stage3.png) com TEXTURE_FILTER_NEAREST,
 ## preservando intactas as hitboxes BodyHitbox e WeakPointHitbox na camada 1.
-func configure_billboard(texture_path: String, sprite_height: float = 1.95, hide_label: bool = true) -> void:
+func configure_billboard(texture_path: String, sprite_height: float = 1.95, _hide_label: bool = true) -> void:
 	ensure_rig_built()
 	var tex: Texture2D = DemoRoomAssets.load_texture(texture_path)
 	if tex != null:
@@ -66,29 +65,23 @@ func configure_billboard(texture_path: String, sprite_height: float = 1.95, hide
 		_billboard_sprite.visible = true
 
 		# Oculta as caixas visuais placeholder mantendo os CollisionShape3D ativos para FpsAimCaster.
-		var body_mesh: Node = _body_hitbox.get_node_or_null("BodyHitbox_Mesh")
+		var body_mesh: Node = _body_hitbox.get_node_or_null("BodyHitboxMesh")
 		if body_mesh is Node3D:
 			(body_mesh as Node3D).visible = false
-		var weak_mesh: Node = _weak_point_hitbox.get_node_or_null("WeakPointHitbox_Mesh")
+		var weak_mesh: Node = _weak_point_hitbox.get_node_or_null("WeakPointHitboxMesh")
 		if weak_mesh is Node3D:
 			(weak_mesh as Node3D).visible = false
-
-	if hide_label and _hp_label_3d != null and is_instance_valid(_hp_label_3d):
-		remove_child(_hp_label_3d)
-		_hp_label_3d.queue_free()
-		_hp_label_3d = null
 
 
 func get_billboard_sprite() -> Sprite3D:
 	return _billboard_sprite
 
 
-## Constrói malhas e hitboxes via código (idempotente).
+## Constrói malhas e hitboxes via código (idempotente; ZERO Label3D).
 func ensure_rig_built() -> void:
 	if _rig_built:
 		return
 
-	# 1) Hitbox do corpo principal (dano normal).
 	_body_material = StandardMaterial3D.new()
 	_body_material.albedo_color = body_color
 	_body_material.roughness = 0.8
@@ -102,7 +95,6 @@ func ensure_rig_built() -> void:
 	)
 	add_child(_body_hitbox)
 
-	# 2) Hitbox do ponto fraco exposto (destacado com emissão laranja para leitura imediata em FPS).
 	var weak_mat: StandardMaterial3D = StandardMaterial3D.new()
 	weak_mat.albedo_color = weak_point_color
 	weak_mat.emission_enabled = true
@@ -119,31 +111,19 @@ func ensure_rig_built() -> void:
 	)
 	add_child(_weak_point_hitbox)
 
-	# 3) Rótulo flutuante 3D acima do ponto fraco exibindo nome e HP.
-	_hp_label_3d = Label3D.new()
-	_hp_label_3d.name = "EnemyStatusLabel3D"
-	_hp_label_3d.position = Vector3(0.0, 2.15, 0.0)
-	_hp_label_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_hp_label_3d.font_size = 28
-	_hp_label_3d.outline_size = 6
-	add_child(_hp_label_3d)
-
 	_rig_built = true
 	_apply_metadata()
 
 
-## Atualiza visibilidade, rótulo 3D e estado de colisão a partir do CombatEnemy vinculado.
-func sync_from_enemy() -> void:
+## Atualiza visibilidade, posição 3D, colisão e feedback visual (gore #6B1D24 / WINDUP / STUNNED).
+func sync_from_enemy(sync_position: bool = false) -> void:
 	ensure_rig_built()
 	if _enemy_data == null:
-		# Causa raiz (fix): sem CombatEnemy vinculado, desativa visibilidade e colisão para evitar hitbox fantasma.
 		visible = false
 		_body_hitbox.collision_layer = 0
 		_body_hitbox.collision_mask = 0
 		_weak_point_hitbox.collision_layer = 0
 		_weak_point_hitbox.collision_mask = 0
-		if _hp_label_3d != null and is_instance_valid(_hp_label_3d):
-			_hp_label_3d.text = ""
 		return
 
 	var alive: bool = _enemy_data.is_alive()
@@ -154,20 +134,28 @@ func sync_from_enemy() -> void:
 	_weak_point_hitbox.collision_layer = layer_bits
 	_weak_point_hitbox.collision_mask = layer_bits
 
-	if _hp_label_3d != null and is_instance_valid(_hp_label_3d):
-		_hp_label_3d.text = "%s\nHP: %d / %d" % [
-			_enemy_data.display_name,
-			_enemy_data.hp,
-			_enemy_data.max_hp,
-		]
+	if sync_position and alive and is_inside_tree():
+		global_position = Vector3(_enemy_data.world_position.x, global_position.y, _enemy_data.world_position.z)
+
+	# Feedback diegético no sprite/material (gore #6B1D24, telegrafia WINDUP âmbar, STUNNED esverdeado).
+	var tint: Color = Color.WHITE
+	if _enemy_data.gore_flash_timer > 0.0:
+		tint = Color("#6B1D24").lightened(0.35)
+	elif _enemy_data.is_stunned():
+		tint = Color("#9ED9B6")
+	elif _enemy_data.is_winding_up():
+		tint = Color("#E09F3E")
+
+	if _billboard_sprite != null and is_instance_valid(_billboard_sprite):
+		_billboard_sprite.modulate = tint
+	elif _body_material != null:
+		_body_material.albedo_color = body_color.lerp(tint, 0.55) if tint != Color.WHITE else body_color
 
 
-## Retorna a posição global do centro do corpo (útil para testes determinísticos de mira).
 func get_body_world_center() -> Vector3:
 	return global_position + Vector3(0.0, BODY_CENTER_Y, 0.0)
 
 
-## Retorna a posição global do centro do ponto fraco (útil para testes determinísticos de mira).
 func get_weak_point_world_center() -> Vector3:
 	return global_position + Vector3(0.0, WEAK_POINT_CENTER_Y, 0.0)
 

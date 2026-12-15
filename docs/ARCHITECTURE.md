@@ -241,6 +241,21 @@ flowchart TD
   - `Act1DemoData` alinhado às Cenas 1–5 de `DIALOGUES/demo_ato1_completo.md` (incluindo escolha `[PTSD: 15→0]` vs. `[UÍSQUE / LETES]`, variantes *Actéon* `< 50%`, novas pistas `clue_delayed_postmark`, `clue_dream_buzz`, `clue_precinct_truck_permits`, `clue_thursday_trucks`, `clue_capital_omission`, `clue_coop_drilling_news/chemical_batch/ledger_names`, `clue_drain_to_wells`, dedução de 3 pistas `deduction_mines_origin` e retenção silenciosa das IDs legadas `clue_coop_lot_84/07/tk` no catálogo para retrocompatibilidade de saves v4 pré-Patch 1 sem bump de `schema_version = 4`).
 - **L10N Híbrida 100% Paridade:** `locales/ui_strings.csv` expandido para 89 chaves e os 5 `locales/{pt-BR,en,fr,jp,es}/narrative.json` expandidos para 63 chaves com 100% de paridade, zero strings vazias e fallback `[MISSING:<key>]`.
 
+### Canon Master v4 — Patch 2 / Frente B (Combate Tempo Real *Sulfur* & Redesign UI/UX v2.0 — Issue `#10`)
+
+- **Combate Tempo Real estilo *Sulfur* (`systems/combat/`, SEM turnos e SEM AP):**
+  - `CombatTypes`: `CombatState` (`INACTIVE`, `ACTIVE`, `VICTORY`, `DEFEAT`), `WeaponSlot` (`REVOLVER_38 = 0`, `FLASHLIGHT = 1`, `CROWBAR = 2`, `EXTRACTION_KIT = 3`), `EnemyAIState` (`IDLE..DEAD`) e `GORE_COLOR_HEX = "#6B1D24"`.
+  - `CombatEnemy`: IA determinística `step_ai(delta, player_pos, swarm_bonus_active)` respeitando `stop_distance` (`1.65m–1.7m` < `attack_range` `2.25m–2.3m`), `WINDUP` telegrafado cancelável por *stagger*/stun, temporizadores contínuos em segundos e `gore_triggered` em ponto fraco/corrosão/abate.
+  - `CombatManager`: loop contínuo `step(delta, player_pos)` (100% `RefCounted` puro), `.38` (`2` iniciais + recarga manual `[R]` consumindo `ammo_38_cartridge` com multiplicador `SanityRules.get_reload_duration_multiplier()` `1.0x / 1.2x / 1.5x`), corpo a corpo `Barra de Ferro` (`18 Stamina`, cancela `WINDUP`), esquiva lateral com i-frames (`22 Stamina`, `0.28s`, regen contínua após `0.75s`), uso rápido `[Q]` de *Phármakon* via `InventoryManager` fail-closed, extração contínua `[Segurar E]` (`1.8s` + `surgical_hand` em `< 50%`) e Contagem PTSD `[Segurar C]` (`15→0`, `+12 Sanidade` + foco calmo `10s`, **sem apagar deduções**).
+  - `UnifiedInput` & `PlayerController`: `[C]` dedicado a PTSD hold, `[F8]` (+ menu `ESC` em sandbox) preservando `combat_toggle_pressed`, `[R]` exclusivo para recarga, `[Q]` *Phármakon*, `[Shift]/[Espaço]` esquiva (ignorada com modais abertos), `[K]` aba 12 Vozes, `apply_dodge_impulse()` via `move_and_slide()` e zoom de diálogo `FOV 75° → 62°` com reset imediato em pausa/load/saída.
+- **Redesign UI/UX v2.0 (`ui/`, 100% `FOCUS_NONE`, 10 PNGs finais `TEXTURE_FILTER_NEAREST`):**
+  - **Zero `Label3D` flutuantes** (`InvestigableObject3D`, `EnemyTarget3D`, `ProceduralRoomBuilder`) e zero barra fixa de debug (guia de controles movido para `PauseMenuOverlay` `[ESC]`, que pausa estritamente `combat_manager.step(delta)`).
+  - `GameHUD`: tela contínua sem barra de AP — Relógio/Local topo-esquerdo, Ficha Policial (HP/Stamina/Sanidade + badge Hiperoxigenação/Filtro), Barra Rápida *Sulfur* + Tambor físico `.38`, Retículo Dinâmico (`ui_reticle_sheet.png` `80×16`), Arco Circular de Extração, Overlay PTSD `15→0`, toast temporário `4s` e Viewmodels 2D (`vm_*.png` `256×256`) com *sway*/*headbob*/coice.
+  - `DetectiveNotebookUI`: menu único (`ui_notebook_paper.png` tileable) com 4 abas (`[J]` Dedução 2–3 pistas + manchas *Letes*, `[I]` Pasta `4×4` + Equipar `[Q]` + modo Bancada, `[M]` Mapa 20 locais + 6 distritos + Confiança Comunitária + Idioma em tempo real, `[K]` 12 Vozes + `por_john_mercer.png`), bloqueado durante combate `ACTIVE`. (`roguelike_hud.gd` e `world_hud.gd` preservados sem deleção fora da composição ativa.)
+  - `InvestigationHUD`: Diálogo Noir com retratos `por_*.png` `128×128` em moldura polaroid e coluna lateral de passivas (`[ACTÉON]` `< 50%`).
+  - `RetroPostProcessOverlay`: shader `canvas_item` leve (Bayer 4×4 + granulação + vinheta Sanidade + *gore* `#6B1D24` + alívio *yohaku*) 100% compatível com `gl_compatibility` e `--headless --rendering-driver dummy`.
+- **Save `schema_version = 4` mantido sem bump** (tolerando chaves legadas `ap`/`max_ap` em JSONs `v1–v4`).
+
 ---
 
 ## 5. Convenções de Código

@@ -49,12 +49,23 @@ static func get_state_label(state: int) -> String:
 			return "Desconhecido"
 
 
-## Penalidade de AP por turno em combate:
-## - >= 50% (Lúcido): 0
-## - 30%..49% (Contaminado / Actéon): 0
-## - < 30% (Colapso): 1 (-1 AP)
+## Penalidade legada de AP (mantida apenas para compatibilidade de compilação; combate Sulfur não usa AP).
 static func get_ap_penalty(sanity: int, max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY) -> int:
 	return 1 if get_state(sanity, max_sanity) == SanityState.COLLAPSE else 0
+
+
+## Multiplicador de duração da recarga manual [R] no combate tempo real estilo Sulfur (GAMEPLAY.md §4):
+## - >= 50% (Lúcido): 1.0x
+## - 30%..49% (Contaminado / Actéon): 1.2x
+## - < 30% (Colapso / Crise PTSD): 1.5x
+static func get_reload_duration_multiplier(sanity: int, max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY) -> float:
+	match get_state(sanity, max_sanity):
+		SanityState.LUCID:
+			return 1.0
+		SanityState.CONTAMINATED:
+			return 1.2
+		_:
+			return 1.5
 
 
 ## Penalidade aplicada em testes mentais das 12 skills:
@@ -79,7 +90,7 @@ static func are_skills_unreliable(sanity: int, max_sanity: int = PlayerStats.DEF
 	return get_state(sanity, max_sanity) != SanityState.LUCID
 
 
-## Multiplicador de efetividade ofensiva sob tremor/colapso (anulado quando steady_aim == true).
+## Multiplicador de efetividade ofensiva sob tremor/colapso (anulado quando steady_aim/calma PTSD == true).
 static func get_damage_multiplier(
 	sanity: int,
 	max_sanity: int = PlayerStats.DEFAULT_MAX_SANITY,

@@ -147,14 +147,8 @@ static func _create_door_marker(
 	mesh_inst.material_override = mat
 	holder.position = pos
 	holder.add_child(mesh_inst)
-
-	var label: Label3D = Label3D.new()
-	label.text = "%s -> %s" % [DungeonTypes.direction_key_to_label(dir_key), target_room_id]
-	label.position = lbl_offset
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 22
-	label.outline_size = 6
-	holder.add_child(label)
+	holder.set_meta("target_room_id", target_room_id)
+	holder.set_meta("direction_label", DungeonTypes.direction_key_to_label(dir_key))
 
 	return holder
 

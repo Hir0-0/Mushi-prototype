@@ -19,22 +19,25 @@ const EYE_HEIGHT: float = 1.6
 const MIN_PITCH_RAD: float = deg_to_rad(-80.0)
 const MAX_PITCH_RAD: float = deg_to_rad(80.0)
 
-# Game Feel (Demo MVP — Frente A, Issue #9)
+# Game Feel (Demo MVP — Frente A, Issue #9) + Zoom Diálogo Noir (Frente B, Issue #10)
 const HEADBOB_AMPLITUDE_Y: float = 0.035
 const HEADBOB_AMPLITUDE_X: float = 0.015
 const HEADBOB_FREQUENCY: float = 8.5
 const FLASHLIGHT_SWAY_LAG_SEC: float = 0.06
+const DEFAULT_FOV: float = 75.0
+const DIALOGUE_FOV: float = 62.0
+const FOV_LERP_SPEED: float = 8.0
 
 var move_speed: float = DEFAULT_MOVE_SPEED
 var gravity: float = DEFAULT_GRAVITY
 var stamina_cost_per_meter: float = DEFAULT_STAMINA_COST_PER_METER
 var input_source: UnifiedInput = null
 var stats: PlayerStats = null
-## Quando true (ENEMY_TURN, VICTORY, DEFEAT ou modais abertos), bloqueia deslocamento WASD/touch.
+## Quando true (VICTORY, DEFEAT ou modais abertos), bloqueia deslocamento WASD/touch.
 var movement_locked: bool = false
-## Quando true (PLAYER_TURN em combate livre sem grid), reposicionamento consome Stamina por metro.
+## Modo opcional de gasto de Stamina por metro (mantido para testes legados; no combate Sulfur usa esquiva/melee).
 var stamina_movement_mode: bool = false
-## Quando true (diálogo, diário, inventário ou mapa aberto), pausa rotação de câmera FPS para clique/touch limpo.
+## Quando true (diálogo, caderno ou pausa aberto), pausa rotação de câmera FPS para clique/touch limpo.
 var look_locked: bool = false
 ## Toggle de acessibilidade do headbob sutil (±0.035m).
 var headbob_enabled: bool = true
@@ -53,6 +56,7 @@ var _flashlight_sway_offset: Vector2 = Vector2.ZERO
 var _headbob_phase: float = 0.0
 var _last_step_half_cycle: int = 0
 var _rig_built: bool = false
+var _dialogue_zoom_active: bool = false
 # Ressalva 1: acumulador decimal evita que passos < 1.0 a 60 FPS andem sem gastar Stamina.
 var _stamina_cost_accum: float = 0.0
 
@@ -190,6 +194,44 @@ func apply_pushback(direction: Vector3, distance: float = 1.0) -> Vector3:
 	return global_position - start_pos
 
 
+## Aplica esquiva lateral (strafe/dash) no combate Sulfur respeitando paredes via move_and_slide().
+func apply_dodge_impulse(local_move_dir: Vector2, distance: float = 2.0) -> Vector3:
+	ensure_rig_built()
+	var dir_2d: Vector2 = local_move_dir.normalized() if local_move_dir.length_squared() > 0.001 else Vector2.RIGHT
+	var world_dir: Vector3 = transform.basis * Vector3(dir_2d.x, 0.0, dir_2d.y)
+	world_dir.y = 0.0
+	if world_dir.length_squared() <= 0.0001:
+		world_dir = transform.basis.x
+		world_dir.y = 0.0
+	return apply_pushback(world_dir.normalized(), clampf(distance, 0.5, 2.5))
+
+
+## Ativa ou desativa o zoom suave de câmera em diálogos Noir (75° -> 62° — UI_UX_SPEC §4).
+func set_dialogue_zoom(active: bool, immediate: bool = false) -> void:
+	ensure_rig_built()
+	_dialogue_zoom_active = active
+	if immediate and _camera != null:
+		_camera.fov = DIALOGUE_FOV if active else DEFAULT_FOV
+
+
+## Restaura imediatamente o FOV padrão (75.0°) em pausa ESC, troca de sala ou quick-load (Ressalva 1).
+func reset_dialogue_zoom() -> void:
+	set_dialogue_zoom(false, true)
+
+
+func is_dialogue_zoom_active() -> bool:
+	return _dialogue_zoom_active
+
+
+## Expõe sway de câmera e headbob atuais para sincronizar o Viewmodel 2D no GameHUD.
+func get_viewmodel_motion() -> Dictionary:
+	ensure_rig_built()
+	return {
+		"sway": _flashlight_sway_offset,
+		"bob": Vector2(_camera.position.x, _camera.position.y) if _camera != null else Vector2.ZERO,
+	}
+
+
 ## Constrói a hierarquia interna do personagem via código (CollisionShape3D + HeadPivot + Camera3D + Lanterna).
 ## Pode ser chamado antes ou durante _ready(); é idempotente.
 func ensure_rig_built() -> void:
@@ -303,6 +345,7 @@ func step_movement(delta: float) -> void:
 
 	_update_headbob_and_footsteps(delta, moved_horiz, move_input)
 	_update_flashlight_sway(delta, applied_look)
+	_update_dialogue_fov(delta)
 
 
 ## Aplica rotação de câmera em radianos:
@@ -322,6 +365,8 @@ func set_spawn_position(pos: Vector3, yaw_rad: float = 0.0) -> void:
 	rotation = Vector3(0.0, yaw_rad, 0.0)
 	_head_pivot.rotation = Vector3.ZERO
 	_camera.position = Vector3.ZERO
+	_dialogue_zoom_active = false
+	_camera.fov = DEFAULT_FOV
 	_headbob_phase = 0.0
 	_last_step_half_cycle = 0
 	_flashlight_sway_offset = Vector2.ZERO
@@ -330,6 +375,16 @@ func set_spawn_position(pos: Vector3, yaw_rad: float = 0.0) -> void:
 	velocity = Vector3.ZERO
 	# Causa raiz (fix): limpa acumulador decimal ao reposicionar/trocar sala/carregar save (F6/F9).
 	_stamina_cost_accum = 0.0
+
+
+func _update_dialogue_fov(delta: float) -> void:
+	if _camera == null:
+		return
+	var target_fov: float = DIALOGUE_FOV if _dialogue_zoom_active else DEFAULT_FOV
+	if absf(_camera.fov - target_fov) <= 0.05:
+		_camera.fov = target_fov
+	else:
+		_camera.fov = lerpf(_camera.fov, target_fov, clampf(delta * FOV_LERP_SPEED, 0.0, 1.0))
 
 
 ## Retorna a referência da Camera3D ativa do personagem.

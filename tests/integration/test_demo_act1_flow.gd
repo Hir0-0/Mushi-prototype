@@ -34,12 +34,12 @@ func test_native_demo_boot_tab_opens_journal_flashlight_headbob_and_door_combat_
 	assert_true(_main.scene_router.has_scene(MainScene.SCENE_SECONDARY_ROOM))
 	assert_eq(_main.investigables_container.find_children("*", "Label3D", true, false).size(), 0)
 
-	# 2) Nas 4 salas Demo, Tab (switch_room_pressed) abre/fecha o Diário e NÃO teleporta para test_room.
+	# 2) Nas 4 salas Demo, Tab (switch_room_pressed) abre/fecha o DetectiveNotebookUI e NÃO teleporta para test_room.
 	_main.unified_input.switch_room_pressed.emit()
 	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_ASHPINE_MAIN_STREET)
-	assert_true(bool(_main.investigation_hud.get_displayed_state()["journal_visible"]), "Tab na Demo deve abrir o Diário.")
+	assert_true(_main.notebook_ui.is_open(), "Tab na Demo deve abrir o Caderno Unificado.")
 	_main.unified_input.switch_room_pressed.emit()
-	assert_false(bool(_main.investigation_hud.get_displayed_state()["journal_visible"]))
+	assert_false(_main.notebook_ui.is_open())
 
 	# 3) Lanterna [F] liga/desliga e dispara hook silencioso de áudio.
 	assert_false(_main.player.is_flashlight_enabled())
@@ -90,11 +90,16 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_not_null(martha.get_billboard_sprite())
 	assert_eq(martha.get_billboard_sprite().texture_filter, BaseMaterial3D.TEXTURE_FILTER_NEAREST)
 
-	# 2) Diálogo Martha/Clara/Xerife -> recebe coop_keys!
+	# 2) Diálogo Noir Martha/Clara/Xerife -> retrato por_martha.png NEAREST + zoom FOV 75°->62° + recebe coop_keys!
 	_main.dialogue_engine.start_dialogue(Act1DemoData.build_bar_arrival_dialogue())
+	var dlg_state: Dictionary = _main.investigation_hud.get_displayed_state()
+	assert_true(bool(dlg_state["portrait_has_texture"]), "Diálogo Noir deve carregar retrato por_martha.png.")
+	assert_string_contains(str(dlg_state["portrait_path"]), "por_martha.png")
+	assert_true(_main.player.is_dialogue_zoom_active(), "Diálogo Noir deve ativar zoom FOV 75° -> 62°.")
 	_main.dialogue_engine.choose_option(0) # Tom conciliador -> Clara entrega coop_keys
 	assert_true(_main.inventory_manager.has_item("coop_keys", 1), "Clara deve entregar coop_keys no diálogo do Bar.")
 	_main.dialogue_engine.choose_option(0) # Encerra diálogo
+	assert_false(_main.player.is_dialogue_zoom_active())
 
 	# 3) Ajuste 2: Descanso no Bar via rest_at_hub(REST_LOCATION_BAR) vira Noite -> Dia (MORNING).
 	_main.player_stats.set_hp(60)
@@ -145,7 +150,7 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_true(_main.inventory_manager.has_item("rural_map", 1))
 	assert_eq(_main.world_state_manager.get_district_state("district_2"), WorldTypes.DistrictState.WARNING)
 
-	# Ressalva 1: uso de whiskey_flask pelo inventário no mundo aplica efeito Letes fail-safe.
+	# Ressalva 1: uso de whiskey_flask pelo inventário no mundo aplica efeito Letes fail-safe e grava mancha no Caderno.
 	_main.investigation_journal.add_clue_by_id("clue_emily_letter")
 	_main.investigation_journal.add_clue_by_id("clue_precinct_truck_permits")
 	var ded3_res: Dictionary = _main.investigation_journal.combine_clue_list([
@@ -158,10 +163,9 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	_main.inventory_manager.add_item("whiskey_flask", 2)
 	_main._on_use_inventory_item_requested("whiskey_flask")
 	assert_false(_main.investigation_journal.has_deduction("deduction_mines_origin"), "Uísque pelo inventário no mundo deve aplicar Letes.")
-	# Usar Uísque novamente com 0 deduções não falha (fail-safe).
+	assert_gt((_main.notebook_ui.get_displayed_state()["lethe_smudges"] as Array).size(), 0, "Mancha Letes deve aparecer no Caderno Unificado.")
 	_main._on_use_inventory_item_requested("whiskey_flask")
 	assert_eq(_main.investigation_journal.get_unlocked_deduction_ids().size(), 0)
-	# Reconstrói a dedução de 3 pistas após Letes (Ressalva 2).
 	var rebuild_res: Dictionary = _main.investigation_journal.combine_clue_list([
 		"clue_missing_persons_files",
 		"clue_emily_letter",
@@ -182,7 +186,7 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_eq(_main.world_state_manager.get_active_district_id(), "district_4", "Trilha da Encosta deve ser district_4 (Ajuste 1).")
 	assert_eq(_main.player.current_surface_type, "mud")
 
-	# 8) Combate com 1º Trabalhador Mutado (Estágio 3) usando billboard spr_enemy_worker_stage3.png NEAREST.
+	# 8) Combate em tempo real Sulfur com 1º Trabalhador Mutado (Estágio 3) usando spr_enemy_worker_stage3.png NEAREST.
 	var start_worker: Dictionary = _main.start_trail_worker_encounter()
 	assert_true(bool(start_worker["ok"]))
 	var worker_target: EnemyTarget3D = _main.combat_targets_container.find_child("EnemyTarget_trail_worker_stage3", true, false) as EnemyTarget3D
@@ -191,13 +195,13 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	assert_eq(worker_target.get_billboard_sprite().texture_filter, BaseMaterial3D.TEXTURE_FILTER_NEAREST)
 	assert_eq(worker_target.find_children("*", "Label3D", true, false).size(), 0)
 
-	# Derrota o Trabalhador Mutado e sai da tela de vitória.
+	# Derrota o Trabalhador Mutado em tempo real via disparo primário (.38) e sai da tela de vitória.
 	var worker_data: CombatEnemy = _main.combat_manager.get_enemy_by_id("trail_worker_stage3")
 	worker_data.hp = 1
 	_main.player.get_camera().look_at(worker_target.get_body_world_center(), Vector3.UP)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_main.unified_input.combat_card_pressed.emit(0)
+	_main.unified_input.primary_fire_pressed.emit()
 	assert_eq(_main.combat_manager.get_state(), CombatTypes.CombatState.VICTORY)
 	assert_true(bool(_main.dialogue_engine.get_flag("trail_worker_defeated", false)))
 	_main.unified_input.combat_toggle_pressed.emit() # Fecha tela de VICTORY
