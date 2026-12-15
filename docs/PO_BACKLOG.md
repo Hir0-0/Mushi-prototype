@@ -1,6 +1,6 @@
 # Backlog — Mushi Prototype
 
-*Última atualização: 2026-12-15 (alinhamento Canon Master v4 `807ba07` — plano de 3 Patches)*
+*Última atualização: 2026-12-15 (Patch 1 `#12` concluído em `c220bf5` — iniciando Patch 2 / Frente B `#10`)*
 
 Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · `Bloqueado`
 
@@ -9,10 +9,9 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Prioridade Alta (agora — Alinhamento Canon v4 & Vertical Slice Ato 1)
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
-| CV4-01 | `[Canon v4 — Patch 1]` Dados, lore, roteiro `demo_ato1_completo.md`, puzzle `84-07-TK` → `74-09-13` (3 discos numéricos), itens de ritual (chiclete/café), `.38` (`2+4` balas), dedução 3 pistas e L10N 5 idiomas | Engenheiro | [#12](https://github.com/Hir0-0/Mushi-prototype/issues/12) | Pronto | **1º na fila (baixa complexidade):** alinha textos/puzzle/dados antes da refatoração de combate. |
-| CV4-02 | `[Canon v4 — Patch 2 / Frente B]` Refatoração Combate Tempo Real estilo *Sulfur* (sem turnos/AP: recarga `[R]`, corpo a corpo, esquiva Stamina, `[Q]` *Phármakon*, extração `[E]`, PTSD `[C]` `15→0`, *gore* `#6B1D24`) + Redesign UI/UX v2.0 (`DetectiveNotebookUI` 4 abas, retículo `80×16`, viewmodels `vm_*`, retratos `por_*`, shader Bayer 4×4) | Engenheiro | [#10](https://github.com/Hir0-0/Mushi-prototype/issues/10) | Planejado | **2º na fila (alta complexidade):** depende de `CV4-01` (`#12`). |
-| CV4-03 | Hardening pós-Patch 2 (combate tempo real *Sulfur*, PTSD `15→0`, `DetectiveNotebookUI`, retículo, viewmodels, shader Bayer 4×4 e retrocompatibilidade v4) | Bug Fix | — (abrir `bug` se houver achados) | Planejado | Janela dedicada obrigatória após a grande refatoração do Patch 2 (`#10`). |
-| CV4-04 | `[Canon v4 — Patch 3]` Tempo Híbrido (tick tempo real pausável + saltos), Cena 1 no Sedã, novos interiores **Motel Hub (Quarto 4 + Minigame 1)** e **Delegacia (3 rotas)**, **Minigame 2** no Bar e evolução da trilha para **Entrada das Minas Abandonadas** (vagonetas + Estágio 3 + Casulo) | Engenheiro | [#13](https://github.com/Hir0-0/Mushi-prototype/issues/13) | Planejado | **3º na fila (média/alta complexidade):** depende de `CV4-02` + `CV4-03`. |
+| CV4-02 | `[Canon v4 — Patch 2 / Frente B]` Refatoração Combate Tempo Real estilo *Sulfur* (sem turnos/AP: recarga `[R]`, corpo a corpo, esquiva Stamina, `[Q]` *Phármakon*, extração `[E]`, PTSD `[C]` `15→0`, *gore* `#6B1D24`) + Redesign UI/UX v2.0 (`DetectiveNotebookUI` 4 abas, retículo `80×16`, viewmodels `vm_*`, retratos `por_*`, shader Bayer 4×4) | Engenheiro | [#10](https://github.com/Hir0-0/Mushi-prototype/issues/10) | Pronto | **Próximo na fila (alta complexidade):** iniciar pela proposta técnica arquitetural REA. |
+| CV4-03 | Hardening pós-Patch 2 (combate tempo real *Sulfur*, PTSD `15→0`, `DetectiveNotebookUI`, retículo, viewmodels, shader Bayer 4×4 e retrocompatibilidade v4) | Bug Fix | — (abrir `bug` se houver achados) | Planejado | Janela dedicada obrigatória após o fechamento do Patch 2 (`#10`). |
+| CV4-04 | `[Canon v4 — Patch 3]` Tempo Híbrido (tick tempo real pausável + saltos), Cena 1 no Sedã, novos interiores **Motel Hub (Quarto 4 + Minigame 1)** e **Delegacia (3 rotas)**, **Minigame 2** no Bar e evolução da trilha para **Entrada das Minas Abandonadas** (vagonetas + Estágio 3 + Casulo) | Engenheiro | [#13](https://github.com/Hir0-0/Mushi-prototype/issues/13) | Planejado | Depende de `CV4-02` + `CV4-03`. |
 
 ---
 
@@ -20,7 +19,7 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | ID | Tarefa | Chat | Issue | Status | Notas / Dependências |
 |----|--------|------|-------|--------|----------------------|
 | CV4-05 | Hardening final da Vertical Slice pós-Patch 3 (Tempo Híbrido, 5 áreas, 3 rotas Delegacia, Minigames 1–2 e combate das Minas + Casulo) | Bug Fix | — | Planejado | Após conclusão e playtest do Patch 3 (`#13`). |
-| DM-06 | `[Demo MVP — Frente C (Áudio)]` Integração dos 15 áudios CC0 `.ogg` (14 obrigatórios + 1 opcional `sfx_step_concrete.ogg`) em `MUSHI/02_FINAL/audio/` e fechamento da Issue `#11` | Assets | [#11](https://github.com/Hir0-0/Mushi-prototype/issues/11) | Bloqueado | Adiado para após a Vertical Slice (Patches 1–3); aguarda upload dos `.ogg` em `MUSHI/02_FINAL/audio/`. |
+| DM-06 | `[Demo MVP — Frente C (Áudio)]` Integração dos 15 áudios CC0 `.ogg` (14 obrigatórios + 1 opcional `sfx_step_concrete.ogg`) em `MUSHI/02_FINAL/audio/` e fechamento da Issue `#11` | Assets | [#11](https://github.com/Hir0-0/Mushi-prototype/issues/11) | Bloqueado | Adiado para após os Patches 1–3; aguarda upload dos `.ogg` em `MUSHI/02_FINAL/audio/`. |
 
 ---
 
@@ -35,7 +34,7 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 ## Bloqueados
 | ID | Tarefa | Bloqueado por | Ação necessária |
 |----|--------|---------------|-----------------|
-| DM-06 | Integração do Lote Áudio CC0 (15 `.ogg`) — fechamento da Issue `#11` | Decisão do Diretor de deixar áudio para depois + upload em `MUSHI/02_FINAL/audio/` | Após Patches 1–3 + Bug Fix, Diretor subir os `.ogg` CC0 em `MUSHI/02_FINAL/audio/` e acionar `integrate_all` no chat Assets. |
+| DM-06 | Integração do Lote Áudio CC0 (15 `.ogg`) — fechamento da Issue `#11` | Decisão do Diretor de deixar áudio para depois + upload em `MUSHI/02_FINAL/audio/` | Após Patches 2–3 + Bug Fix, Diretor subir os `.ogg` CC0 em `MUSHI/02_FINAL/audio/` e acionar `integrate_all` no chat Assets. |
 
 ---
 
@@ -62,4 +61,5 @@ Legenda de status: `Concluído` · `Em andamento` · `Pronto` · `Planejado` · 
 | EC-01 | `[Etapa Criativa 01]` Blueprint da Demo MVP (`DEMO_MVP_ARCHITECTURE_AND_ROOMS.md`, `UI_UX_SPEC.md`, `DEMO_ASSETS_PACK_AND_GEMINI_PROMPTS.md`) | Criativo / Design | `fcc1d4f` | Concluído |
 | DM-01 | `[Demo MVP — Frente C Visuais]` Pasta `weapons/` no Drive, manifesto v2.1.0 e integração de **26/26 PNGs finais + 5/5 legados** | Assets | [#11](https://github.com/Hir0-0/Mushi-prototype/issues/11) (`ffd9ec8`, `1572ed7`) | Concluído *(issue aberta só p/ áudio)* |
 | DM-02 | `[Demo MVP — Frente A]` `InteractiveDoor3D`, 4 salas-âncora reais com 26 PNGs, Lanterna `[F]`, *headbob*, corte *yohaku*, puzzle Cooperativa e fluxo Ato 1 | Engenheiro | [#9](https://github.com/Hir0-0/Mushi-prototype/issues/9) (`bf41649`) | Concluído |
-| CV4-00 | `[Consolidação Canon Master v4]` 17 arquivos oficiais em `docs/design/` (`CANON_MASTER.md`, `ENREDO_3_ATOS_COMPLETO.md`, `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md` v2.0, `UI_UX_SPEC.md` v2.0, `DIALOGUES/demo_ato1_completo.md`) | Criativo / Design | `807ba07` | Concluído |
+| CV4-00 | `[Consolidação Canon Master v4]` 17 arquivos oficiais em `docs/design/` | Criativo / Design | `807ba07` | Concluído |
+| CV4-01 | `[Canon v4 — Patch 1]` Puzzle `74-09-13`, roteiro Ato 1 v4, itens de ritual/munição `2+4`, dedução 3 pistas + efeito *Letes* e paridade L10N 5 idiomas | Engenheiro | [#12](https://github.com/Hir0-0/Mushi-prototype/issues/12) (`c220bf5`) | Concluído |

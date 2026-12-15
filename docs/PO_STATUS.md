@@ -1,52 +1,48 @@
 # Status do Projeto — Atualizado em 2026-12-15
 
 ## Visão geral
-- **Fase atual:** **Alinhamento Canon Master v4 & Vertical Slice Ato 1 em 3 Patches Sequenciais** (`#12` Patch 1 → `#10` Patch 2 *Sulfur* + UI Frente B v2.0 → Bug Fix → `#13` Patch 3 Tempo Híbrido + Motel/Delegacia/Minas + 2 Minigames → Bug Fix → `#11` Áudio CC0)
-- **% concluído:** Ciclos 1–5 + `#6` + `#8` + `#11` (26/26 Visuais) + Frente A `#9` (`bf41649`) + Consolidação Canon Master v4 (`807ba07`): **100%** | Patches Canon v4 (`#12` / `#10` / `#13`): **0%**
-- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `807ba07`, run `49543301295` — 24s)
+- **Fase atual:** **Canon Master v4 — Início do Patch 2 / Frente B (`Issue #10` — Combate Tempo Real estilo *Sulfur* + Redesign UI/UX v2.0)** (Patch 1 `#12` **100% concluído** em `c220bf5`)
+- **% concluído Canon v4:** Patch 1 (`#12`): **100%** | Patch 2 / Frente B (`#10`): **0% (pronto para proposta técnica REA)** | Patch 3 (`#13`): **0%** | Áudio CC0 (`#11`): **Adiado p/ pós-Patch 3**
+- **CI (`GUT Headless Tests` na `main`):** **Verde** (último commit `c220bf5`, run `49547809551` — 25s; 29 scripts, 119/119 testes, 2161 asserts, 0 falhas, 0 warnings, 0 órfãos)
 - **Bloqueios ativos:** 0
-- **Aprovações pendentes:** 1 (commit do alinhamento de `docs/GDD.md`, `docs/ROADMAP.md`, `docs/PO_STATUS.md`, `docs/PO_BACKLOG.md` e `docs/handoffs/*.md` para liberar a proposta técnica REA do **Patch 1 `#12`** no chat Engenheiro)
+- **Aprovações pendentes:** 1 (commit da atualização dos docs de PO pós-Patch 1 `#12` liberando o disparo da proposta técnica REA do Patch 2 `#10` no chat Engenheiro)
 
 ---
 
 ## Chats operacionais
 
-### Engenheiro *(PRONTO PARA DISPARO — PATCH 1 `Issue #12`)*
-- **Concluído recente:** **Frente A (`#9` fechada)** em `bf41649` (CI verde `48660057788` — 29s): `InteractiveDoor3D`, 4 salas-âncora 3D reais com 11 texturas/folhagens + 5 billboards `TEXTURE_FILTER_NEAREST`, Lanterna `[F]`, *headbob*, corte *yohaku*, puzzle da Cooperativa, `AudioHooksManager` silencioso e 3 novas suítes GUT.
-- **Fila sequencial Canon Master v4 (`docs/handoffs/engenheiro.md`):**
-  1. **Patch 1 — Issue `#12` (Complexidade Baixa — AGORA):** Dados, lore, roteiro `demo_ato1_completo.md`, migração do cadeado `84-07-TK` → **`74-09-13`** (3 discos numéricos), itens de ritual (chiclete/café 2,5 colheres), `.38` (`2+4` balas), dedução de 3 pistas (`deduction_mines_origin`) e paridade L10N nos 5 idiomas.
-  2. **Patch 2 / Frente B — Issue `#10` (Complexidade Alta — próxima):** Refatoração de `systems/combat/` para **combate FPS em tempo real estilo *Sulfur*** (sem turnos/AP: tiro/recarga `[R]`, corpo a corpo, esquiva Stamina, `[Q]` *Phármakon*, extração segurando `[E]`, PTSD `[C]` `15→0`, *gore* `#6B1D24`) + **Redesign UI/UX v2.0** (sem AP, Caderno Unificado 4 abas, retículo `80×16`, viewmodels `vm_*`, retratos `por_*`, shader Bayer 4×4).
-  3. *(Janela dedicada de Hardening Bug Fix pós-Patch 2)*
-  4. **Patch 3 — Issue `#13` (Complexidade Média/Alta):** **Tempo Híbrido** (tick tempo real pausável em `WorldClock` + saltos em blocos), Cena 1 no Sedã, interiores novos **Motel Hub (Quarto 4 + Minigame 1)** e **Delegacia (3 rotas)**, **Minigame 2** no Bar e evolução da trilha para **Entrada das Minas Abandonadas** (vagonetas + Infectado Estágio 3 + Casulo pulsando).
-  5. *(Janela final de Hardening Bug Fix pós-Patch 3)*
+### Engenheiro *(PRONTO PARA DISPARO — PATCH 2 / FRENTE B `Issue #10`)*
+- **Concluído recente:** **Patch 1 (`#12` fechada)** em `c220bf5` (CI verde `49547809551`): cadeado `74-09-13` (3 discos numéricos + dica falsa `"76"` em `< 50%`), roteiro Ato 1 v4 (`act1_demo_data.gd`), itens de ritual (`chewing_gum`, `coffee_cup`), `.38` (`2+4`), dedução de 3 pistas (`deduction_mines_origin`) + efeito *Letes* (diálogo e inventário) e 100% paridade L10N nos 5 idiomas (29 scripts, 119/119 testes).
+- **Tarefa atual (Alta Complexidade — `docs/handoffs/engenheiro.md`):** **Proposta Técnica REA do Patch 2 / Frente B (`Issue #10`)** — refatoração de `systems/combat/` de turnos/AP para **Combate Tempo Real estilo *Sulfur*** (tiro/recarga manual `[R]`, corpo a corpo, esquiva Stamina, `[Q]` *Phármakon*, extração segurando `[E]`, contagem PTSD `[C]` `15→0`, *gore* `#6B1D24`) + **Redesign UI/UX v2.0** (sem AP, zero `Label3D`/barra debug, Retículo `ui_reticle_sheet.png`, Viewmodels `vm_*.png`, Caderno `DetectiveNotebookUI` 4 abas com `ui_notebook_paper.png`, Diálogo Noir com `por_*.png` e shader Bayer 4×4).
+- **Próximos na fila sequencial:** Janela dedicada de **Bug Fix pós-Patch 2** → **Patch 3 (`#13`)** → Bug Fix pós-Patch 3 → **Áudio CC0 (`#11`)**.
 
 ### Bug Fix
-- **Em andamento:** **Standby** (0 bugs abertos). Próxima janela dedicada programada **logo após o Patch 2 (`#10`)** — onde ocorrerá a grande refatoração de combate tempo real *Sulfur* + UI v2.0 — e outra **pós-Patch 3 (`#13`)**. *(Nota: não vale a pena rodar Bug Fix agora sobre o combate de turnos/AP nem sobre o puzzle `84-07-TK` da Frente A, pois ambos serão substituídos nos Patches 1 e 2!)*
+- **Em andamento:** **Standby** (0 bugs abertos). Próxima janela dedicada **logo após o Patch 2 (`#10`)** para auditar profundamente o novo combate tempo real *Sulfur* + UI v2.0.
 
 ### Assets
-- **Em andamento:** **Standby.** Todos os **26/26 PNGs pixel art** integrados em `1572ed7` continuam 100% reaproveitados nos Patches 1–3. A Issue `#11` segue aberta apenas para o **Lote Áudio CC0 (15 `.ogg`)**, adiado para após o Patch 3 (e eventual lote extra de texturas/sprites de Motel/Delegacia/Casulo caso o Diretor decida produzir depois).
+- **Em andamento:** **Standby.** Todos os 26/26 PNGs já estão em `res://assets/final/` (`1572ed7`) — os 10 PNGs de UI e Viewmodels (`ui_reticle_sheet.png`, `ui_notebook_paper.png`, `por_*.png`, `vm_*.png`) entram em cena agora no Patch 2 (`#10`). Issue `#11` aberta apenas para Lote Áudio CC0 pós-Patch 3.
 
 ### Criativo / Design
-- **Concluído recente:** **Consolidação Canon Master v4** (`807ba07`, CI verde `49543301295`): 17 arquivos consolidados em `docs/design/` (`CANON_MASTER.md`, `ENREDO_3_ATOS_COMPLETO.md`, `DEMO_MVP_ARCHITECTURE_AND_ROOMS.md` v2.0, `UI_UX_SPEC.md` v2.0, `DIALOGUES/demo_ato1_completo.md`, etc.).
-- **Em andamento:** **Standby.**
+- **Em andamento:** **Standby** (Canon Master v4 concluído em `807ba07`).
 
 ---
 
 ## Aprovações pendentes com o Diretor
-1. **Commit do alinhamento Canon Master v4 nos docs de PO + GDD + Roadmap** (`docs/GDD.md`, `docs/ROADMAP.md`, `docs/PO_STATUS.md`, `docs/PO_BACKLOG.md`, `docs/handoffs/*.md`) — chat **PO** — *risco se não aprovar:* `GDD.md`, `ROADMAP.md` e `docs/handoffs/engenheiro.md` na `main` ficam desalinhados com `CANON_MASTER.md` (`807ba07`) e com as novas issues `#12`, `#10` e `#13`.
+1. **Commit da atualização dos docs de PO pós-Patch 1 (`docs(po): close Patch 1 (#12) and prepare Patch 2 / Frente B (#10) handoff`)** — chat **PO** — *risco se não aprovar:* o chat Engenheiro não puxa o handoff atualizado do Patch 2 (`#10`) ao dar `git pull origin main`.
 
 ---
 
 ## Próximos passos sugeridos
-1. **Diretor responder `"aprovado"` aqui** para commitar os 7 docs atualizados na `main` (`docs(po): align GDD, roadmap, backlog, and handoffs with Canon Master v4`).
-2. **Diretor colar a mensagem do Patch 1 (`#12`) no chat Engenheiro** para receber a proposta técnica REA (patch rápido e de baixo risco).
-3. **Revisar a proposta do Patch 1 (`#12`) aqui no PO** → executar `#12` → partir para a proposta arquitetural dedicada do **Patch 2 (`#10` — Combate *Sulfur* + UI v2.0)**!
+1. **Diretor responder `"aprovado"` aqui** para commitar os 3 docs de PO atualizados na `main`.
+2. **Diretor colar a mensagem do Patch 2 / Frente B (`#10`) no chat Engenheiro** para receber a **Proposta Técnica Arquitetural REA** (etapa crítica, dado o porte da refatoração *Sulfur* + UI v2.0).
+3. **Diretor trazer a proposta do Patch 2 (`#10`) aqui no PO** para revisão técnica aprofundada antes de liberar a implementação.
 
 ---
 
 ## Riscos e conflitos
-- **Zero concorrência ativa:** execução 100% sequencial (1 chat ativo por vez).
-- **Economia de retrabalho (Bug Fix):** pular hardening imediato sobre a Frente A (`bf41649`) economiza trabalho descartável, já que `coop_padlock_puzzle.gd` (`84-07-TK`) muda no Patch 1 (`#12`) e todo o combate por turnos/AP + HUD mudam no Patch 2 (`#10`); o Bug Fix entrará com força total pós-Patch 2 e pós-Patch 3.
-- **Dedução de 3 pistas no Patch 1 (`#12`):** `InvestigationJournal` hoje combina 2 pistas; o roteiro v4 exige conectar 3 pistas (`Carta + Autorizações + Fichas` → `deduction_mines_origin`). O handoff já orienta suportar receitas de 2 e 3 pistas sem quebrar os testes de 2 pistas existentes.
-- **Retrocompatibilidade de Save v4 no Patch 2 (`#10`):** ao remover AP do combate/HUD, `PlayerStats.apply_dict()` e `SaveSlotData` devem continuar tolerando campos legados `ap`/`max_ap` presentes em JSONs v1–v4 para 0 regressões em `test_save_migration.gd`.
-- **Assets extras do Patch 3:** Motel interior, Delegacia interior e Casulo pulsando podem reaproveitar os 26 PNGs já integrados + geometria low-poly `Nearest-Neighbor`; se o Diretor quiser artes exclusivas para esses 3 pontos, abrimos um mini-lote de Assets após o Patch 3.
+- **Zero concorrência ativa:** somente o chat **Engenheiro** atuará no Patch 2 (`#10`).
+- **Porte da refatoração (`#10`):** substituir turnos/AP por tempo real *Sulfur* + unificar 4 HUDs em `GameHUD` contínuo + `DetectiveNotebookUI` é a maior mudança técnica do projeto. Exigir na proposta REA:
+  1. Preservação de retrocompatibilidade de saves `v1–v4` (tolerando chaves legadas `ap`/`max_ap` em `PlayerStats.apply_dict()`/`SaveSlotData`);
+  2. Lista transparente de quais testes antigos de turnos/AP serão migrados para *Sulfur* mantendo 100% dos demais testes verdes;
+  3. Compatibilidade do shader Bayer 4×4 com `gl_compatibility` e `--headless --rendering-driver dummy` (0 warnings/erros no CI);
+  4. Todos os sprites `ui_reticle_sheet.png` (`80×16`), `ui_notebook_paper.png`, `por_*.png` e `vm_*.png` renderizados com `TEXTURE_FILTER_NEAREST` e botões com `FOCUS_NONE`.
