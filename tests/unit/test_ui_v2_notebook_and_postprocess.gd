@@ -132,3 +132,77 @@ func test_pause_menu_and_retro_post_process_bayer_sanity_gore_yohaku_headless_sa
 
 	post.update_from_sanity(20, 100, true) # Yohaku PTSD 15->0
 	assert_almost_eq(float(post.get_effect_state()["yohaku_calm"]), 1.0, 0.001)
+
+
+func test_notebook_renders_deduction_conclusions_procedural_exits_and_guards_closed_state() -> void:
+	var nb: DetectiveNotebookUI = DetectiveNotebookUI.new()
+	add_child_autofree(nb)
+
+	var skills: MentalSkills = MentalSkills.new()
+	var journal: InvestigationJournal = InvestigationJournal.new()
+	Act1DemoData.populate_journal_catalog(journal)
+	journal.add_clue_by_id("clue_emily_letter")
+	journal.add_clue_by_id("clue_precinct_truck_permits")
+	journal.add_clue_by_id("clue_missing_persons_files")
+	assert_true(bool(journal.combine_clue_list([
+		"clue_emily_letter", "clue_precinct_truck_permits", "clue_missing_persons_files"
+	])["ok"]))
+
+	var inv: InventoryManager = InventoryManager.new()
+	LootTable.populate_default_catalog(inv)
+	inv.add_item("alcohol_flask", 1)
+	inv.add_item("dry_cloth", 1)
+
+	var ws: WorldStateManager = WorldStateManager.new(1, WorldTypes.TimeBlock.DUSK, 1)
+	var loc: LocalizationManager = LocalizationManager.new(false)
+	loc.load_all()
+
+	var dungeon: Dictionary = DungeonGenerator.generate(4201, 6)["data"] as Dictionary
+	var start_room_id: String = str(dungeon["start_room_id"])
+	var expected_exits: Dictionary = ((dungeon["rooms"] as Dictionary)[start_room_id] as Dictionary)["exits"] as Dictionary
+
+	nb.update_investigation_and_voices(skills, journal, 100, 100)
+	nb.update_inventory(inv, "corrosive_chitin_serum")
+	nb.update_world_and_map(ws.get_snapshot(), loc, dungeon, start_room_id, [start_room_id], [], {})
+
+	# 1) Caderno fechado deve rejeitar todos os helpers interativos (fail-closed).
+	assert_false(nb.is_open())
+	assert_false(nb.select_clue_for_deduction("clue_emily_letter"))
+	assert_false(nb.press_combine_clues_button())
+	assert_false(nb.select_item_for_combine("alcohol_flask"))
+	assert_false(nb.press_combine_items_button())
+	assert_false(nb.press_locale_button("en"))
+
+	# 2) Dedução desbloqueada deve exibir a conclusão completa (não vazia após "—").
+	nb.open_tab(DetectiveNotebookUI.Tab.DEDUCTION)
+	var deds_vbox: VBoxContainer = nb.find_child("NotebookDeductionsVBox", true, false) as VBoxContainer
+	assert_not_null(deds_vbox)
+	assert_gt(deds_vbox.get_child_count(), 0)
+	var ded_label_text: String = (deds_vbox.get_child(0) as Label).text
+	assert_false(ded_label_text.ends_with("— "), "Dedução deve renderizar o texto de 'conclusion' e não 'summary' vazio.")
+	assert_string_contains(ded_label_text, "Minas")
+
+	# 3) Mapa procedural deve ler chave canônica 'exits' do DungeonGenerator e renderizar botões NbProcNav_*.
+	var proc_vbox: VBoxContainer = nb.find_child("NotebookProceduralMapVBox", true, false) as VBoxContainer
+	assert_not_null(proc_vbox)
+	var nav_buttons: Array[Node] = proc_vbox.find_children("NbProcNav_*", "Button", true, false)
+	assert_eq(nav_buttons.size(), expected_exits.size(), "Mapa do Caderno deve renderizar 1 botão por saída em 'exits'.")
+	assert_true(nb.are_all_buttons_focus_none())
+
+	# 4) Seleção de síntese purga item removido e troca de aba limpa feedback obsoleto.
+	nb.set_deduction_feedback("Mensagem da aba 0")
+	nb.select_tab(DetectiveNotebookUI.Tab.INVENTORY)
+	assert_eq(str(nb.get_displayed_state()["deduction_feedback"]), "", "Trocar de aba deve limpar feedback obsoleto.")
+	assert_false(nb.select_item_for_combine("non_existent_item"))
+	assert_true(nb.select_item_for_combine("alcohol_flask"))
+	assert_true(nb.select_item_for_combine("dry_cloth"))
+	inv.remove_item("dry_cloth", 1)
+	nb.update_inventory(inv, "corrosive_chitin_serum")
+	assert_false(nb.press_combine_items_button(), "Remover item selecionado deve desabilitar botão de síntese.")
+
+	# 5) RetroPostProcessOverlay ignora delta NaN com segurança.
+	var post: RetroPostProcessOverlay = RetroPostProcessOverlay.new()
+	add_child_autofree(post)
+	post.trigger_gore_flash(0.6)
+	post.step_effects(NAN)
+	assert_almost_eq(float(post.get_effect_state()["gore_flash"]), 0.6, 0.01)

@@ -255,7 +255,13 @@ func get_active_tab() -> int:
 
 func select_tab(tab_index: int) -> void:
 	ensure_ui_built()
-	_active_tab = clampi(tab_index, Tab.DEDUCTION, Tab.VOICES)
+	var next_tab: int = clampi(tab_index, Tab.DEDUCTION, Tab.VOICES)
+	# Causa raiz (fix): limpa feedbacks transitórios ao alternar abas para evitar mensagens obsoletas.
+	if next_tab != _active_tab:
+		_deduction_feedback_label.text = ""
+		_inv_feedback_label.text = ""
+		_map_feedback_label.text = ""
+	_active_tab = next_tab
 	for i: int in range(_tab_pages.size()):
 		_tab_pages[i].visible = (i == _active_tab)
 		_tab_buttons[i].modulate = Color("#8C2D2D") if i == _active_tab else Color("#1F1D1A")
@@ -335,7 +341,8 @@ func set_map_feedback(msg: String) -> void:
 
 func select_clue_for_deduction(clue_id: String) -> bool:
 	ensure_ui_built()
-	if not _clue_buttons.has(clue_id):
+	# Causa raiz (fix): impede seleção/combinação com o Caderno fechado (fail-closed).
+	if not is_open() or not _clue_buttons.has(clue_id):
 		return false
 	_toggle_clue_selection(clue_id)
 	return true
@@ -343,7 +350,7 @@ func select_clue_for_deduction(clue_id: String) -> bool:
 
 func press_combine_clues_button() -> bool:
 	ensure_ui_built()
-	if _combine_clues_button.disabled:
+	if not is_open() or _combine_clues_button.disabled:
 		return false
 	_combine_clues_button.pressed.emit()
 	return true
@@ -351,6 +358,8 @@ func press_combine_clues_button() -> bool:
 
 func select_item_for_combine(item_id: String) -> bool:
 	ensure_ui_built()
+	if not is_open() or item_id.is_empty() or not _has_item_in_snapshot(item_id):
+		return false
 	if _inv_selected_item_ids.has(item_id):
 		_inv_selected_item_ids.erase(item_id)
 	else:
@@ -363,7 +372,7 @@ func select_item_for_combine(item_id: String) -> bool:
 
 func press_combine_items_button() -> bool:
 	ensure_ui_built()
-	if _inv_combine_button.disabled or _inv_selected_item_ids.size() != 2:
+	if not is_open() or _inv_combine_button.disabled or _inv_selected_item_ids.size() != 2:
 		return false
 	combine_items_requested.emit(_inv_selected_item_ids[0], _inv_selected_item_ids[1])
 	_inv_selected_item_ids.clear()
@@ -375,7 +384,10 @@ func press_locale_button(locale_code: String) -> bool:
 	ensure_ui_built()
 	if not is_open() or not _locale_buttons.has(locale_code):
 		return false
-	(_locale_buttons[locale_code] as Button).pressed.emit()
+	var btn: Button = _locale_buttons[locale_code] as Button
+	if btn == null or btn.disabled:
+		return false
+	btn.pressed.emit()
 	return true
 
 
@@ -690,8 +702,11 @@ func _rebuild_clues_and_deductions(journal: InvestigationJournal) -> void:
 	else:
 		for d: Dictionary in deds:
 			var title: String = str(d.get("title", ""))
+			# Causa raiz (fix): InvestigationJournal armazena o texto da dedução em "conclusion" (não "summary").
+			var body_text: String = str(d.get("conclusion", d.get("summary", "")))
 			_last_deduction_titles.append(title)
-			var lbl: Label = _create_ink_label("● %s — %s" % [title, str(d.get("summary", ""))], Color("#8C2D2D"))
+			var line_text: String = "● %s — %s" % [title, body_text] if not body_text.is_empty() else "● %s" % title
+			var lbl: Label = _create_ink_label(line_text, Color("#8C2D2D"))
 			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_deductions_vbox.add_child(lbl)
 
@@ -711,6 +726,14 @@ func _rebuild_lethe_smudges() -> void:
 
 func _rebuild_inventory_grid() -> void:
 	_clear_container(_inv_grid)
+	# Causa raiz (fix): remove da seleção de síntese itens já consumidos/ausentes e ressincroniza o botão.
+	var valid_selected: Array[String] = []
+	for sel_id: String in _inv_selected_item_ids:
+		if _has_item_in_snapshot(sel_id) and not valid_selected.has(sel_id):
+			valid_selected.append(sel_id)
+	_inv_selected_item_ids = valid_selected
+	if _inv_combine_button != null:
+		_inv_combine_button.disabled = _inv_selected_item_ids.size() != 2
 	var shown_count: int = 0
 	for item_dict: Dictionary in _inv_last_items:
 		var cat: int = int(item_dict.get("category", DungeonTypes.ItemCategory.CONSUMABLE))
@@ -853,9 +876,20 @@ func _rebuild_procedural_map(
 
 	var rooms: Dictionary = dungeon["rooms"] as Dictionary
 	var cur_room: Dictionary = rooms.get(current_room_id, {}) as Dictionary
-	var neighbors: Dictionary = cur_room.get("neighbors", {}) as Dictionary
-	for dir_key_var: Variant in neighbors.keys():
-		var target_id: String = str(neighbors[dir_key_var])
+	# Causa raiz (fix): DungeonGenerator grava as saídas da sala na chave "exits" (não "neighbors");
+	# manter fallback preserva compatibilidade sem deixar a ala procedural sem botões de navegação.
+	var exits_dict: Dictionary = (
+		cur_room.get("exits", {}) as Dictionary
+		if cur_room.has("exits")
+		else cur_room.get("neighbors", {}) as Dictionary
+	)
+	if exits_dict.is_empty():
+		_proc_map_vbox.add_child(_create_ink_label("Entre na ala procedural para navegar pelas salas.", Color(0.35, 0.33, 0.30)))
+		return
+	var dir_keys: Array = exits_dict.keys()
+	dir_keys.sort()
+	for dir_key_var: Variant in dir_keys:
+		var target_id: String = str(exits_dict[dir_key_var])
 		var visited_tag: String = " [V]" if visited_rooms.has(target_id) else ""
 		var cleared_tag: String = " [L]" if cleared_rooms.has(target_id) else ""
 		var btn: Button = _create_ink_button(
@@ -967,6 +1001,13 @@ func _create_ink_button(btn_name: String, text_val: String) -> Button:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = Vector2(0.0, 28.0)
 	return btn
+
+
+func _has_item_in_snapshot(item_id: String) -> bool:
+	for entry: Dictionary in _inv_last_items:
+		if str(entry.get("item_id", "")) == item_id and int(entry.get("quantity", 0)) > 0:
+			return true
+	return false
 
 
 func _clear_container(container: Node) -> void:
