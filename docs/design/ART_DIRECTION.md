@@ -1,62 +1,45 @@
-# ART_DIRECTION.md — Direção de Arte Oficial — MUSHI
+# ART_DIRECTION.md (v2 — Canon Final) — Direção de Arte, *Body Horror* & Estética — MUSHI
 
 > **Documento-alvo:** `docs/design/ART_DIRECTION.md`
-> **Versão:** 1.0 Oficial — **Alinhada ao que já foi construído em Godot (1ª pessoa FPS + cenários 3D low-poly pixel art + sprites billboard pixel art)**
-> **Nota:** Referências de obras, justificativas ("o que pegamos emprestado") e prompts de estudo vivem em `REFERENCES.md` (sem duplicação).
+> **Versão:** 2.0 Oficial (alinhada a `CANON_MASTER.md` — *Silent Hill f* × *Sulfur* × *Shroom and Gloom* × *Ovates of the Wheel*; preserva o padrão técnico já integrado na `main` com 26 assets em `assets/final/`: cenários low-poly `128×128` pixel art + sprites billboard 2D `256×256` + viewmodels FPS).
 
 ---
 
-## 1. Tese Estética: *Pólis* Anos 1980 Sufocada por Floresta Carbonífera
+## 1. Tese Estética: *Silent Hill f* × *Shroom and Gloom* × *Ovates of the Wheel*
 
-A direção visual traduz o conflito central de *MUSHI* — **cidade montanhesa analógica devorada por um fungo fóssil que transforma concreto em floresta e gente em inseto** — pela fricção controlada de três camadas:
+A direção de arte de **Ashpine** funde a melancolia *soft-tech* dos anos 1980 com o terror orgânico visceral de *Athropodaceae Insectaria*:
 
-1. **Cenários 3D Low-Poly Retrô com Texturas Pixel Art (PS1/N64 Tardia):** Arquitetura ortogonal enxuta e vegetação volumétrica simples revestidas por texturas *pixel art* (`64×64` / `128×128`) em filtro **`Nearest-Neighbor` (sem blur)** + *dithering* ordenado Bayer 4×4 nas sombras e na transição da neblina.
-2. **Personagens, NPCs & Inimigos em Sprites Billboard Pixel Art (*Shroom and Gloom*):** Todos os NPCs e infectados são **sprites 2D pixel art em billboard** (orientados para a câmera em 1ª pessoa) com quadros expressivos de silhueta, estágios de metamorfose (0–4) e camadas emissivas dedicadas para **olhos compostos** e **glândulas de extração** sob a lanterna.
-   * *Por que funciona:* Mantém viabilidade real de produção para 1 Diretor (sem rigging/skinning 3D caro de 16 personagens + monstros) e cria um efeito de estranheza tátil — figuras humanas/insetoides recortadas emergindo da neblina 3D.
-3. **Nevoeiro *Silent Hill* + Invasão *Green Hell* + Vazio *Ma*:** O *distance fog* do 3D retrô atua como parede narrativa e *yohaku* (espaço negativo ativo); conforme o distrito vira **Corrompida**, *meshes* e *billboards* orgânicos de raízes, cipós e fungos bioluminescentes rompem as quinas de 90° da cidade.
-
----
-
-## 2. Regras Técnicas de Produção (Godot & Pipeline de Assets)
-
-> **Impacto direto para o PO / Chat de Assets (`docs/ASSETS_NEEDED.md`):** As metas antigas de `1024×1024 PBR` para `floor_grid`, `wall_grid`, `ceiling_grid` e `door_marker` devem ser **atualizadas** para o padrão retrô abaixo antes da produção de arte final em `02_FINAL/`.
-
-* **Filtragem de textura:** `Nearest` / `Point` (nunca linear/mipmaps borrados); *dithering* Bayer 4×4 nos gradientes de luz e neblina.
-* **Resolução (Texel Density consistente):**
-  * **`64×64` px:** props analógicos pequenos (fitas cassete, frascos *phármakon*, chaves, pilhas, garrafas) e ícones de inventário/12 skills.
-  * **`128×128` px (tileable):** pisos, paredes, tetos, portas, asfalto rachado, madeira do bar, cascas e folhagem.
-  * **`256×256` px (ou sprites dedicados):** sprites billboard de NPCs/inimigos (altura padronizada para leitura limpa em 1ª pessoa) e elementos legíveis do **Quadro de Dedução Manual**.
-* **Técnica *Tarashikomi* em Pixel Art:** Manchas de umidade, vazamento químico e colônias de esporos devem ter bordas orgânicas irregulares (tons escuros sobrepostos à base úmida) — proibido decalque circular repetitivo de "sujeira genérica".
-* **Mira FPS limpa:** Se o projeto usar *vertex jitter* retrô leve no ambiente, ele é **obrigatoriamente desligado** durante o *zoom* da mira FPS do `Revólver .38`, garantindo leitura cirúrgica de **Placas Quitinosas**, **Olhos Compostos** e **Glândulas**.
+1. **Retro Low-Poly + Pixel Art + Sprites Billboard 2D (*Ovates of the Wheel* + *Shroom and Gloom*):**
+   * Cenários em geometria *low-poly* angular (silhuetas arquitetônicas reais, vigas, telhados em duas águas, iluminação em bolsões) revestidos com texturas *pixel art* (`64×64` / `128×128`) em filtro **`Nearest-Neighbor`** + *dithering* ordenado Bayer 4×4.
+   * **Personagens, NPCs e Infectados em Sprites Billboard 2D Pixel Art (`256×256`):** preservam o pipeline viável já integrado na `main` (`assets/final/character/`) com expressividade fúngica estilo *Shroom and Gloom* e camadas emissivas para **olhos compostos** e **glândulas dorsais** sob a lanterna.
+   * De *Ovates of the Wheel*, herda o peso sombrio, silhuetas marcantes em baixa resolução e atmosfera *noir* opressiva.
+2. **Atmosfera, Level Design & Monstros (*Silent Hill f* + *Green Hell*):**
+   * A invasão orgânica não é "sujeira verde genérica": inspirada em ***Silent Hill f***, cria **beleza grotesca e perturbadora** — florescências de fungo brotando em concreto, casulos pulsantes de 5–10h e anatomias híbridas onde o corpo humano se rasga para dar lugar a **hexoplacas**, **olhos compostos** e membros de insetos reais (abelhas, besouros, aracnídeos).
+3. **Body Horror na Excelência & Gore Explícito:**
+   * O **ciclo clínico de 3 dias** é graficamente legível: pele descamando em hexoplacas, ruptura de pupilas para olhos compostos, fraturas do exoesqueleto emergindo e **postura parasitária forçada** em hospedeiros.
+   * No combate em tempo real estilo ***Sulfur***, impactos em pontos fracos geram *gore* localizado (`#6B1D24` — estilhaçamento de quitina, rompimento de glândulas de *icor*, desmembramento funcional).
+4. **Estética do *Ma* (Okano):**
+   * Neblina como ***yohaku*** ativo (*Shôrin-zu Byôbu*) e manchas úmidas de esporos em *pixel art* segundo o princípio do ***tarashikomi***.
 
 ---
 
-## 3. Paletas Oficiais & Iluminação (4 Estados do Ciclo 5)
+## 2. Regras Técnicas, Câmera 1ª Pessoa & Feedback de Sanidade / PTSD
 
-| Estado Visual | Paleta Hex Oficial | Iluminação & Distance Fog | Leitura de Gameplay |
-| :--- | :--- | :--- | :--- |
-| **Dia / Normal** *(Pólis Fria)* | Ardósia `#4B5259` · Concreto `#787E82` · Madeira `#594639` · Pinheiro `#283830` · Névoa `#BCC4C7` | Neblina branco-acinzentada (~18m); luz difusa fria sem sombras duras. | Leitura nítida de placas, fachadas e arquivos; olhos compostos não refletem; `Flora Noturna` fechada. |
-| **Noite / Normal** *(Limiar Engawa)* | Azul-noturno `#161E2B` · Asfalto `#222730` · Âmbar `#E09F3E` · Sobretudo `#5A3E2B` · Névoa `#424E59` | Neblina fria (~10m); cones incandescentes quentes no Bar, Motel e postes. | Luz âmbar guia o jogador aos hubs seguros; lanterna passa a ser necessária fora dos postes. |
-| **Dia / Corrompida** *(Agros em Invasão)* | Musgo ácido `#4D6632` · Ocre doente `#8A7E42` · Ferrugem `#6E3B2B` · Cinza-verde `#536154` · Névoa `#6B8068` | Neblina baixa esverdeada (~10m); partículas orgânicas em fachos de sol pálido. | Cipós e manchas *tarashikomi* tomam quinas e ruas; poços exalam vapor constante; Sanidade cai sem filtro. |
-| **Noite / Corrompida** *(Averno / Carbonífero)* | Preto-abissal `#0B0F10` · Verde-mefítico `#2B4F38` · Bioluminescência `#9ED9B6` / `#C8F2D6` · Quitina `#262129` · Reflexo ocular `#E6F7B2` | Neblina tóxica rente ao chão (~6m); breu total fora da lanterna exceto bioluminescência. | `Flora Noturna` acende; olhos compostos e glândulas refletem o feixe da lanterna; **Sanidade < 50%** gera falsos brilhos (*Saturação Cromática*). |
+* **Padrão de Assets (Mantido em `assets_manifest.json`):** `Nearest-Neighbor` obrigatório; `128×128` tileable (ambiente), `64×64` (props/ícones), `256×256` (sprites billboard e viewmodels FPS `vm_*`), `128×128` (retratos de diálogo `por_*`).
+* **Exploração & Combate em 1ª Pessoa Fluida (*Sulfur*):** Câmera contínua em 1ª pessoa sem cortes de turno; armas analógicas (`.38`, espingarda, `Barra de Ferro`, `Lanterna`, `Kit de Extração`) exibidas em **viewmodel 2D** no canto inferior direito com *sway*, recarga manual tátil e recuo visceral.
+* **Estabilidade Visual:** *Vertex jitter* desligado durante mira precisa e leitura do **Quadro de Dedução Manual** / **Caderno do Detetive** (`UI_UX_SPEC.md`).
+* **Sinalização de Sanidade (`50% / 30%`) & PTSD (`15→0`):**
+  * `Sanidade < 50%` (*Actéon*): granulação de fita magnética, manchas *tarashikomi* nas bordas do Caderno e tipografia tremida nas falas contaminadas das **12 skills**.
+  * `Sanidade < 30%` (Colapso): vinheta cardíaca pulsante, tremor de mira e estática/zumbido no áudio.
+  * **Contagem `15→0` (PTSD):** o som ambiente recua bruscamente (*yohaku* sonoro) enquanto a câmera estabiliza o foco e a vinheta cede.
 
 ---
 
-## 4. Linguagem de Formas, Câmera 1ª Pessoa & UI Diegética
+## 3. Paleta Oficial dos 4 Estados de Ashpine
 
-### 4.1 Contraste de Formas (*Pólis* vs. *Inseto*)
-* **Pólis (Humano/Analógico):** Ângulos retos de 90°, arquivadores metálicos, postes alinhados, balcões de madeira, letreiros de motel.
-* **Agros / Povo Inseto (Mutação):** Diagonais assimétricas, carapaça segmentada, membros alongados e arcos tensos de filamentos miceliais (*Aracne*).
-
-### 4.2 Câmera (100% 1ª Pessoa Contínua)
-* **Exploração & Investigação:** 1ª pessoa livre (`PlayerController` já implementado), com atenção à escala vertical (torres da Hesperia, postes altos e dossel sufocante reforçando o isolamento de John).
-* **Diálogos:** Permanecem em **1ª pessoa** olhando para o sprite billboard do NPC + **retrato ilustrado em pixel art** no painel de diálogo noir (com leve inclinação de câmera / vinheta pulsante quando **Sanidade < 50%** e uma skill contaminada intervém).
-* **Combate & Mira FPS:** Câmera em 1ª pessoa com aproximação de mira ao disparar o `.38` (`2 AP`), evidenciando a arma em primeiro plano contra o sprite billboard do infectado iluminado pela lanterna, com destaque tátil na zona anatômica atingida.
-
-### 4.3 UI Analógica Anos 1980 (Substituição dos `StyleBoxFlat` do HUD)
-* **Proibido HUD sci-fi ou clean minimalista moderno.**
-* **HUD de Exploração/Combate (`GameHUD` / `CombatHUD`):** Molduras sóbrias inspiradas em fichas policiais, mostradores analógicos e rótulos datilografados; retículo dinâmico discreto (ponto de inspeção vs. mira de precisão).
-* **Inventário, Mapa & Quadro de Dedução (`InvestigationHUD` / `RoguelikeHUD`):** Papel pautado gasto, fotografias polaroid, recortes de jornal, alfinetes e barbante.
-* **Feedback Visual de Sanidade:**
-  * `Sanidade < 50%`: granulação analógica mais intensa, manchas úmidas *tarashikomi* nas bordas do bloco de notas, tipografia tremida nas falas contaminadas das 12 skills e pequenos falsos destaques cromáticos.
-  * `Sanidade < 30%`: vinheta pulsante no ritmo cardíaco, distorção de áudio e rabiscos nervosos sobrepondo anotações.
+| Estado | Paleta Dominante (Hex) | Neblina & Leitura de Horror / *Gameplay* |
+| :--- | :--- | :--- |
+| **Normal — Dia** *(Pólis Estagnada)* | Ardósia `#4B5259` · Concreto `#787E82` · Madeira `#594639` · Pinheiro `#283830` · Névoa `#BCC4C7` | Nevoeiro alto (~18m), chuva fina; cidade decadente pós-drive-in e mineradora. |
+| **Normal — Noite** *(Pólis Sitiada)* | Azul-noturno `#161E2B` · Asfalto `#222730` · Âmbar `#E09F3E` (Motel/Bar) · Sobretudo `#5A3E2B` · Névoa `#424E59` | Nevoeiro médio (~10m); bolsões de luz incandescente isolados; clima *noir* anos 1980. |
+| **Corrompida — Dia** *(Agros em Invasão)* | Musgo ácido `#4D6632` · Ocre `#8A7E42` · Ferrugem `#6E3B2B` · Névoa `#6B8068` | Névoa baixa (~10m); ar **hiperoxigenado** visível em partículas; flora rompendo ruas da Vila e Pátio. |
+| **Corrompida — Noite** *(Averno / Colmeia)* | Preto-abissal `#0B0F10` · Verde-mefítico `#2B4F38` · Bioluminescência `#9ED9B6` · Quitina `#262129` · Reflexo ocular `#E6F7B2` · ***Gore* visceral `#6B1D24`** | Névoa densa (~6m); casulos pulsantes, `Flora Noturna` acesa, olhos compostos refletindo sob a lanterna e *body horror* explícito. |

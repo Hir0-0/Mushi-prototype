@@ -1,66 +1,56 @@
-# REFERENCES.md — Referências Justificadas, Direção Sonora & Prompts de Estudo — MUSHI
+# REFERENCES.md (v2 — Canon Final) — Referências Justificadas, Arquitetura Real & Direção Sonora — MUSHI
 
 > **Documento-alvo:** `docs/design/REFERENCES.md`
-> **Versão:** 1.0 Oficial (sem duplicar paletas hex nem especificações técnicas de `ART_DIRECTION.md`)
-> **Regra Anti-Slop (Princípio 2):** Nenhuma referência entra "porque é legal". Cada entrada responde *o que pegamos emprestado*, *por que só funciona assim em MUSHI* e *qual clichê evitar*.
+> **Versão:** 2.0 Oficial (alinhada a `CANON_MASTER.md` — incorpora *Silent Hill f*, *Sulfur* e *Ovates of the Wheel* mantendo as 4 referências arquitetônicas reais pesquisadas e a direção sonora).
 
 ---
 
-## 1. Referências Visuais, Espaciais e de Jogo
+## 1. Matriz de Referências Oficiais do Projeto
 
-| Referência | O que Pegamos Emprestado | Por que Só Funciona Assim em *MUSHI* | Clichê a Evitar |
+| Referência | Eixo Principal | O que Pegamos Emprestado | Por que Só Funciona Assim em *MUSHI* |
 | :--- | :--- | :--- | :--- |
-| ***Shroom and Gloom*** | **Sprites billboard 2D** expressivos habitando espaços 3D em **1ª pessoa** sob clima fúngico-sombrio. | Permite produzir 12 personagens + 4 NPCs cotidianos + 5 estágios de metamorfose com 1 Diretor e transforma o encontro na neblina em silhueta recortada perturbadora. | Evitar sprites "colados" sem sombra de contato ou sem iluminação coerente com a lanterna. |
-| ***Silent Hill* (PS1/PS2)** | *Distance fog* agressivo por camadas, cidade isolada úmida, postes incandescentes e terror psicológico ligado à culpa. | Espelha o **efeito Letes** (memória apagada) e a cegueira institucional da *pólis* sob o Xerife Graves: John só enxerga o próximo limiar iluminado. | Evitar neblina cinza estática; alternar cinza-frio (Normal) para verde-mefítico baixo (Corrompida). |
-| ***Silver Pines*** | Arquitetura de **cidade metroidvania conectada** com gating por ferramentas/chaves e retorno a distritos transformados. | Sustenta o vaivém investigativo entre Hub (Bar/Motel/Mercearia), Cooperativa, Vale e Hesperia enquanto os distritos decaem. | Evitar backtracking vazio: retornar a um distrito precisa mudar estado, NPCs, espécimes ou ameaças. |
-| ***Green Hell*** | Dossel fechado, umidade constante, vegetação estrangulando estruturas e leitura tátil do solo hostil. | Materializa o projeto Carbonífero de Emily invadindo Ashpine: o mato bloqueia atalhos e abriga `Flora Noturna` e focos de extração. | Evitar verde tropical vibrante; manter paleta fria, úmida e melancólica de serra montanhesa. |
-| ***Disco Elysium*** | **Vozes internas mentais** que comentam pistas, interrompem interrogatórios e podem **trair o protagonista**. | Em *MUSHI*, as 12 vozes não são só personalidade — elas são **contaminadas pelo fungo/sanidade (`< 50%`)**, transformando o próprio intelecto de John na matilha de Actéon. | Evitar parágrafos longos demais ou humor cínico fora de tom; manter registro noir seco e econômico. |
-| ***Shôrin-zu Byôbu* (Tôhaku Hasegawa — *Ma*)** | Paisagem construída pelo vazio da neblina (*yohaku*), invertendo figura e fundo em gradações tonais. | Faz o nevoeiro retrô funcionar como dramaturgia ativa e respiro contemplativo, não apenas truque de performance. | Evitar corredores vazios sem marcação de escala ou pista sonora. |
-| ***Tarashikomi* (Sôtatsu Tawaraya — *Ma*)** | Gota/mancha mais escura aplicada sobre superfície ainda úmida, gerando bordas orgânicas imprevisíveis. | Traduzido em *pixel art* para manchas de esporos, infiltrações nos poços e umidade nas paredes — servindo como pista ambiental legível. | Evitar manchas circulares simétricas ou genéricas de sujeira. |
-| **Arquitetura *Engawa* e *Sandô* (*Ma* / Tadao Ando)** | Zonas intermediárias interno/externo (*engawa*) e percursos propositalmente lentos de transição (*sandô*). | O Bar e a varanda do Motel funcionam como *engawa*; a Trilha da Encosta desacelera o passo como *sandô* antes do submundo. | Evitar áreas de transição sem função mecânica ou tensão sensorial. |
-| **Quadros Vazios do Mangá** *(Okano)* | Cortes abruptos para silêncio/vazio (tela preta breve com som ambiente isolado). | Usado em viradas dramáticas (ex.: chegar à porta da casa de Emily, corredor final antes da Cratera) e cortes *yohaku* em portas (`0.35s`). | Evitar *fade-to-black* demorado que quebre o fluxo investigativo. |
-
-### 1.1 Referências Arquitetônicas Reais (4 Salas-Âncora da Demo MVP)
-
-| Referência Real | O que Pegamos Emprestado | Por que Só Funciona Assim em *MUSHI* | Clichê a Evitar |
-| :--- | :--- | :--- | :--- |
-| **Roslyn, Washington** *(Cascade Mountains)* | Fachadas *false-front* de 1–2 andares em alturas variadas, toldos de madeira sobre calçada elevada e postes com fios aéreos. | Quebra o "paredão reto" da Rua Principal (`ashpine_main_street`) e ancora Ashpine numa cidade madeireira/mineira real e úmida dos anos 1980. | Evitar cidade genérica moderna ou "vila fantasma" de faroeste seco. |
-| ***The Brick Saloon* (Roslyn, WA) & *Logger Bars* do PNW** | Balcão longo de nogueira, *back-bar* com espelho escurecido, lambri até `1.1m`, vigas de madeira e cúpulas pendentes baixas. | Substitui o "cubo com luz branca no centro" por bolsões de luz âmbar `#E09F3E` cercados por cantos escuros no *The Rusty Lantern*. | Evitar pub irlandês estereotipado ou neon exagerado de anos 80 *synthwave*. |
-| ***Northern State Hospital* Farm Buildings (WA) & Galpões de Grãos anos 50–80** | Telhado inclinado em duas águas com tesouras expostas, chapa metálica corrugada enferrujada, divisória de meia-parede + vidro quadriculado e ralo central de concreto. | Dá leitura espacial real ao `coop_archive_shed` e permite enxergar a doca Norte através do vidro sujo do escritório em 1ª pessoa. | Evitar armazém genérico cheio de caixas de madeira empilhadas sem propósito narrativo. |
-| ***Hoh Rain Forest* (Olympic National Park, WA)** | *Sitka Spruce* gigantes sumindo na neblina, ***nurse logs*** (troncos caídos cobertos de musgo) e tapete denso de *sword ferns* (samambaias espada). | Transforma a `hillside_trail` em floresta temperada fria e úmida (não selva tropical), usando *nurse logs* como cobertura tática real no 1º combate. | Evitar chão plano ou vegetação tropical saturada. |
-| ***Signalis* & *Silent Hill 2* (UI Diegética)** | Tela de exploração quase sem HUD, menus táteis analógicos e feedback visual integrado ao universo. | Sustenta o **Caderno do Detetive** unificado e elimina o aspecto de "painel cinza de debug" (`UI_UX_SPEC.md`). | Evitar interfaces sci-fi minimalistas ou telas cheias de barras/atalhos fixos. |
+| ***Silent Hill f*** | **Atmosfera, Level Design & Monstros** | Horror orgânico de beleza grotesca, arquitetura urbana tomada por flora parasita e anatomia monstruosa perturbadora. | Traduz a visão da **Rainha Emily** e da consciência da Terra: a transformação de Ashpine em colmeia é fascinante e repulsiva (*body horror* na excelência). |
+| ***Sulfur*** | **Combate em Tempo Real** | Tiroteio em primeira pessoa ágil, responsivo e visceral, peso de armas analógicas, recarga manual sob tensão e leitura rápida de alvos. | Substitui turnos/AP travados por combate dinâmico que exige movimentação, mira precisa em hexoplacas/olhos compostos e uso imediato de *phármakon*. |
+| ***Shroom and Gloom*** | **Estilo Visual Fúngico & Billboards** | Sprites billboard 2D expressivos em ambientes 3D de 1ª pessoa, paletas úmidas contrastadas com bioluminescência fúngica. | Dá identidade própria às Minas Abandonadas, aos casulos e às colônias de *Athropodaceae Insectaria* com escopo viável para 1 Diretor. |
+| ***Ovates of the Wheel*** | **Estilo Visual Low-Poly / Pixel Art** | Geometria *low-poly* sombria, texturização *pixel art* nítida, iluminação dramática em bolsões e atmosfera *noir* opressiva. | Ancora a *pólis* decadente dos anos 1980 (Motel, Delegacia, Bar, Drive-in fechado) no *soft-tech* analógico. |
+| ***Disco Elysium*** | **12 Skills & Diálogos** | Vozes mentais com checagens passivas e testes ativos que comentam, ajudam ou sabotam a investigação. | Materializa o PTSD (`15→0`), o efeito *Letes* do álcool e a contaminação de **Actéon** (`< 50%`) em Ashpine. |
+| ***Signalis* & *Silent Hill 2*** | **UI Diegética** | Exploração limpa quase sem HUD, menus táteis analógicos e feedback visual integrado ao universo. | Sustenta o **Caderno do Detetive** unificado e elimina painéis de debug (`UI_UX_SPEC.md`). |
+| ***Ma* (Okano) & *Dark Academia*** | **Espaço-Tempo & Trilha Sonora** | *Yohaku* (vazio da neblina e pausa sonora), *engawa* (Motel/Bar), *sandô* (subida às minas), *tarashikomi* e cordas graves com pausas abruptas. | Une o silêncio investigativo ao choque do combate em tempo real e à contagem `15→0`. |
 
 ---
 
-## 2. Direção Sonora e Musical (*Digital Storytelling* + *Ma*)
+## 2. Referências Arquitetônicas Reais (Ancoragem dos Locais de Ashpine)
 
-Ancorada nas **funções narrativas da trilha musical** (Gorbman / Gonçalves) e no **áudio adaptativo** (Meneguette):
-
-| Camada | Referência / Princípio | Aplicação Concreta em *MUSHI* |
+| Referência Real | O que Pegamos Emprestado | Aplicação Concreta em Ashpine |
 | :--- | :--- | :--- |
-| **Trilha Base** | *Dark academia* clássica (violoncelo sustentado, cordas graves, piano melancólico em tonalidade menor). | Sustenta a melancolia investigativa na Rua Principal e recua nos momentos de *yohaku*. |
-| **Silêncio *Yohaku*** | Pausa abrupta após nota grave (Okano). | Na entrada do Xerife Graves no Bar ou no corredor final da Cratera, a música cai para uma única nota grave ou silêncio total, deixando vento, chuva e respiração. |
-| **Áudio Diegético Anos 1980** | Rádio AM chiando, telefone de disco, fita cassete rebobinando, sino metálico de porta. | O rádio AM transmite em tempo real os alertas de Nora Bell; o sino do bar e da mercearia marca a presença física da *pólis*. |
-| **Áudio Adaptativo (Sanidade & Enxame)** | Paisagem sonora reativa por estado. | Em **Sanidade < 50%**, zumbido de asas e estática de fita infiltram o ambiente; em combate, estalos de quitina indicam direção do enxame; disparos `.38` elevam o alerta acústico do distrito. |
+| **Roslyn, Washington** *(Cascade Mountains)* | Cidade mineira/madeireira com fachadas *false-front* de alturas alternadas, toldos sobre calçada elevada e postes de madeira. | Quebra paredes retas na Rua Principal / Praça Central e ancora o passado minerador de 100 anos. |
+| ***The Brick Saloon* (Roslyn, WA) & *Logger Bars* do PNW** | Balcão longo de nogueira, *back-bar* com espelho escurecido, lambri até `1.1m`, vigas no teto e cúpulas pendentes baixas. | Cria bolsões de luz âmbar `#E09F3E` cercados por cantos escuros no **Bar Local**. |
+| ***Northern State Hospital* Farm Buildings (WA) & Galpões anos 50–80** | Telhado em duas águas com tesouras expostas, chapa corrugada enferrujada, divisória de meia-parede + vidro quadriculado e ralo central. | Estrutura o **Galpão da Cooperativa** e o **Pátio Industrial Abandonado** com linhas de visão reais em 1ª pessoa. |
+| ***Hoh Rain Forest* (Olympic National Park, WA)** | *Sitka Spruce* gigantes sumindo na neblina, ***nurse logs*** cobertos de musgo e tapete de *sword ferns*. | Modela o **Bosque** e a **Floresta** como mata temperada úmida (não selva tropical), com cobertura tática real no combate *Sulfur*. |
 
 ---
 
-## 3. Prompts de Estudo Conceitual (Alinhados a 1ª Pessoa + Billboard + Low-Poly Pixel Art)
+## 3. Direção Sonora (*Digital Storytelling* + *Ma*)
 
-Para pranchas de *lookdev* e alinhamento com o pipeline de Assets:
-
-1. **Rua Principal (Noite / Normal — 1ª Pessoa, *Silent Hill* + *Engawa*):**
-   > *"First-person perspective looking down a late 1980s isolated mountain town main street at night, PS1 retro low-poly 3D buildings with crisp 128x128 nearest-neighbor pixel art textures and subtle 4x4 dithering, thick cold gray fog hiding distant mountain ridges, wet cracked asphalt, abandoned rusted tractor with pale moss, warm amber incandescent light spilling from a wooden bar window and a small roadside motel sign, melancholic noir atmosphere, no modern electronics."*
-2. **Trilha da Encosta (Noite / Corrompida — 1ª Pessoa + Billboard Insetoide):**
-   > *"First-person view holding an analog flashlight beam along an overgrown 1980s mountain forest trail at night, retro low-poly 3D environment with crisp pixel art textures, humid Carboniferous ferns and fungal vines swallowing wooden utility poles, dense low-lying toxic greenish mist, pale bioluminescent mushrooms glowing softly, a haunting 2D pixel-art billboard humanoid insectoid creature in tattered work overalls standing in the mist with faint glowing compound eyes."*
-3. **Interior do Bar *The Rusty Lantern* (1ª Pessoa — Hub Analógico):**
-   > *"First-person view inside a dim smoky 1980s mountain town bar, retro low-poly 3D room with sharp pixel art textures, warm amber tungsten hanging lamps, worn wooden counter, rotary telephone, glowing AM radio dial, glass bottles and paper ledgers, a tired middle-aged female bartender rendered as an expressive 2D pixel-art billboard sprite behind the counter, quiet dark academia noir tension."*
-4. **Espécime / Povo Inseto (Sprite Sheet / Billboard Estágio 3 — *Mirmidões*):**
-   > *"2D pixel art character sprite sheet on neutral transparent background, crisp nearest-neighbor pixels, former 1980s rural worker in stage-3 fungal-insectoid metamorphosis, asymmetric pale chitinous plates over tattered overalls, elongated segmented arms, faint yellowish compound eyes and dorsal resin gland, melancholic body horror style inspired by Shroom and Gloom and retro PS1 horror."*
+* **Trilha Base:** *Dark academia* clássica (violoncelo grave sustentado, piano melancólico, cordas em tonalidade menor).
+* **Silêncio *Yohaku*:** Recuo súbito para vento/respiração em viradas dramáticas, entrada do Xerife e durante a **contagem `15→0`** de PTSD.
+* **Diegese Anos 1980:** Rádio AM 91.4 chiando, telefone de disco, fita cassete, sino da porta do bar, clique metálico de lanterna e recarga manual do `.38`.
+* **Áudio Adaptativo:** Abaixo de `50%` Sanidade surgem zumbidos de asas e estática; em combate tempo real, estalos de quitina indicam flanqueamento e disparos atraem castas da região.
 
 ---
 
-## 4. Bibliografia & Fontes Primárias
+## 4. Prompts de Conceito Atualizados (Concept Art / Lookdev)
+
+1. **Rua de Ashpine & Motel (Noite / Normal — *Ovates of the Wheel* + *Silent Hill f*):**
+   > *"First-person late 1980s isolated mountain logging and coal town street at night, retro PS1 low-poly 3D aesthetic inspired by Ovates of the Wheel with crisp pixel art textures and 4x4 dithering, thick cold fog, wet cracked asphalt, warm amber tungsten light spilling from a roadside motel hub, melancholic noir atmosphere, no modern tech."*
+2. **Floresta & Minas Abandonadas (Noite / Corrompida — *Silent Hill f* + *Shroom and Gloom*):**
+   > *"Overgrown Carboniferous fungal infestation swallowing abandoned 1980s coal mine structures at night, aesthetic blending Silent Hill f grotesque floral body horror and Shroom and Gloom retro pixel art textures, pulsing cocoons, pale bioluminescent mushrooms, low green hyperoxygenated mist, first-person flashlight beam revealing insectoid compound eyes."*
+3. **Combate em Tempo Real (Visão FPS — *Sulfur* + *Body Horror*):**
+   > *"First-person retro low-poly horror shooter view inspired by Sulfur, worn 1980s .38 revolver aiming at an insectoid-humanoid Stage 3 mutant 2D pixel-art billboard with ruptured skin, chitinous hexaplates and glowing compound eyes in green mountain fog, visceral gore (#6B1D24) and fungal spores in the air."*
+
+---
+
+## 5. Bibliografia Base
 
 * **BULFINCH, Thomas.** *O Livro de Ouro da Mitologia (A Idade da Fábula)*. 26ª ed. Rio de Janeiro: Ediouro.
 * **OKANO, Michiko.** *Ma – a estética do "entre"*. São Paulo: UNIFESP / Annablume.

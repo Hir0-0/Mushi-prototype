@@ -1,114 +1,74 @@
-# UI_UX_SPEC.md — Redesign de Interface Diegética, Caderno Unificado & Interações — MUSHI
+# UI_UX_SPEC.md (v2 — Canon Final: Tempo Real *Sulfur*, PTSD `15→0` & Caderno Unificado) — MUSHI
 
 > **Documento-alvo:** `docs/design/UI_UX_SPEC.md`
-> **Objetivo:** Eliminar o visual de *"painel cinza de debug"* (`StyleBoxFlat` empilhados, barra fixa de atalhos de teclado, `Label3D` flutuantes e 4 modais desconectados) e substituir por uma **identidade visual coesa de investigação analógica anos 1980**, inspirada na contenção tátil de *Silent Hill 2* / *Signalis* / *Disco Elysium*.
+> **Versão:** 2.0 Oficial (alinhada a `CANON_MASTER.md` — remove AP/turnos do `CombatHUD`, adiciona HUD de combate tempo real *Sulfur* com recarga manual e arremesso rápido de *Phármakon*, indicador de **Contagem `15→0`**, Tempo Híbrido, overlays dos 2 minigames comunitários e cadeado numérico **`74-09-13`**).
 
 ---
 
 ## 1. Regras de Ouro da UI (Anti-Slop)
 
-1. **Zero `Label3D` flutuando no mundo 3D:** Nenhum objeto, porta, baú ou NPC exibe texto colorido pairando sobre a cabeça. Toda leitura contextual acontece no **retículo central dinâmico**.
-2. **Zero barra permanente de atalhos de debug:** Remover a faixa fixa `"WASD: Mover | Tab: Trocar Sala | F5/F6 | ESC"` da tela de jogo. Controles aparecem apenas no menu de Pausa (`ESC`) e em dicas breves contextuais de 1ª vez (fade automático após 4s).
-3. **Um único menu unificado (Caderno do Detetive):** Acabar com 4 janelas separadas que parecem apps diferentes. `[Tab]` (ou `[J]`/`[I]`/`[M]` abrindo direto na aba correspondente) abre o **Caderno do Detetive** em papel pautado amarelado com 4 abas físicas.
-4. **Paleta & Tipografia Analógicas Anos 1980:**
-   * **Papel / Ficha:** `#E6DEC8` (papel pautado gasto) e `#CBBFA4` (borda dobrada) para o Caderno; `#14171A` (90% opaco) com borda `#594639` / `#8A7E42` para a caixa de diálogo noir e mostrador do HUD.
-   * **Tinta:** `#1F1D1A` (texto principal no papel), `#8C2D2D` (carimbo vermelho / alerta / barbante de dedução), `#2B4F38` (mancha *tarashikomi* fúngica), `#E09F3E` (âmbar de destaque).
-   * **Tipografia:** 1 fonte **datilografada/monoespaçada vintage** (ex.: *Special Elite* ou *Courier Prime* / pixel serif CC0) para títulos, carimbos, relógio e nomes + 1 fonte **sans/serif limpa legível** para corpo de diálogos e pistas (suportando acentos `pt-BR`/`fr`/`es` e fallback para `jp`).
+1. **Zero `Label3D` flutuando no mundo 3D:** Toda leitura contextual acontece no **retículo central dinâmico**.
+2. **Zero barra permanente de atalhos de debug:** Remover a faixa fixa de teclas da tela; controles ficam no menu `ESC` e em dicas rápidas de 1ª vez (fade de 4s).
+3. **Um único menu unificado (`DetectiveNotebookUI`):** `[Tab]` (ou `[J]`/`[I]`/`[M]`/`[K]` direto na aba) abre o **Caderno do Detetive** em papel pautado amarelado (`#E6DEC8`).
+4. **Paleta & Tipografia Analógicas Anos 1980:** Papel `#E6DEC8` / `#CBBFA4`, tinta `#1F1D1A`, carimbo/barbante `#8C2D2D`, *gore* `#6B1D24`, *tarashikomi* `#2B4F38`, âmbar `#E09F3E`, fundo noir `#14171A` (90% opaco).
 
 ---
 
-## 2. Tela de Exploração Limpa (`GameHUD` Redesenhado)
+## 2. Tela de Exploração & Combate Tempo Real (`GameHUD` Unificado — Sem AP!)
 
-### 2.1 Layout da Tela em 1ª Pessoa (90% da Tela Livre para a Atmosfera)
+> **Grande ganho do Canon v4:** Como o combate agora é **100% em tempo real estilo *Sulfur***, não existe troca brusca de layout entre "HUD de exploração" e "HUD de turnos com AP". A tela permanece contínua e limpa, ativando apenas o contador de munição e o indicador do alvo sob mira quando em perigo.
 
 ```text
 +------------------------------------------------------------------------------+
-|  [NOITE 1 · ANOITECER]  Rua Principal (Normal)                               |  <-- Carimbo discreto
-|                                                                              |      (canto sup. esq.)
+|  [DIA 1 · 17:45 · NORMAL]  Motel da Beira de Estrada                         |  <-- Relógio Híbrido
+|                                                                              |      (pausa em diálogos)
 |                                                                              |
 |                                     ( )                                      |  <-- Retículo dinâmico
-|                         [E] Entrar — The Rusty Lantern                       |      (só aparece c/ alvo)
+|                        [E] Examinar Porta-luvas                              |      (ou Mira FPS .38)
 |                                                                              |
-|                                                                              |
-| +-------------------------+                                    [  LANTERNA ] |  <-- Viewmodel 1º plano
-| | HP  [████████░░] 80     |                                    [  (mão 2D) ] |      (canto inf. dir.)
-| | STM [██████████] 100    |                                    [           ] |
-| | SAN [██████░░░░] 62 · L |                                                  |
+| +-------------------------+                                    [ VIEWMODEL ] |  <-- Mão 2D 1º plano
+| | HP  [████████░░] 80     |   [1].38 [2]Lanterna [3]Barra      [ (.38 /    ] |      (troca fluida)
+| | STM [██████████] 100    |   [4]Kit [Q]Phármakon [C]15→0      [  Lanterna)] |
+| | SAN [██████░░░░] 62 · L |   Tambor: ● ● ○ ○ ○ ○  [R]         [           ] |
 | +-------------------------+                                                  |
 +------------------------------------------------------------------------------+
 ```
 
-* **Canto Superior Esquerdo (Carimbo de Tempo & Local):** 1 linha compacta em fonte datilografada (`NOITE 1 · ANOITECER — RUA PRINCIPAL`), com ícone minúsculo de Sol/Lua e cor discreta para o estado do distrito (cinza frio = `NORMAL`, âmbar pulsante = `WARNING`, verde-musgo = `CORROMPIDA`).
-* **Canto Inferior Esquerdo (Ficha de Estado Analógica):** Bloco compacto (`210px` larg., sem bordas arredondadas modernas — cantos retos/cortados de ficha policial) exibindo **HP**, **Stamina** (só aparece ou destaca quando `< 100%` ou em combate!) e **Sanidade** com selo curto (`LÚCIDO` / `ACTÉON` / `COLAPSO`).
-  * *Em `Sanidade < 50%`:* pequena mancha *tarashikomi* esverdeada surge no canto da ficha e o selo `ACTÉON` vibra sutilmente.
-  * *Em `Sanidade < 30%`:* vinheta cardíaca pulsa nas bordas da tela.
+### Elementos da Tela Contínua
+* **Canto Superior Esquerdo (Relógio Híbrido & Local):** Exibe `DIA 1 · 17:45` (correndo suavemente durante exploração; ícone de pausa discreto em diálogos/caderno) + nome do local e selo de estado (`NORMAL` / `WARNING` âmbar / `CORROMPIDA` verde-musgo).
+* **Canto Inferior Esquerdo (Ficha Policial Analógica — Sem barra de AP):**
+  * **HP**, **Stamina** (esquiva/corrida/corpo a corpo) e **Sanidade** (`LÚCIDO` `≥ 50%`, `ACTÉON` `< 50%` com mancha *tarashikomi*, `COLAPSO` `< 30%` com vinheta cardíaca).
+  * **Indicador de Hiperoxigenação / Filtro (quando em áreas afetadas):** ícone pequeno de máscara/durabilidade do `Filtro Respiratório`.
+* **Base Central (Barra Rápida *Sulfur* — Compacta e Analógica):**
+  * Troca instantânea sem pausar: **`[1]` `.38` / Espingarda** · **`[2]` Lanterna (`[F]`)** · **`[3]` Barra de Ferro** · **`[4]` Kit Extração** · **`[Q]` Arremessar/Usar *Phármakon* equipado** (`Soro Corrosivo` / `Isca` / `Tônico`) · **`[C]` Segurar p/ Contagem PTSD `15→0`**.
+  * **Tambor Físico do `.38`:** 6 círculos (cheios `●` / vazios `○`) + reserva de cartuchos + prompt `[R] Recarregar` quando vazio (recarga manual com barra circular curta em tempo real).
 * **Centro — Retículo Dinâmico (`16×16` px `Nearest-Neighbor`):**
-  * **Neutro (sem alvo):** ponto minimalista `4×4` branco a 45% de opacidade.
-  * **Mirando em Porta (`InteractiveDoor3D`):** muda para ícone de **Porta** (ou **Cadeado** se trancada) + 1 linha discreta abaixo (`[E] Entrar — The Rusty Lantern` ou `[E] Ir à Cooperativa (+1 Bloco)`).
-  * **Mirando em Pista / Documento:** muda para ícone de **Olho/Lupa** + `[E] Examinar Manifesto de Carga`.
-  * **Mirando em NPC:** muda para ícone de **Fala** + `[E] Falar — Martha Kowalski`.
-  * **Mirando em Foco de Coleta / Item:** muda para ícone de **Mão/Frasco** + `[E] Coletar Esporo Pálido`.
-  * **Mira FPS de Combate (`.38`):** retículo em cruz aberta que **contrai** ao firmar fôlego (`1 AP`) e **oscila suavemente** se `Sanidade < 50%`; destaca borda amarela quando sobreposto a **Olhos Compostos** ou **Glândula**.
-* **Canto Inferior Direito — Viewmodel 1ª Pessoa:** Sprite 2D pixel art (`256×256`) da mão de John segurando a **Lanterna Analógica** (ou o equipamento selecionado em combate), com balanço suave acoplado ao movimento (*sway* + *headbob*).
+  * Ponto neutro → muda para **Porta**, **Cadeado**, **Olho/Pista**, **Fala**, **Mão/Coleta** ou **Mira FPS** (que oscila em `Sanidade < 50%` e pisca âmbar ao alinhar em **Olhos Compostos** ou **Glândula**).
+  * *Feedback de Extração em Tempo Real:* Ao aproximar de um inimigo atordoado com o `Kit`, exibe arco circular de `[Segurar E] Extrair Icor` em tempo real.
+* **Overlay de Contagem PTSD (`15→0`):** Ao segurar `[C]` (ou escolher `[PTSD: 15→0]` em diálogo), números datilografados grandes e translúcidos descem discretamente no centro-superior (`15... 14... 13...`), o áudio recua em *yohaku* e a vinheta/tremor de mira cedem sem apagar pistas.
 
 ---
 
 ## 3. O "Caderno do Detetive" Unificado (`DetectiveNotebookUI`)
 
-Substitui visualmente `InvestigationHUD`, `RoguelikeHUD` e `WorldHUD` por **um único caderno aberto sobre fundo escurecido (65% opaco)**, com **4 abas físicas no topo** (atalhos diretos: `[Tab]` última aba, `[J]` Aba 1, `[I]` Aba 2, `[M]` Aba 3, `[K]` Aba 4; `[ESC]` fecha o caderno).
-
-```text
-     [ 1. DEDUÇÃO ]  [ 2. PASTA & ITENS ]  [ 3. MAPA & TEMPO ]  [ 4. 12 VOZES ]
-+==================================================================================+
-|  PÁGINA ESQUERDA (Papel Pautado #E6DEC8) |  PÁGINA DIREITA (Cortiça / Dossiê)    |
-|                                          |                                       |
-|  • Lista de Pistas / Itens / Distritos   |  • Inspecção ampliada (Polaroid /     |
-|    com ícone 64x64 e nota datilografada  |    documento / receita / mapa)        |
-|                                          |  • Botões de ação contextuais         |
-|  • Em Sanidade < 50%: manchas verdes     |    (Combinar / Usar / Sintetizar)     |
-|    nas margens e notas riscadas à mão    |                                       |
-+==================================================================================+
-```
-
-### Detalhamento das 4 Abas
-1. **Aba 1 — Quadro de Dedução (`[J]`):**
-   * Esquerda: lista de **Pistas Físicas & Químicas** coletadas (estilo recortes de papel presos com clipe).
-   * Direita: **Mesa de Combinação** com 2–3 espaços de alfinete ligados por linha vermelha tracejada (barbante) + botão `[Conectar Pistas]` + histórico de deduções validadas.
-   * *Efeito Letes (Álcool):* se John bebeu uísque, a conexão apagada aparece visualmente como uma **mancha borrada de tinta/álcool** com a nota *"Lembrança turva — releia as provas físicas"*.
-2. **Aba 2 — Pasta & Inventário (`[I]`):**
-   * Esquerda: grade limpa `4×4` de ícones pixel art `64×64` separados por categoria visual (**Equipamentos** | **Provas** | **Espécimes & Insumos** | ***Phármakon***).
-   * Direita: ficha do item selecionado (ilustração ampliada, descrição noir, custo colateral de *Phármakon* em vermelho) + botões `[Usar]` e `[Combinar A + B]`. *(Na Bancada de Síntese do Bar, abre direto a versão Bancada com receitas disponíveis!)*
-3. **Aba 3 — Mapa de Ashpine & Relógio (`[M]`):**
-   * Esquerda: **Mapa ilustrado em papel dobrado** dos 6 distritos (Ato 1 mostra Ashpine + zonas do Hub/Cooperativa/Encosta; ao entrar em zona procedural do Ciclo 4, exibe o rascunho a lápis das salas conectadas).
-   * Direita: **Carimbo do Relógio (`Dia/Noite` + bloco atual)**, lista de status dos distritos (`NORMAL` / `WARNING` / `CORROMPIDA`), último boletim registrado da Rádio AM 91.4 e **seletor discreto de Idioma** (`pt-BR` | `en` | `fr` | `jp` | `es`).
-4. **Aba 4 — As 12 Vozes (`[K]`):**
-   * 4 colunas (Intelecto, Psique, Físico, Motor) com os 12 nomes canônicos, ícones `64×64`, nível atual e estado (`LÚCIDA` em tinta preta vs. **`CONTAMINADA — ACTÉON`** em texto trêmulo verde-oliva quando `Sanidade < 50%`).
+Abre com `[Tab]` (ou `[J]`/`[I]`/`[M]`/`[K]` direto na aba), **pausando o relógio híbrido**:
+1. **Aba 1 — Quadro de Dedução (`[J]`):** Pistas físicas/químicas à esquerda + mesa de combinação com alfinetes e barbante vermelho à direita. Conexões apagadas por uísque (*Letes*) aparecem como **mancha borrada de tinta/álcool**.
+2. **Aba 2 — Pasta & Inventário (`[I]`):** Grade `4×4` de ícones `64×64` (**Equipamentos** | **Provas** | **Espécimes/Insumos** | ***Phármakon***), mostrando custo colateral em vermelho e atalho para equipar no slot `[Q]`. Na **Bancada 1 do Motel**, abre direto a lista de receitas de síntese.
+3. **Aba 3 — Mapa de Ashpine & Comunidade (`[M]`):** Mapa em papel dobrado dos 20 locais (destacando os 5 abertos na Demo e zonas bloqueadas), status `NORMAL/WARNING/CORROMPIDA`, **termômetro de Confiança Comunitária** (Motel/Bar, Delegacia, etc.) e **seletor de Idioma** (`pt-BR`, `en`, `fr`, `jp`, `es`).
+4. **Aba 4 — As 12 Vozes (`[K]`):** 4 colunas com os 12 nomes canônicos, níveis e selo `LÚCIDA` vs. **`CONTAMINADA — ACTÉON`** (`< 50%`).
 
 ---
 
-## 4. Interface de Diálogo Noir em 1ª Pessoa
+## 4. Diálogo Noir em 1ª Pessoa (Com Passivas + Testes Ativos)
 
-* **Câmera:** Permanece em 1ª pessoa olhando para o sprite billboard do NPC (com leve aproximação suave de FOV `75° → 62°` para intimidade).
-* **Caixa no Terço Inferior (`altura ~240px`):**
-  * **Esquerda:** Retrato `128×128` pixel art em moldura de foto polaroid/ficha policial (muda de expressão ou mostra estágio de mutação).
-  * **Centro-Direita:** Nome datilografado em âmbar `#E09F3E` + fala curta (máx. 3 linhas por bloco — sem muralha de texto!) + até 4 escolhas limpas abaixo com indicação clara de **Camada 2 (ícone de prova física)** ou **Teste de Skill (`[Zumbido de Colmeia]`)**.
-  * **Intervenção das 12 Skills:** Aparece como um **cartão lateral estreito** (estilo coluna de *Disco Elysium*, mas contida em 2 linhas) com o ícone da skill. Se `Sanidade < 50%`, a borda ganha textura *tarashikomi* e selo `[ACTÉON — HIPÓTESE CONTAMINADA]`.
+* Câmera em 1ª pessoa olhando para o sprite billboard do NPC (leve zoom `75° → 62°`, relógio pausado).
+* **Terço Inferior:** Retrato `128×128` em moldura polaroid à esquerda + nome em âmbar `#E09F3E` + falas curtas + até 4 opções numeradas indicando claramente **`[TESTE ATIVO — Voz de Distintivo]`**, **Item** ou **`[PTSD: 15→0]` vs. `[UÍSQUE]`**.
+* **Coluna Lateral de Vozes (*Disco Elysium*):** Checagens passivas entram em cartão estreito colorido por pilar; abaixo de `50%` Sanidade ganham borda *tarashikomi* e aviso **`[ACTÉON]`**.
 
 ---
 
-## 5. Interface de Combate 1ª Pessoa (`CombatHUD` Redesenhado)
+## 5. Overlays Diegéticos Táteis da Demo (Puzzle & 2 Minigames Comunitários)
 
-* **Topo (Minimalista):** Apenas faixa fina com `TURNO 1 · SEU TURNO` (ou `TURNO DO ENXAME`) + nome e **estado de carapaça** do alvo sob a mira (`Operário Mutante · Quitina Fechada · Olhos Expostos`).
-* **Base (Barra Analógica de 5 Slots + AP):**
-  * **AP exibido como 4 marcadores físicos** (fichas/cápsulas âmbar acesas vs. apagadas — leitura instantânea sem precisar ler `"AP: 3/4"`!).
-  * **5 slots fixos de Equipamento (`[1] .38` · `[2] Lanterna` · `[3] Barra` · `[4] Kit Extração` · `[5] Fôlego/Recarga`)** com ícones `64×64` + atalho rápido **`[Q]` para Compostos *Phármakon*** do inventário + botão **`[Espaço]` Passar Turno**.
-  * **Viewmodel em 1º Plano:** Trocar entre slots `1..4` troca imediatamente o sprite da mão de John no canto inferior direito!
-  * **Log de Combate Contido:** Máximo de **2 linhas** com fade suave acima da barra (em vez de uma caixa gigante tampando a tela).
-
----
-
-## 6. Puzzle Analógico Diegético (Cadeado `84-07-TK` da Cooperativa)
-
-Ao interagir com `obj_coop_locked_cabinet` na Cooperativa, abre um **overlay simples e tátil** no centro da tela:
-* Imagem/moldura de cadeado industrial metálico com **3 discos clicáveis** (`[84]` · `[07]` · `[TK]`), bilhete rasgado pregado ao lado (*"Ano da posse da cratera / Lote de quinta-feira / Último ponto sem baixa"*) e botão `[Girar Tranca]` com som metálico real de clique por disco.
-* Zero necessidade de digitar código em caixa de texto genérica!
+1. **Cadeado da Cooperativa (`74-09-13`):** Overlay metálico com **3 discos numéricos clicáveis (`[74]` · `[09]` · `[13]`)**, bilhete rasgado ao lado (*"Ano do acidente da mineradora / Lote noturno Hesperia / Trabalhadores sem baixa"*) e som metálico por giro.
+2. **Minigame Comunitário 1 (Filtro de Carvão do Motel):** Overlay simples de bancada com 3 camadas arrastáveis/clicáveis em ordem (`Tela Metálica` → `Carvão de Mina` → `Pano Grosso`) + 2 travas de abraçadeira antes que a barra de poeira verde encha.
+3. **Minigame Comunitário 2 (Triagem de Galões do Bar):** Sequência rápida de 4–5 galões sobre a mesa dos fundos; o jogador aponta a lanterna (mouse/touch) através do plástico para detectar sedimento verde e clicar em **`[Aprovar Limpo]`** ou **`[Descartar Contaminado]`**.

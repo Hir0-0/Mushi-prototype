@@ -106,8 +106,8 @@ STYLE LOCK: Retro PS1 horror / Shroom and Gloom inspired 2D pixel art game sprit
 3. `mus_dark_academia_cello_loop.ogg` — tema minimalista lento de violoncelo grave/piano melancólico (pausa em *yohaku*).
 4. `sfx_door_bar_bell.ogg` — porta de madeira + sino metálico seco.
 5. `sfx_door_locked_rattle.ogg` — maçaneta emperrada / cadeado trancado.
-6. `sfx_door_unlock_key.ogg` — chave girando + clique de cadeado (`84-07-TK`).
+6. `sfx_door_unlock_key.ogg` — chave girando + clique de cadeado (`74-09-13`).
 7. `sfx_flashlight_click.ogg` — clique mecânico pesado de lanterna de pilha D.
-8. `sfx_step_asphalt.ogg` / `sfx_step_wood.ogg` / `sfx_step_mud.ogg` — 3 variações curtas de passo por superfície.
+8. `sfx_step_asphalt.ogg` / `sfx_step_wood.ogg` / `sfx_step_concrete.ogg` / `sfx_step_mud.ogg` — 4 variações curtas de passo por superfície.
 9. `sfx_revolver_38_shot.ogg` + `sfx_crowbar_chitin_hit.ogg` — disparo seco de `.38` e impacto surdo em quitina.
 10. `sfx_extraction_syringe.ogg` + `sfx_swarm_buzz_low.ogg` — sucção de seringa de vidro e zumbido grave em `Sanidade < 50%`.

@@ -52,3 +52,13 @@ Decisões de corte, costura e alinhamento fechadas com o Diretor antes de consol
 | Sci-fi pulp ("meteoro interdimensional" / "Empresa de DNA") | Trocado por **esporo fóssil pré-histórico do Carbonífero** + **Hesperia Agroquímica**; solidão/colmeia elevada a motor real de Emily | Resolvido |
 | Sobreposição Locutora/Arquivista e Apicultor/Zelador + falta de NPCs cotidianos | Papéis diferenciados (Locutora = frequência AM ao vivo do enxame; Apicultor = mentor simbiótico); adicionados **4 NPCs cotidianos** (Motel, Mercearia, Posto Médico, Posto da Estrada); 12 recorrentes escalonados em 3 Fases | Resolvido |
 | Nomes literais (`Sila`, `Céfalo`) + furo na ligação do Ex-Chefe + duplicação entre docs | Todos os personagens batizados com nomes anos 80; fala do Ex-Chefe alinhada; docs deduplicados e limiares travados em `50% / 30%` | Resolvido |
+
+### Auditoria v2 — 2026-12-15 (Consolidação `CANON_MASTER.md` v4)
+Reconciliação entre as 6 rodadas de entrevista criativa e o código/assets já integrados na `main` (`bf41649`):
+
+| Ponto Auditado | Decisão Aplicada | Status |
+| :--- | :--- | :--- |
+| Regressão de nomes próprios nos rascunhos v4 (perderam nomes já ligados aos 26 assets `spr_*`/`por_*`) | Preservados todos os nomes anos 1980 integrados (`Martha/Clara Kowalski`, `Xerife Arthur Graves`, `Sam Delgado`, `Ruth Carter`, `Helen Park`, `Roy Dawson`, `Nora Bell`, `Evelyn Weaver`, `Cap. Frank Miller`) somados aos novos papéis/facções | Resolvido |
+| Tempo Híbrido (tempo real) colidindo com leitura calma estilo *Disco Elysium* | Relógio em tempo real **pausa** durante diálogos, leitura de documentos e Quadro de Dedução; blocos avançam em viagens, estabelecimentos e interações longas | Resolvido |
+| Pipeline visual nos rascunhos v2 omitindo sprites billboard 2D já integrados (`assets/final/`) | Reintegrado o padrão `128×128` + billboards `256×256` + viewmodels `vm_*` fundido a *Silent Hill f*, *Ovates of the Wheel*, *Sulfur* e *gore* `#6B1D24` | Resolvido |
+| Impacto estrutural do Combate *Sulfur* (sem turnos/AP) + 20 locais + minigames | Separado no `CREATIVE_CYCLES.md` §5 em **3 camadas de patch** para o PO, protegendo a Vertical Slice e reaproveitando Frente A (`#9`) + `systems/roguelike/` nas Minas/Floresta/Pátio | Mapeado p/ PO |

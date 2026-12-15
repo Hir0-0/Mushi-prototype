@@ -42,29 +42,28 @@
 
 ---
 
-## 3. Puzzle Central do Ato 1 — Solução Documentada (Sem Auto-Solve)
+## 3. Puzzle Central do Ato 1 — Solução Documentada (Canon v4: `74-09-13`)
 
-**Objetivo:** Abrir o **Arquivo Metálico Trancado** no Escritório de Arquivos usando um **cadeado analógico de 3 discos alfanuméricos** (`[Ano-2Dígitos] – [Código-Lote] – [Iniciais]`) para obter as **`Fichas dos Desaparecidos`**.
+**Objetivo:** Abrir o **Arquivo Metálico Trancado** no Escritório de Arquivos usando um **cadeado analógico de 3 discos numéricos** (`[Ano] – [Lote] – [Total]`) para obter as **`Fichas dos Desaparecidos`**.
 
 ### As 3 Pistas Físicas Espalhadas no Galpão
 1. **Estação `[I1]` — Recorte de Jornal na Mesa de Triagem (`clue_coop_drilling_news`):**
-   * Manchete de arquivo local: *"Perfuração na Cratera da Serra completa 10 anos em **84** — Hesperia assume estação experimental"*.
-   * **Fragmento 1 (Disco 1 — Ano):** **`84`** *(marcação sublinhada à caneta vermelha pela antiga arquivista)*.
-2. **Estação `[I2]` — Manifesto de Carga da Hesperia na Doca (`clue_coop_chemical_batch`):**
-   * Guia de entrega manchada de lama verde: *"Descarga noturna autorizada pelo Condado — Lote Experimental **`H-07`** — Destino: Nascente do Vale"*.
-   * **Fragmento 2 (Disco 2 — Lote):** **`07`** *(além de liberar pista da assinatura do Xerife)*.
+   * Manchete de arquivo local: *"Acidente misterioso fecha a mineradora em **74** após descoberta nas escavações pré-Carboníferas"*.
+   * **Fragmento 1 (Disco 1 — Ano):** **`74`**.
+2. **Estação `[I2]` — Guia de Entrega Química da Hesperia na Doca (`clue_coop_chemical_batch`):**
+   * Guia manchada de lama verde: *"Descarga noturna autorizada pelo Condado — Lote **`09`** — Destino: Minas Abandonadas"*.
+   * **Fragmento 2 (Disco 2 — Lote):** **`09`**.
 3. **Estação `[I3]` — Livro de Ponto Agrícola no Escritório (`clue_coop_ledger_names`):**
-   * Última página antes do fechamento da cooperativa. Apenas uma linha está circulada com a anotação *"subiu aos poços / não retornou — pasta 3"*: **Tomasz Kowalski** (`T.K.`, irmão de Martha!).
-   * **Fragmento 3 (Disco 3 — Iniciais):** **`TK`** *(conecta diretamente ao interrogatório de Martha na Interação 2 do Bar!)*.
+   * Última página antes do fechamento: **`13`** trabalhadores não assinaram saída na última quinzena (incluindo o irmão de Martha Kowalski na terceira pasta).
+   * **Fragmento 3 (Disco 3 — Total sem baixa):** **`13`**.
 
 ### Solução & Regra Anti-Slop
-* **Combinação exata:** **`84 – 07 – TK`**.
-* **Sem tentativa-e-erro cega:** O bilhete colado no arquivo diz *"Ano da posse da cratera / Lote de quinta-feira / Último ponto sem baixa"*. O jogador precisa **ler** os 3 documentos analógicos (e pode cruzá-los no Quadro de Dedução).
-* **Erro de Dedução / Sanidade `< 50%`:** Se `ash_memory` ou `mycelium_trail` estiverem contaminadas, a skill sugere um número falso tirado do caso da capital (`86` em vez de `84`). Testar combinação errada produz clique seco e `-3 Sanidade` por frustração/estática, sem travar o puzzle.
+* **Combinação exata:** **`74 – 09 – 13`**.
+* **Sem tentativa-e-erro cega:** O bilhete colado no arquivo diz *"Ano do acidente na mina / Lote noturno Hesperia / Trabalhadores sem baixa"*.
+* **Erro de Dedução / Sanidade `< 50%`:** Se `ash_memory` ou `mycelium_trail` estiverem contaminadas, a skill sugere um número falso tirado do caso da capital (`76` em vez de `74`). Testar combinação errada produz clique seco e `-3 Sanidade`, sem travar o puzzle.
 * **Recompensa ao abrir:**
-  1. **`Fichas dos Desaparecidos`** (item-chave que desbloqueia Camada 2 no Bar e no Xerife).
-  2. **`Mapa Rural do Vale`** (abre acesso ao Distrito 3 — Vale Agrícola).
-  3. **Gatilho narrativo:** Abrir o arquivo marca o Distrito 2 como "perturbado", elevando a pressão de corrupção (Nora Bell alerta na próxima noite na Rádio AM).
+  1. **`Fichas dos Desaparecidos`** (descrevem sintomas do **Ciclo Clínico de 3 Dias**: febre, olhos vermelhos, hidrofobia e ruídos noturnos).
+  2. **Conexão no Quadro de Dedução:** cruzar `Carta Amassada` + `Autorizações (Delegacia)` + `Fichas` libera a **Entrada das Minas Abandonadas**.
 
 ---
 
@@ -74,14 +73,14 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Luz & Neblina** | Fachos de luz fria pelas janelas altas; poeira visível; leitura fácil sem lanterna. | Escuridão fechada; exige **Lanterna Analógica** acesa para ler papéis e ver a doca. | Neblina esverdeada entrando sob o portão Norte; manchas *tarashikomi* subindo pelas paredes. | Breu total + esporos bioluminescentes no ralo `[I4]`; miasma na metade Norte (`-4 Sanidade` sem filtro). |
 | **Objetos & Coleta** | Todos os 3 registros + `Barra de Ferro` + `Kit de Extração` intactos. | Igual ao Dia/Normal, porém reflexos de lanterna destacam melhor a tinta vermelha (`lantern_reflex`). | Brota `Esporo Pálido Comum` no canto Nordeste; água do ralo borbulha. | 1× `Esporo Pálido` + `Filamento Micelial` pendendo do teto próximo à divisória. |
-| **Ameaças** | Sem inimigos (investigação pura). | Sem inimigos internos, mas passos pesados ecoam lá fora na saída Sul (tensão *yohaku*). | Sem combate fixo; risco de Sanidade se ficar na doca sem filtro. | **1× Operário Mutante (*Mirmidões*)** vasculhando a doca Norte (repetindo o gesto de carregar sacos vazios). |
+| **Ameaças** | Sem inimigos (investigação pura). | Sem inimigos internos, mas passos pesados ecoam lá fora na saída Sul (tensão *yohaku*). | Sem combate fixo; risco de Sanidade se ficar na doca sem filtro. | **1× Operário Mutante (*Mirmidões*)** vasculhando a doca Norte em tempo real. |
 
 ---
 
 ## 5. Narrativa Ambiental (Sem Diálogo Expositivo)
 
-1. **Ralo da Doca com Lama Verde (`[I4]`):** Uma poça viscosa escorre de um tambor tombado da Hesperia direto para a tubulação que aponta para o Vale Agrícola — contando visualmente a rota de contaminação dos poços antes mesmo de o jogador visitar o Distrito 3.
-2. **Xícara de Café Mofada ao Lado do Livro de Ponto (`[I3]`):** O livro ficou aberto no meio de uma frase inacabada, com uma marca de mão seca na divisória de vidro indicando que quem trabalhava ali saiu correndo às pressas.
+1. **Ralo da Doca com Lama Verde (`[I4]`):** Uma poça viscosa escorre de um tambor tombado da Hesperia direto para a tubulação que aponta para os poços/minas — contando visualmente a rota de contaminação.
+2. **Xícara de Café Mofada ao Lado do Livro de Ponto (`[I3]`):** O livro ficou aberto no meio de uma frase inacabada, com uma marca de mão seca na divisória de vidro indicando fuga súbita.
 
 ---
 
@@ -89,13 +88,13 @@
 
 | ID do Objeto | Tipo | Entrega / Função | Skills Canônicas | Pilares Costurados |
 | :--- | :--- | :--- | :--- | :--- |
-| `obj_coop_newspaper` | Pista (`I1`) | `clue_coop_drilling_news` (Disco 1: `84`). | `mycelium_trail` (liga a perfuração à idade das raízes na rua). | Investigação + Puzzle |
-| `obj_coop_manifest` | Pista (`I2`) | `clue_coop_chemical_batch` (Disco 2: `07` + rubrica do Xerife). | `badge_voice` (reconhece rubrica oficial do condado). | Investigação + Diálogo |
-| `obj_coop_ledger` | Pista (`I3`) | `clue_coop_ledger_names` (Disco 3: `TK` — Kowalski). | `ash_memory` (reconstroi fuga súbita da mesa). | Investigação + Personagens |
-| `obj_coop_drain` | Investigável (`I4`) | Pista ambiental `clue_drain_to_wells` (conecta à água dos poços). | `plague_taxonomy` + `subsoil_breath` (detectam solvente orgânico). | Investigação + Level Design |
-| `obj_coop_crowbar` | Equipamento (`I5`) | Entrega **`Barra de Ferro Enferrujada`** (slot 3 da barra de combate). | `carapace_and_bone` (avalia peso contundente para quebrar carapaça). | Exploração + Combate |
-| `obj_coop_extraction_kit` | Equipamento (`I6`) | Entrega **`Kit de Extração de Esporos`** (slot 4 da barra de combate). | `surgical_hand` (nota seringas de vidro intactas no estojo). | Exploração + Extração |
-| `obj_coop_locked_cabinet` | Puzzle | Cadeado `84-07-TK` → **`Fichas dos Desaparecidos`** + **`Mapa Rural`**. | `mycelium_trail` (sugere `86` falso se `Sanidade < 50%`). | Dedução + Sanidade + Gating |
+| `obj_coop_newspaper` | Pista (`I1`) | `clue_coop_drilling_news` (Disco 1: `74`). | `mycelium_trail` (liga o acidente de 74 às hifas nos motores). | Investigação + Puzzle |
+| `obj_coop_manifest` | Pista (`I2`) | `clue_coop_chemical_batch` (Disco 2: `09` + rubrica do Xerife). | `badge_voice` (reconhece rubrica oficial do condado). | Investigação + Diálogo |
+| `obj_coop_ledger` | Pista (`I3`) | `clue_coop_ledger_names` (Disco 3: `13` — incl. Kowalski). | `ash_memory` (reconstroi fuga súbita da mesa). | Investigação + Personagens |
+| `obj_coop_drain` | Investigável (`I4`) | Pista ambiental `clue_drain_to_wells` (conecta à água contaminada). | `plague_taxonomy` + `subsoil_breath` (detectam solvente orgânico). | Investigação + Level Design |
+| `obj_coop_crowbar` | Equipamento (`I5`) | Entrega **`Barra de Ferro Enferrujada`** (slot 3 — corpo a corpo). | `carapace_and_bone` (avalia impacto contra hexoplacas). | Exploração + Combate *Sulfur* |
+| `obj_coop_extraction_kit` | Equipamento (`I6`) | Entrega **`Kit de Extração de Esporos`** (slot 4). | `surgical_hand` (nota seringas de vidro intactas no estojo). | Exploração + Extração |
+| `obj_coop_locked_cabinet` | Puzzle | Cadeado **`74-09-13`** → **`Fichas dos Desaparecidos`**. | `mycelium_trail` (sugere `76` falso se `Sanidade < 50%`). | Dedução + Sanidade + Gating |
 
 ---
 

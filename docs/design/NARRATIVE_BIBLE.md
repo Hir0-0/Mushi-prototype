@@ -1,104 +1,92 @@
-# NARRATIVE_BIBLE.md — Bíblia Narrativa — MUSHI
+# NARRATIVE_BIBLE.md (v4 — Canon Final) — MUSHI
 
 > **Documento-alvo:** `docs/design/NARRATIVE_BIBLE.md`
-> **Versão:** 1.0 Oficial (consolidada após Auditoria Anti-Slop v1)
-> **Fontes ancoradas:** GDD Narrativo *MUSHI* (Gabriel M. C. P. Santos, 2026); *O Livro de Ouro da Mitologia* (Thomas Bulfinch); *Ma – a estética do "entre"* (Michiko Okano); *Digital Storytelling* (Diogo Augusto Gonçalves).
+> **Versão:** 4.0 Oficial (alinhada a `CANON_MASTER.md` — Rodadas 1–6)
+> **Fontes ancoradas:** `CANON_MASTER.md`; GDD Narrativo *MUSHI* (Gabriel M. C. P. Santos, 2026); *O Livro de Ouro da Mitologia* (Thomas Bulfinch); *Ma – a estética do "entre"* (Michiko Okano); *Digital Storytelling* (Diogo Augusto Gonçalves).
 
 ---
 
 ## 1. Premissa e Fantasia Central
 
-Um ex-detetive de 35 anos (**John Mercer**), corroído pelo alcoolismo e pela culpa de seu afastamento policial, fica preso em uma cidade montanhesa isolada e analógica no final dos anos 1980 (**Ashpine**, *working name*). Um **esporo fúngico fóssil do período Carbonífero**, despertado em uma perfuração geológica profunda pela **Hesperia Agroquímica**, transforma lentamente a infraestrutura urbana em floresta úmida e os habitantes em insetos humanoides.
+**John Mercer** (35 anos, ex-detetive afastado há **10 anos** após quase espancar até a morte o suspeito inocentado pelo desaparecimento de uma garotinha de 9 anos, corroído por **PTSD** e alcoolismo) chega à isolada e chuvosa cidade montanhesa de **Ashpine** no final dos anos 1980. Um fungo pré-Carbonífero vindo de um meteorito — ***Athropodaceae Insectaria*** — foi despertado nas ruínas das antigas minas de carvão e manipulado pela **Hesperia Agroquímica** e por sua ex-parceira, **Emily Vance**, que já se transformou completamente na **Rainha da Colmeia**.
 
-Enquanto sua sanidade se degrada, John explora em primeira pessoa uma cidade metroidvania (com ciclo **Dia/Noite** e estados **Normal** vs. **Corrompida** por distrito), investiga cenas com **12 skills mentais contaminadas** e **quadro de dedução manual**, interroga uma teia de **12 personagens recorrentes** (além do tecido cotidiano da cidade), realiza **coleta/extração** de espécimes e *icor*, **sintetiza reagentes e antídotos (*phármakon*)** e enfrenta infectados em combate tático 1vN por AP com mira FPS em pontos fracos.
+Enquanto sua sanidade se degrada, John explora os 20 locais interconectados de Ashpine sob um **fluxo de tempo híbrido** (tempo real na exploração + avanço em blocos por viagem/interação), constrói laços comunitários via **minigames de coleta e *crafting*** (*immersive sim*), investiga cenas com **12 skills mentais estilo *Disco Elysium*** e **quadro de dedução manual**, sintetiza compostos ambivalentes (***phármakon***) e enfrenta horrores em **combate em tempo real estilo *Sulfur*** com *body horror* e *gore* explícito.
 
 ---
 
 ## 2. Tom, Temas e Pilares Dramáticos
 
 ### 2.1 Tom (Voz Intencional)
-* **Noir fúngico-analógico (anos 1980):** Chuva fina, neblina esverdeada rente ao chão, lâmpadas incandescentes amareladas, telefones de disco, fitas cassete, arquivos em papel, motel de beira de estrada e ausência total de internet.
-* **Respiro cotidiano vs. colapso:** A vida comum da cidade pequena (bar, mercearia, posto médico, mecânico) ancora o horror — perder esses espaços ao longo da campanha gera peso emocional real, sem melodrama.
-* **Trilha sonora base:** *Dark academia* clássica (cordas graves, piano melancólico, violoncelo sustentado e pausas abruptas que operam como silêncio *yohaku*).
+* **Noir fúngico-analógico:** Chuva constante, neblina espessa de montanha, *soft-tech* anos 1980 (rádio AM, fitas cassete, telefones de disco, cinema drive-in fechado, zero internet), *body horror* na excelência e *gore* visceral.
+* **Respiro cotidiano vs. horror grotesco:** A vida comum da cidade pequena (motel, bar, mercearia, posto médico, igreja) ancora o terror — perder cada morador para o ciclo de 3 dias cobra peso moral real.
+* **Trilha sonora base:** *Dark academia* clássica (cordas graves, piano melancólico, violoncelo sustentado e pausas abruptas de silêncio *yohaku*).
 
 ### 2.2 Temas Centrais
-1. **Culpa e Autoperdão (*Querer vs. Precisar*):** John *quer* resgatar **Emily Vance** para compensar o abandono passado; o que ele *precisa* é perdoar a si mesmo pelo fracasso policial (quase espancar até a morte um assassino de crianças solto por falta de provas) e pelo afastamento afetivo, sem fugir para o álcool (seu *anti-phármakon* / rio Letes particular) nem para a violência autodestrutiva.
-2. **Solidão como Hubris Científica:** O motor emocional real de Emily é o **pavor do abandono e da solidão** — o desejo trágico de forjar uma colmeia simbiótica onde ninguém mais vá embora. O discurso de "salvar o planeta restaurando a atmosfera do Carbonífero com uma espécie resistente" é a **racionalização científica obsessiva** com que ela justifica sua transgressão.
-3. **O "Entre" (*Ma*) e o *Phármakon*:** *MUSHI* recusa binários fáceis (humano puro vs. monstro; cura vs. veneno). Os infectados e os bairros ocupam um estado intersticial — retendo gestos laboriosos de sua vida humana dentro de carapaças quitinosas — enquanto toda substância biológica opera simultaneamente como remédio e veneno.
+1. **Culpa e Autoperdão (*Querer vs. Precisar*):** John *quer* encontrar Emily investigando os desaparecimentos em Ashpine; o que ele *precisa* é baixar suas barreiras emocionais, enfrentar o trauma da garotinha de 9 anos (sapatinho com sangue na cabana do caçador) e aceitar que nem tudo está sob seu controle. Sua *mentira interna* é acreditar que toda tragédia é culpa sua e que não pode descansar um segundo.
+2. **A Consciência da Terra vs. Hubris Humana:** O micélio de *Athropodaceae Insectaria* expressa a consciência da Terra tentando elevar a humanidade à harmonia total com a natureza — mas o preço é a aniquilação da individualidade humana e a asfixia por **hiperoxigenação**. Emily abraçou essa visão como antídoto radical para sua solidão e seus conflitos humanos.
+3. **O "Entre" (*Ma*) e o *Phármakon*:** John termina seu arco em estado **ambíguo — nem monstro, nem humano**. Toda substância biológica no jogo opera como *phármakon* (remédio e veneno simultâneos), enquanto o álcool funciona como *anti-phármakon* (*Rio Letes*) em oposição à contagem lúcida de PTSD (`15→0`).
 
 ---
 
-## 3. Regras do Fungo e Ecologia da Praga (*Topos / Ethos / Mythos*)
+## 3. Ecologia da Praga (*Athropodaceae Insectaria* — Ciclo de 3 Dias)
 
-* **Origem (*Mythos*):** Durante escavações geológicas profundas em uma antiga cratera na serra, equipes da **Hesperia Agroquímica** perfuraram uma bolsa selada do período Carbonífero contendo um **esporo fúngico fóssil dormente**, capaz de reescrever tecidos orgânicos e acelerar o metabolismo vegetal.
-* **Vetor e Acidente (*Topos*):** Sob fachada de pesquisa de defensivos agrícolas e recuperação de solo, a Hesperia arruinou a cooperativa familiar local. Vazamentos de contenção e liberações noturnas contaminaram a rede hídrica dos poços e o solo do vale, fazendo brotar flora anômala bioluminescente que expele miasma tóxico.
-* **Metamorfose (*Ethos*):** A exposição crônica ao soro mutagênico e aos gases transforma gradualmente os moradores em **Povo Inseto** (Estágios 0 a 4, detalhados em `CHARACTERS.md`). Quanto maior a mutação, mais o comportamento oscila entre hábitos humanos residuais (voltar ao balcão, ao trator, ao telefone) e instinto coletivo de enxame.
-* **Por que John ainda resiste:** Recém-chegado da capital (Estágio 0), ele não consumiu a água dos poços nem respirou anos de vazamento lento. Sua vulnerabilidade inicial é **psicológica e respiratória**: inalar esporos sem filtro derruba a sanidade abaixo de **50%** e ativa a contaminação paranoica de suas **12 skills mentais**.
+* **Origem (*Mythos*):** Um meteorito anterior ao Carbonífero caiu na região trazendo o fungo que originou a classe dos insetos. A mineradora colonial de Ashpine operou por **100 anos** (marcada por conflitos violentos com os povos originários e pelo fechamento do cinema drive-in) até despertar a colônia nas cavernas — resultando em doenças inexplicáveis apagadas dos registros médicos e no fechamento das minas.
+* **Atmosfera & Soro (*Topos*):** A **Hesperia Agroquímica** localizou os registros médicos apagados sob fachada de bioquímica ecológica. **Emily Vance** desenvolveu o **soro híbrido** (fungo + genoma humano). A flora mutada passa a produzir **excesso de oxigênio (hiperoxigenação)**, sufocando humanos comuns e favorecendo híbridos; esporos psicoativos alteram a percepção humana, permitindo enxergar dimensões a mais.
+* **Progressão Clínica (3 Dias + Casulo):**
+  * **Dia 1 (Incubação):** Febre, olhos avermelhados, pressão e frequência cardíaca elevadas.
+  * **Dia 2 (Falsa Recuperação & Ruptura Psicológica):** Recuperação física aparente e vigor elevado (mantendo FC alta e olhos vermelhos); surgem vozes, zumbidos distantes, sonhos com criaturas aladas, pânico, paranoia e hidrofobia.
+  * **Dia 3 (Ruptura Física):** Agravamento neurológico, descamação da pele dando lugar a **hexoplacas**, rompimento da pupila para **olhos compostos** e ruptura corporal para o **exoesqueleto**.
+  * **Final do Dia 3 (Casulo 5–10h & Reprodução):** O hospedeiro forma um casulo por 5–10 horas e emerge completo, apto para: (a) **cópula voluntária** entre híbridos; (b) **postura parasitária forçada** em hospedeiro compatível; ou (c) **postura simples** gerando clones imperfeitos.
+* **Sociedade Insetoide:** Organizada em castas, colmeia, memória residual, comunicação química/sonora e hierarquia, com cada híbrido assumindo traços de insetos reais (abelhas, besouros, aracnídeos).
 
 ---
 
 ## 4. Arquitetura Mitológica em 3 Camadas
 
-> **Regra de tradução:** Nenhum mito entra como alegoria literal ou "fantasia de toga". Importamos estruturas trágicas, falhas morais (*hamartia*), tabus e metamorfoses para o realismo noir/biológico dos anos 1980.
+> **Regra de tradução:** Importamos estruturas trágicas, falhas morais (*hamartia*), tabus e metamorfoses para o realismo noir/biológico dos anos 1980 — nunca "fantasia de toga".
 
 ### Camada 1 — Espinha Principal (Arco, Praga e Finais)
+1. **Prometeu e Pandora (Cap. II):** Emily apropria-se do "fogo" pré-Carbonífero para reengenheirar a humanidade e abre a caixa biológica sobre Ashpine; no fundo dela restam o `Soro Reverso` e a escolha trágica do Ato 3.
+2. **Enéias no Averno, a Sibila e o Rio Letes (Caps. XXXI–XXXII):** A descida de John das ruas de Ashpine às minas abandonadas e ao Centro de Pesquisa espelha a *katábasis* pelos vapores mefíticos. O uísque usado nas crises de PTSD funciona como o **Letes** (anestesia que apaga memória investigativa). O reencontro com Emily — já transformada em Rainha — espelha o silêncio irrevogável de Dido.
 
-#### 4.1 Prometeu e Pandora (*O Livro de Ouro*, Cap. II)
-* **Núcleo trágico:** Para corrigir uma falha da criação, Prometeu rouba o fogo proibido; como consequência, Pandora abre a caixa e espalha pragas físicas e espirituais, restando apenas a esperança no fundo.
-* **Tradução orgânica:** Emily apropria-se do "fogo" biológico fóssil da cratera para reengenheirar a sobrevivência humana. Ao liberar os lotes noturnos, abre a caixa sobre Ashpine. O que resta no fundo da caixa é o `Soro Reverso (Protótipo)` — e o custo fatal de sua ativação.
-* **Costura sistêmica:** **Síntese de *Phármakon* + Estado por distrito.** Avançar nas investigações da Hesperia acelera a transição de distritos para *Corrompida*, obrigando o jogador a disputar amostras finitas entre `Antídoto Estabilizador` para sobreviventes e o composto reverso do Ato 3.
+### Camada 2 — Elenco, Facções & Locais
+* **Os Mirmidões e a Peste de Éaco (Cap. XII):** Peste hídrica e metamorfose em massa dos moradores de Ashpine em castas laboriosas de insetos reais; **Padre** da Igreja suplicando em meio ao colapso.
+* **Dédalo e o Labirinto (Cap. XX):** As minas centenárias (**Minerador Antigo**), o pátio industrial e o Centro de Pesquisa da Hesperia formam um labirinto de contenção mutável (integrado às zonas procedurais de `systems/roguelike/`).
+* **Baco e Penteu (Cap. XXI):** **Xerife Arthur Graves** nega a mutação na floresta até o transe coletivo romper sua autoridade.
+* **Ceres e Prosérpina (Cap. VII):** **Martha Kowalski** (Bar/Motel) e **Clara Kowalski** (Filha) presas entre o terror da empresa e os primeiros sintomas do Dia 1/2.
+* **Cupido e Psique (Cap. XI):** O tabu de desvendar quem Emily realmente se tornou destrói a imagem idealizada do passado.
+* **Cosmologia dos Povos Originários × Mitologia Grega:** Os descendentes sobreviventes dos povos originários preservam mitos sobre a queda do meteorito e os efeitos psicoativos do fungo nas cavernas, dialogando com **Tirésias** (Capitão Frank Miller), **Cassandra** (Nora Bell), **Esculápio** (Ruth Carter / Posto Médico), **Midas & Licaão** (Diretor Corporativo & Chefe de Segurança da Hesperia) e **Polidoro/Caronte** (Walter Finch).
 
-#### 4.2 Enéias no Averno, a Sibila e o Rio Letes (*O Livro de Ouro*, Caps. XXXI–XXXII)
-* **Núcleo trágico:** Enéias desce por uma cratera de vapores mefíticos com o ramo de ouro; reencontra Dido ferida e silenciosa e vê as almas beberem do rio Letes para esquecer a dor e a identidade. Caronte recusa passagem aos insepultos.
-* **Tradução orgânica:** A investigação de John é uma *katábasis* da cidade-pólis até a cratera subterrânea. O álcool de John opera como o rio Letes (anestesia da culpa que apaga conexões do quadro de dedução). O confronto final com Emily ecoa o reencontro com Dido marcada pelo abandono.
-* **Costura sistêmica:** **Sanidade + Gating Metroidvania.** Zonas de miasma espesso bloqueiam a descida até John sintetizar o `Filtro Respiratório ("Ramo de Ouro")`; beber uísque apaga **1 a 2 conexões recentes** no quadro de dedução.
-
----
-
-### Camada 2 — Elenco, Facções & Distritos
-
-| Mito-base (*O Livro de Ouro*) | Facção / Personagem / Distrito | Núcleo Trágico Traduzido | Costura Sistêmica |
-| :--- | :--- | :--- | :--- |
-| **Os Mirmidões e a Peste de Éaco** (Cap. XII) | **Povo Inseto & Vale Agrícola / Poços** | Peste que contamina poços e esvazia casas; invertido em *MUSHI*: moradores viram insetoides que ainda repetem rotinas agrícolas/comerciais. | **Investigação hídrica + Combate 1vN:** deduzir focos pela `Água Turva dos Poços`; inimigos atacam em coordenação de enxame. |
-| **Dédalo e o Labirinto** (Cap. XX) | **Hesperia Agroquímica & Zonas Corrompidas** | Artífice constrói corredores mutáveis para ocultar uma transgressão e fica preso na própria obra. | **Procedural do Ciclo 4 + Gating:** corredores das alas corrompidas se reorganizam via gerador procedural; exige atalhos e chaves analógicas. |
-| **Baco e Penteu** (Cap. XXI) | **Xerife Arthur Graves & Rua / Encosta** | Autoridade nega o fenômeno nos bosques, reprime quem investiga e é destruída pelo enxame na mata. | **Diálogos (Camada 2) + Alerta do distrito:** confrontá-lo sem provas fecha a delegacia e o empurra para a morte na mata. |
-| **Ceres e Prosérpina** (Cap. VII) | **Martha & Clara Kowalski (Bar Local)** | Mãe aterrada tenta proteger a filha pelo silêncio; a jovem deixa uma pista física e já provou o ar do submundo. | **Pistas indiretas + Escolha moral:** Clara entrega a chave do galpão; salvá-la exige `Antídoto Estabilizador` antes do fim do Ato 2. |
-| **Cupido e Psique** (Cap. XI) | **John, Emily & Daniel Brooks** | Quebrar o tabu de "iluminar" o parceiro oculto destrói a ilusão; abrir câmaras seladas libera o torpor estígio. | **Dedução manual + Armadilhas de sanidade:** abrir gravações seladas revela a verdade sobre Emily, mas dispara queda severa de sanidade. |
-| **Cassandra, Sila & Polidoro** (Caps. XIII, XXVI, XXXI) | **Nora Bell (Rádio AM), Silvia Reyes & Walter Finch** | Voz viva ignorada no rádio AM, técnica repudiada na estação de bombeamento e coveiro dos corpos insepultos da capital. | **Teia de 12 personagens:** ignorar alertas de frequência, trair Silvia ou errar a dedução no cemitério bloqueia atalhos, provas e evacuação. |
+### Camada 3 — Micro-mitos (Skills, Casos, Inimigos & *Phármakon*)
+1. **Diana e Actéon (Cap. IV):** Em `Sanidade < 50%` ou infecção alta, as **12 skills mentais** voltam-se contra John como a própria matilha.
+2. **Aracne e Minerva (Cap. XIV):** **Evelyn Weaver** (Arquivista/Telefonista) metamorfoseada na rede de fiação caída próxima à Estação de Rádio.
+3. **Aristeu e Proteu (Cap. XXIV):** Coleta de amostras vivas em apiários (**Henry Oakes**) e hospedeiros metamórficos sob combate em tempo real.
+4. **Medéia e o Sangue de Nesso (Caps. XVII, XIX):** Receitas de *phármakon* com custo colateral obrigatório (rebote de movimento/recarga, nuvem tóxica ou exigência de validação no quadro).
+5. **Édipo e a Esfinge (Cap. XVI):** A investigação revela que a omissão da capital (que deixou a carta de Emily chegar a um ex-detetive descartável) e o abandono de John também moldaram o destino de Ashpine.
 
 ---
 
-### Camada 3 — Micro-mitos (Casos, Inimigos, Coleta & Síntese)
+## 5. Estrutura em 3 Atos (Viradas Canônicas)
 
-1. **Diana e Actéon (Cap. IV) — 12 Skills Contaminadas:** Em **Sanidade < 50%**, as 12 vozes mentais de John voltam-se contra ele com paranoia e falsos diagnósticos, exigindo validação por provas físicas ou `Tônico de Lúcido Despertar`.
-2. **Aracne e Minerva (Cap. XIV) — Evelyn Weaver (Tecelã da Rede):** Ex-telefonista que ligou os registros da cooperativa ao Xerife; silenciada com soro concentrado, habita os postes telefônicos e só expõe o ponto fraco abdominal em **mira FPS** ao tecer armadilhas.
-3. **Aristeu e Proteu (Cap. XXIV) — Henry Oakes & Extração em Hospedeiros:** Nos apiários do Vale Agrícola, hospedeiros alternam posturas até serem atordoados/imobilizados em combate, permitindo extrair `Resina de Colmeia Alterada` e `Icor Quitinoso` sem destruir a amostra.
-4. **Medéia e o Sangue de Nesso (Caps. XVII, XIX) — *Phármakon* & Custos Colaterais:** Compostos colhidos à noite salvam sobreviventes ou corroem quitina — sempre carregando rebote fisiológico, nuvem tóxica ou exigência de validação epistêmica.
-5. **Édipo e a Esfinge (Cap. XVI) — O Detetive como Origem da Culpa:** A investigação das fichas e da `Omissão da Capital` revela que a praga não é só crime corporativo externo: o abandono de John contribuiu diretamente para o isolamento extremo de Emily, e a capital deixou a carta chegar até ele justamente para usar um ex-policial desacreditado como bode expiatório.
+### Ato 1 — Chegada, Comunidade e Rastro Policial (*Escopo da Vertical Slice / Demo*)
+* John chega de carro ao **Motel da beira de estrada (*Hub* Principal)**, mascarando o PTSD com chicletes, café com **2,5 colheres de açúcar** e doses de uísque.
+* Investiga o desaparecimento de Emily (acreditando que ela possa estar morta ou sequestrada) entre o **Motel**, o **Bar Local**, a **Delegacia** e o **Galpão da Cooperativa / Entrada das Minas Abandonadas**, ajudando moradores com **minigames de coleta e *crafting*** para conquistar confiança.
+* **Virada do Ato 1:** John encontra o **primeiro infectado no Estágio 3** (ruptura física pré-casulo, hexoplacas e olhos compostos) e enfrenta seu **primeiro combate obrigatório em tempo real estilo *Sulfur*** — encerrando a ilusão de um caso policial comum.
 
----
+### Ato 2 — A Colmeia, as Facções e a Verdade sobre Emily
+* A atmosfera hiperoxigenada e o estado **Corrompida** expandem-se pela cidade. John navega entre o conflito interno da Hesperia (**Diretor Corporativo** vs. **Chefe de Segurança**), os contos cosmológicos dos **Povos Originários**, a ligação reveladora com o Capitão Frank Miller (`Omissão da Capital`) e o agravamento clínico dos moradores (Dia 2 → Dia 3).
+* **Virada do Ato 2:** Ao penetrar no **Centro de Pesquisa Hesperia**, John descobre que Emily **não morreu nem foi sequestrada** — ela está viva, comanda o laboratório e já se transformou completamente na **Rainha da Colmeia** responsável pela propagação do soro.
 
-## 5. Estrutura em 3 Atos
-
-### Ato 1 — Chegada, Silêncio e Desaparecimento (*Mundo Ordinário em Ruína*)
-* **Falha do Protagonista:** John chega exausto, dependente de álcool e carregando a culpa do afastamento policial.
-* **Incidente Incitante:** A `Carta Amassada` de Emily atrai John até Ashpine (com a capital deixando o caso correr nas mãos de alguém descartável). No Bar Local (*The Rusty Lantern*), encontra hostilidade de Martha, silêncio imposto pelo Xerife Graves e o desaparecimento de Emily.
-* **Gatilho do Ato 1:** Com o `Molho de Chaves (COOPERATIVA)` passado por Clara, John entra no Galpão de Arquivos, cruza três registros analógicos (data da perfuração/descoberta no jornal, código de lote da Hesperia e livro de ponto agrícola) e obtém as `Fichas dos Desaparecidos`. Pelo telefone de disco, descobre com o Capitão Miller que foi deixado à própria sorte; após romper o bloqueio do Xerife na rua nebulosa, enfrenta o primeiro Morador Mutante na Trilha da Encosta e chega à casa de Emily.
-
-### Ato 2 — A Descida ao Averno (*Conflito Moral e Mutação*)
-* **Ponto Central (Falsa Vitória):** John sintetiza o `Filtro Respiratório ("Ramo de Ouro")` e atravessa os distritos em degradação (Vale Agrícola, Central Telefônica, Estação de Bombeamento e alas da Hesperia). Pelos boletins de Nora Bell na Torre AM, pelas gravações no laboratório e por Daniel Brooks, descobre que Emily nunca foi sequestrada: ela é a cientista-chefe por trás do projeto Carbonífero.
-* **A Queda (Fundo do Poço):** Distritos avançam para o estado **Corrompida**; o comércio cotidiano (Mercearia, Posto Médico, Motel) sofre colapso ou fechamento. A escassez de `Flora Bioluminescente Noturna` e `Resina de Colmeia` obriga John a escolher entre salvar sobreviventes (Clara, Daniel) com `Antídoto Estabilizador` ou produzir reagentes de combate, enquanto a sanidade cai e as 12 skills entram em conflito paranoico (*Actéon*).
-
-### Ato 3 — Confronto no Centro do Labirinto (*Clímax e Redenção*)
-* **Clímax:** John atravessa o corredor de *yohaku* máximo até a Cratera Subterrânea para administrar o `Soro Reverso (Protótipo)`. A estabilidade da reação depende da **validação epistêmica** no quadro de dedução (`Água Turva dos Poços` + `Logs da Cooperativa` + `Esporo Primordial`). Diante do limite irreversível de sua própria mutação e da presença de John, Emily realiza seu ato final de redenção ao sacrificar a própria vida para estabilizar a reversão genética na cidade, morrendo nos braços dele.
-* **Resolução:** A mutação extrema recua, deixando John diante do luto real — obrigado a escolher entre afundar no Letes do álcool ou aceitar o autoperdão.
+### Ato 3 — O Caos em Ashpine & A Escolha Final
+* O ciclo de 3 dias colapsa: casulos de 5–10h rompem pela cidade, castas insetoides tomam as ruas e a neblina esverdeada sufoca os sobreviventes. John alcança o núcleo da colmeia para o desfecho definitivo.
 
 ---
 
-## 6. Matriz de Consequências e Finais
+## 6. Matriz Oficial dos 4 Finais
 
-| Eixo de Decisão / Estado | Final A — *Despertar do Letes* (Autoperdão) | Final B — *Lobo na Gruta* (Paranoia / Colapso) | Final C — *Semente de Prosérpina* (Simbiose *Ma*) |
-| :--- | :--- | :--- | :--- |
-| **Sanidade & Álcool (*Letes*)** | Estável (`Sanidade ≥ 50%`); evita abuso de uísque e usa `Tônico de Lúcido Despertar`. | Colapso (`< 30%`); abusa do uísque (*Anti-Phármakon*) e age sob skills contaminadas. | Moderada; tolera exposição controlada ao *phármakon* e respeita a filosofia simbiótica de Henry Oakes. |
-| **Dedução & `Soro Reverso`** | **Validação Epistêmica completa:** cruza carta, logs da cooperativa, rede hídrica e `Omissão da Capital`. | Acusa alvos errados, perde provas vocais/telefônicas ou falha na dosagem do `Soro Reverso`. | Prioriza estabilização de sobreviventes (`Antídoto Estabilizador`) e equilíbrio biológico da serra. |
-| **Desfecho com Emily & Cidade** | Sacrifício consciente de Emily com reversão eficaz; John aceita o luto e deixa Ashpine sem fugir de si. | Reação falha parcialmente; quarentena armada fecha a estrada e John permanece preso à culpa e alucinações. | Reversão parcial: Ashpine estabiliza em um limiar *Ma* habitável entre floresta fúngica e cidade reconstruída. |
+| Final | Condição Principal | Desfecho de Emily, Ashpine e John |
+| :--- | :--- | :--- |
+| **Final 1 — *O Reino da Colmeia*** *(Salvar Emily)* | John escolhe preservar Emily e o projeto da Terra consciente no clímax do Ato 3. | Emily sobrevive como Rainha; o fungo expande-se além da estrada única e o mundo inicia sua transformação em uma colmeia gigante. |
+| **Final 2 — *Fogo sobre Ashpine*** *(Salvar a Cidade e o Mundo)* | John ativa o `Soro Reverso` validado / destrói o núcleo da colmeia para conter a praga. | Emily morre no colapso do núcleo; Ashpine e o mundo são salvos da assimilação, mas John carrega o luto definitivo sem fugir no álcool. |
+| **Final 3 — *O Limiar de Má* (Sacrifício Simbiótico)** | Alta ligação com os contos dos Povos Originários, validação completa no quadro e aceitação da culpa (*Édipo*). | John **absorve o micélio** para conter e redirecionar o sinal da colmeia em seu próprio corpo, sacrificando-se num estado ambíguo — **nem monstro, nem humano**. |
+| **Final 4 — *Cinzas sem Testemunha*** *(Omissão / Colapso)* | John falha nos minigames/sidequests comunitários, abusa do *Letes* (álcool) e **não ajuda nenhum dos moradores**. | A confiança da comunidade zera; os sobreviventes sucumbem ao Estágio 3 e ao casulo antes do Ato 3. Quando John chega ao fim, **não sobra mais cidade para salvar**. |
