@@ -107,7 +107,8 @@ func mark_extracted() -> void:
 
 ## Avança a IA em tempo real de forma determinística (Ressalva 3: respeita stop_distance < attack_range).
 func step_ai(delta: float, player_pos: Vector3, swarm_bonus_active: bool = false) -> Dictionary:
-	var dt: float = maxf(0.0, delta)
+	# Causa raiz (fix): protege contra delta NaN/INF para nunca corromper world_position ou timers.
+	var dt: float = maxf(0.0, delta) if is_finite(delta) else 0.0
 	if gore_flash_timer > 0.0:
 		gore_flash_timer = maxf(0.0, gore_flash_timer - dt)
 

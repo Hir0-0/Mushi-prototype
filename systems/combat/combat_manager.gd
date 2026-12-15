@@ -156,8 +156,22 @@ func stop_combat() -> void:
 	_dodge_cooldown_timer = 0.0
 	_dodge_iframes_timer = 0.0
 	_reload_rebound_timer = 0.0
+	_stamina_regen_delay_timer = 0.0
+	_stamina_regen_accum = 0.0
 	cancel_transient_actions()
 	_last_log = ""
+	combat_updated.emit(get_state_snapshot())
+
+
+## Reseta temporizadores globais persistentes (PTSD cooldown, foco calmo, rebote) em quick-load v4.
+func reset_for_save_load() -> void:
+	# Causa raiz (fix): evita que cooldowns/calma PTSD de uma linha do tempo anterior vazem após F6/F9.
+	_ptsd_cooldown_timer = 0.0
+	_calm_focus_timer = 0.0
+	_reload_rebound_timer = 0.0
+	_stamina_regen_delay_timer = 0.0
+	_stamina_regen_accum = 0.0
+	cancel_transient_actions()
 	combat_updated.emit(get_state_snapshot())
 
 
@@ -290,9 +304,10 @@ func equip_slot(slot: int) -> Dictionary:
 
 ## Loop contínuo determinístico: avança cooldowns, recarga [R], regen de Stamina e IA inimiga.
 func step(delta: float, player_pos: Vector3 = Vector3.ZERO) -> Dictionary:
-	var dt: float = maxf(0.0, delta)
-	if dt <= 0.0:
+	# Causa raiz (fix): protege contra delta NaN/INF para manter acumuladores determinísticos.
+	if not is_finite(delta) or delta <= 0.0:
 		return _ok({"enemy_attacks": [], "reload_completed": false, "snapshot": get_state_snapshot()})
+	var dt: float = delta
 
 	# Cooldowns globais (correm mesmo fora de combate para PTSD e calma).
 	if _ptsd_cooldown_timer > 0.0:
@@ -305,8 +320,20 @@ func step(delta: float, player_pos: Vector3 = Vector3.ZERO) -> Dictionary:
 	# Regeneração contínua de Stamina com acumulador fracionário (também útil fora de combate).
 	_step_stamina_regen(dt)
 
+	# Causa raiz (fix): recarga manual [R] iniciada em exploração (INACTIVE) também deve progredir em step()
+	# para não congelar eternamente em 0% (ex.: recarregar munição .38 coletada na Delegacia antes do combate).
+	var reload_completed: bool = false
+	var was_reloading: bool = _reloading
+	if _reloading and (_state == CombatTypes.CombatState.ACTIVE or _state == CombatTypes.CombatState.INACTIVE):
+		_reload_elapsed += dt
+		if _reload_elapsed >= _reload_duration:
+			reload_completed = _finish_reload()
+
 	if not is_active():
-		return _ok({"enemy_attacks": [], "reload_completed": false, "snapshot": get_state_snapshot()})
+		var inactive_snap: Dictionary = get_state_snapshot()
+		if was_reloading or reload_completed:
+			combat_updated.emit(inactive_snap)
+		return _ok({"enemy_attacks": [], "reload_completed": reload_completed, "snapshot": inactive_snap})
 
 	if _fire_cooldown_timer > 0.0:
 		_fire_cooldown_timer = maxf(0.0, _fire_cooldown_timer - dt)
@@ -316,13 +343,6 @@ func step(delta: float, player_pos: Vector3 = Vector3.ZERO) -> Dictionary:
 		_dodge_cooldown_timer = maxf(0.0, _dodge_cooldown_timer - dt)
 	if _dodge_iframes_timer > 0.0:
 		_dodge_iframes_timer = maxf(0.0, _dodge_iframes_timer - dt)
-
-	# 1) Progresso da recarga manual [R] sob pressão.
-	var reload_completed: bool = false
-	if _reloading:
-		_reload_elapsed += dt
-		if _reload_elapsed >= _reload_duration:
-			reload_completed = _finish_reload()
 
 	# 2) IA em tempo real de todos os infectados vivos (1vN).
 	var alive_enemies: Array[CombatEnemy] = get_alive_enemies()
@@ -465,6 +485,11 @@ func fire_revolver(aim_result: Dictionary) -> Dictionary:
 
 ## Inicia recarga manual [R] do tambor usando cartuchos ammo_38_cartridge do InventoryManager.
 func start_reload() -> Dictionary:
+	# Causa raiz (fix): impede iniciar recarga em combate já encerrado (VICTORY/DEFEAT) ou segurando outro equipamento.
+	if _state == CombatTypes.CombatState.VICTORY or _state == CombatTypes.CombatState.DEFEAT:
+		return _fail("COMBAT_ENDED")
+	if _active_slot != CombatTypes.WeaponSlot.REVOLVER_38:
+		return _fail("REVOLVER_NOT_EQUIPPED")
 	if _reloading:
 		return _fail("RELOAD_IN_PROGRESS")
 	if _ammo_in_cylinder >= MAX_CYLINDER_AMMO:
@@ -710,7 +735,7 @@ func update_extraction_hold(
 	target_distance: float = 0.0,
 	fixed_roll: int = -1
 ) -> Dictionary:
-	var dt: float = maxf(0.0, delta)
+	var dt: float = maxf(0.0, delta) if is_finite(delta) else 0.0
 	if not holding or not is_active():
 		if _extraction_active:
 			_extraction_active = false
@@ -828,7 +853,7 @@ func update_extraction_hold(
 
 ## Contagem Regressiva PTSD segurando [C] (15 -> 0): acalma foco/Sanidade SEM apagar deduções.
 func update_ptsd_countdown(delta: float, holding: bool) -> Dictionary:
-	var dt: float = maxf(0.0, delta)
+	var dt: float = maxf(0.0, delta) if is_finite(delta) else 0.0
 	if not holding:
 		if _ptsd_active:
 			_ptsd_active = false
@@ -839,6 +864,18 @@ func update_ptsd_countdown(delta: float, holding: bool) -> Dictionary:
 
 	if _player_stats == null:
 		return _fail("NULL_PLAYER_STATS")
+	# Causa raiz (fix): jogador abatido ou em tela de VICTORY/DEFEAT não pode iniciar/concluir contagem PTSD.
+	if (
+		_player_stats.hp <= 0
+		or _state == CombatTypes.CombatState.DEFEAT
+		or _state == CombatTypes.CombatState.VICTORY
+	):
+		if _ptsd_active:
+			_ptsd_active = false
+			_ptsd_elapsed = 0.0
+			_ptsd_current_number = PTSD_START_NUMBER
+			ptsd_countdown_updated.emit(false, PTSD_START_NUMBER, 0.0)
+		return _fail("PTSD_BLOCKED_IN_CURRENT_STATE")
 	if _ptsd_cooldown_timer > 0.0:
 		return _fail("PTSD_ON_COOLDOWN")
 
@@ -944,17 +981,23 @@ func _finish_reload() -> bool:
 	var needed: int = MAX_CYLINDER_AMMO - _ammo_in_cylinder
 	var available: int = get_reserve_ammo()
 	var to_load: int = mini(needed, available)
+	var loaded_count: int = 0
 	if to_load > 0 and _inventory != null:
 		var removed: Dictionary = _inventory.remove_item(AMMO_RESERVE_ITEM_ID, to_load)
 		if bool(removed.get("ok", false)):
 			_ammo_in_cylinder += to_load
+			loaded_count = to_load
+	# Causa raiz (fix): fail-closed se a reserva zerou/falhou durante o tempo de recarga.
+	if loaded_count <= 0:
+		_last_log = "Recarga .38 interrompida (sem cartuchos na reserva)."
+		return false
 	_last_log = "Tambor .38 recarregado (%d/%d | Reserva: %d)." % [
 		_ammo_in_cylinder, MAX_CYLINDER_AMMO, get_reserve_ammo()
 	]
 	action_resolved.emit({
 		"action_id": "reload_38",
 		"reloaded": true,
-		"loaded_count": to_load,
+		"loaded_count": loaded_count,
 		"ammo": _ammo_in_cylinder,
 		"reserve_ammo": get_reserve_ammo(),
 		"log": _last_log,

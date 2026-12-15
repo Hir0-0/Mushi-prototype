@@ -160,3 +160,63 @@ func test_extraction_hold_cancels_on_release_out_of_range_or_damage() -> void:
 			break
 	assert_false(_combat.is_extraction_active(), "Sofrer dano de outro inimigo deve interromper a extração.")
 	assert_eq(_inv.get_item_count("altered_hive_resin"), 0)
+
+
+func test_reload_progresses_outside_combat_blocks_in_ended_states_and_ptsd_blocks_when_defeated() -> void:
+	# 1) Recarga manual [R] fora de combate (INACTIVE) deve avançar e completar em step() (nunca congelar em 0%).
+	_inv.add_item("ammo_38_cartridge", 4)
+	assert_eq(_combat.get_state(), CombatTypes.CombatState.INACTIVE)
+	assert_eq(_combat.get_ammo(), 2)
+	assert_true(bool(_combat.equip_slot(CombatTypes.WeaponSlot.CROWBAR)["ok"]))
+	assert_eq(_combat.start_reload()["error"], "REVOLVER_NOT_EQUIPPED")
+
+	assert_true(bool(_combat.equip_slot(CombatTypes.WeaponSlot.REVOLVER_38)["ok"]))
+	assert_true(bool(_combat.start_reload()["ok"]))
+	assert_true(_combat.is_reloading())
+	var step_out: Dictionary = _combat.step(CombatManager.BASE_RELOAD_DURATION_SEC + 0.2, Vector3.ZERO)
+	assert_true(bool(step_out["data"]["reload_completed"]), "Recarga [R] fora de combate deve concluir em step().")
+	assert_false(_combat.is_reloading())
+	assert_eq(_combat.get_ammo(), 6)
+	assert_eq(_inv.get_item_count("ammo_38_cartridge"), 0)
+
+	# 2) Se a reserva zerar no meio da recarga, _finish_reload deve falhar fail-closed.
+	_combat.set_ammo(1)
+	_inv.add_item("ammo_38_cartridge", 2)
+	assert_true(bool(_combat.start_reload()["ok"]))
+	_inv.remove_item("ammo_38_cartridge", 2)
+	var empty_finish: Dictionary = _combat.step(CombatManager.BASE_RELOAD_DURATION_SEC + 0.2, Vector3.ZERO)
+	assert_false(bool(empty_finish["data"]["reload_completed"]))
+	assert_eq(_combat.get_ammo(), 1)
+
+	# 3) Em DEFEAT (hp == 0), start_reload e PTSD [C] devem ser bloqueados fail-closed; NaN delta é seguro.
+	var enemy: CombatEnemy = CombatEnemy.create_sporling_worker("killer_1")
+	enemy.world_position = Vector3(0.0, 0.0, -1.8)
+	_inv.add_item("ammo_38_cartridge", 3)
+	_combat.start_combat(_stats, [enemy], 2)
+	_combat.step(NAN, Vector3.ZERO)
+	assert_true(is_finite(enemy.world_position.x) and is_finite(enemy.world_position.z))
+
+	_stats.set_hp(1)
+	_stats.set_sanity(40)
+	for _i: int in range(25):
+		_combat.step(0.1, Vector3.ZERO)
+		if _combat.get_state() == CombatTypes.CombatState.DEFEAT:
+			break
+	assert_eq(_combat.get_state(), CombatTypes.CombatState.DEFEAT)
+	assert_eq(_combat.start_reload()["error"], "COMBAT_ENDED")
+	var san_at_defeat: int = _stats.sanity
+	var ptsd_defeat: Dictionary = _combat.update_ptsd_countdown(3.5, true)
+	assert_false(bool(ptsd_defeat["ok"]))
+	assert_eq(str(ptsd_defeat["error"]), "PTSD_BLOCKED_IN_CURRENT_STATE")
+	assert_eq(_stats.sanity, san_at_defeat, "Jogador derrotado não pode restaurar Sanidade via PTSD.")
+
+	# 4) reset_for_save_load limpa cooldown PTSD e foco calmo de outra linha do tempo.
+	_combat.stop_combat()
+	_stats.set_hp(100)
+	_stats.set_sanity(40)
+	assert_true(bool(_combat.update_ptsd_countdown(CombatManager.PTSD_HOLD_DURATION_SEC + 0.1, true)["ok"]))
+	assert_true(_combat.is_calm_focus_active())
+	assert_eq(_combat.update_ptsd_countdown(0.1, true)["error"], "PTSD_ON_COOLDOWN")
+	_combat.reset_for_save_load()
+	assert_false(_combat.is_calm_focus_active())
+	assert_true(bool(_combat.update_ptsd_countdown(0.2, true)["ok"]))
