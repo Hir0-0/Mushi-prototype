@@ -18,10 +18,16 @@ signal world_state_changed(snapshot: Dictionary)
 signal district_changed(previous_district_id: String, new_district_id: String)
 signal district_state_changed(district_id: String, previous_state: int, new_state: int)
 signal am_bulletin_broadcast(district_id: String, narrative_key: String)
+signal community_trust_changed(faction_id: String, new_value: int)
 
 const REST_HP_RECOVERY: int = 30
 const REST_SANITY_RECOVERY_STABLE: int = 15
 const REST_SANITY_RECOVERY_COLLAPSE: int = 10
+
+const COMMUNITY_TRUST_KEYS: Array[String] = ["bar_motel", "clara", "precinct", "general_store"]
+const DEFAULT_COMMUNITY_TRUST: int = 50
+const MIN_COMMUNITY_TRUST: int = 0
+const MAX_COMMUNITY_TRUST: int = 100
 
 var _clock: WorldClock = null
 var _act_number: int = 1
@@ -31,16 +37,19 @@ var _warning_started_night: Dictionary = {} # district_id -> night_cycles_elapse
 var _district_seeds: Dictionary = {} # district_id -> int (seed atual estável para zona procedural)
 var _district_seed_wave: Dictionary = {} # district_id -> int (último ciclo noturno que girou a seed)
 var _latest_am_bulletin_key: String = "dlg_radio_night1_intro"
+var _community_trust: Dictionary = {} # faction_id -> int (0..100)
 
 
 func _init(
 	initial_day: int = 1,
 	initial_block: int = WorldTypes.TimeBlock.DUSK,
-	initial_act: int = 1
+	initial_act: int = 1,
+	initial_minutes_in_day: int = -1
 ) -> void:
-	_clock = WorldClock.new(initial_day, initial_block, 0)
+	_clock = WorldClock.new(initial_day, initial_block, 0, initial_minutes_in_day)
 	_act_number = clampi(initial_act, 1, 3)
 	_reset_districts_to_defaults()
+	_reset_community_trust_to_defaults()
 
 
 func get_clock() -> WorldClock:
@@ -142,6 +151,77 @@ func on_synthesis_session_completed() -> Dictionary:
 		"clock": clock_res["data"],
 		"snapshot": snap,
 	})
+
+
+## Tick determinístico do Relógio Híbrido (pausado durante diálogos, Caderno, Pausa, cadeado, minigames e combate).
+func step_realtime(delta: float, paused: bool = false) -> Dictionary:
+	if not is_finite(delta) or delta < 0.0:
+		return _fail("INVALID_REALTIME_DELTA")
+
+	var tick_res: Dictionary = _clock.step_realtime(delta, paused)
+	if not bool(tick_res.get("ok", false)):
+		return tick_res
+
+	var tick_data: Dictionary = tick_res["data"] as Dictionary
+	var completed_nights: int = int(tick_data.get("night_cycles_completed", 0))
+	var promoted: Array[String] = _process_night_waves(completed_nights)
+	if int(tick_data.get("minutes_advanced", 0)) > 0 or not promoted.is_empty():
+		world_state_changed.emit(get_snapshot())
+
+	return _ok({
+		"minutes_advanced": int(tick_data.get("minutes_advanced", 0)),
+		"paused": bool(tick_data.get("paused", false)),
+		"block_changed": bool(tick_data.get("block_changed", false)),
+		"period_changed": bool(tick_data.get("period_changed", false)),
+		"day_rolled_over": bool(tick_data.get("day_rolled_over", false)),
+		"promoted_to_corrupted": promoted,
+		"clock": tick_data,
+		"snapshot": get_snapshot(),
+	})
+
+
+## Conclusão de um minigame comunitário (+1 bloco tático no relógio híbrido).
+func on_minigame_completed(minigame_id: String = "community_minigame") -> Dictionary:
+	var label: String = minigame_id if not minigame_id.is_empty() else "community_minigame"
+	var clock_res: Dictionary = _advance_time_and_process_waves(1, "minigame:" + label)
+	var snap: Dictionary = get_snapshot()
+	world_state_changed.emit(snap)
+	return _ok({
+		"minigame_id": label,
+		"blocks_advanced": 1,
+		"clock": clock_res["data"],
+		"snapshot": snap,
+	})
+
+
+## Retorna a Confiança Comunitária (0..100) de uma facção/núcleo de Ashpine.
+func get_community_trust(faction_id: String) -> int:
+	if _community_trust.has(faction_id):
+		return int(_community_trust[faction_id])
+	return DEFAULT_COMMUNITY_TRUST
+
+
+## Ajusta a Confiança Comunitária de uma facção válida (clamp 0..100), fail-closed para ID desconhecido.
+func adjust_community_trust(faction_id: String, delta: int) -> Dictionary:
+	if not COMMUNITY_TRUST_KEYS.has(faction_id):
+		return _fail("UNKNOWN_COMMUNITY_FACTION:" + faction_id)
+	var before: int = get_community_trust(faction_id)
+	var after: int = clampi(before + delta, MIN_COMMUNITY_TRUST, MAX_COMMUNITY_TRUST)
+	_community_trust[faction_id] = after
+	if after != before:
+		community_trust_changed.emit(faction_id, after)
+		world_state_changed.emit(get_snapshot())
+	return _ok({
+		"faction_id": faction_id,
+		"before": before,
+		"after": after,
+		"delta": after - before,
+	})
+
+
+## Retorna cópia imutável do mapa completo de Confiança Comunitária para UI e testes.
+func get_all_community_trust() -> Dictionary:
+	return _community_trust.duplicate(true)
 
 
 ## Exploração de uma ala procedural do Ciclo 4 (+1 bloco).
@@ -340,6 +420,7 @@ func get_snapshot() -> Dictionary:
 		"visual_profile": get_active_visual_profile(),
 		"latest_am_bulletin_key": _latest_am_bulletin_key,
 		"districts": districts_list,
+		"community_trust": _community_trust.duplicate(true),
 	}
 
 
@@ -348,6 +429,7 @@ func export_state() -> Dictionary:
 	return {
 		"day_number": _clock.get_day_number(),
 		"time_block": _clock.get_block(),
+		"minutes_in_day": _clock.get_minutes_in_day(),
 		"night_cycles_elapsed": _clock.get_night_cycles_elapsed(),
 		"act_number": _act_number,
 		"active_district_id": _active_district_id,
@@ -356,6 +438,7 @@ func export_state() -> Dictionary:
 		"district_seeds": _district_seeds.duplicate(true),
 		"district_seed_wave": _district_seed_wave.duplicate(true),
 		"latest_am_bulletin_key": _latest_am_bulletin_key,
+		"community_trust": _community_trust.duplicate(true),
 	}
 
 
@@ -369,6 +452,7 @@ func import_state(data: Dictionary) -> Dictionary:
 	var clock_res: Dictionary = _clock.apply_dict({
 		"day_number": int(clean["day_number"]),
 		"time_block": int(clean["time_block"]),
+		"minutes_in_day": int(clean["minutes_in_day"]),
 		"night_cycles_elapsed": int(clean["night_cycles_elapsed"]),
 	})
 	if not bool(clock_res.get("ok", false)):
@@ -381,10 +465,17 @@ func import_state(data: Dictionary) -> Dictionary:
 	_district_seeds = (clean["district_seeds"] as Dictionary).duplicate(true)
 	_district_seed_wave = (clean["district_seed_wave"] as Dictionary).duplicate(true)
 	_latest_am_bulletin_key = str(clean["latest_am_bulletin_key"])
+	_community_trust = (clean["community_trust"] as Dictionary).duplicate(true)
 
 	var snap: Dictionary = get_snapshot()
 	world_state_changed.emit(snap)
 	return _ok(snap)
+
+
+func _reset_community_trust_to_defaults() -> void:
+	_community_trust.clear()
+	for faction_id: String in COMMUNITY_TRUST_KEYS:
+		_community_trust[faction_id] = DEFAULT_COMMUNITY_TRUST
 
 
 func _reset_districts_to_defaults() -> void:

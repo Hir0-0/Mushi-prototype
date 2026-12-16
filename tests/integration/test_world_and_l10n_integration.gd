@@ -25,17 +25,19 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_boot_dusk_2x2_atmosphere_reuses_single_world_environment_and_hud_banner() -> void:
-	assert_eq(_main.world_state_manager.get_clock().get_block(), WorldTypes.TimeBlock.DUSK)
+func test_boot_afternoon_1745_2x2_atmosphere_reuses_single_world_environment_and_hud_banner() -> void:
+	assert_eq(_main.world_state_manager.get_clock().get_block(), WorldTypes.TimeBlock.AFTERNOON)
+	assert_eq(_main.world_state_manager.get_clock().get_formatted_time(), "17:45")
 	assert_eq(_main.world_state_manager.get_active_district_id(), "district_1")
 
 	var room_node: Node = _main.scene_router.get_current_scene_node()
 	assert_not_null(room_node)
 	assert_eq(WorldAtmosphereApplier.count_world_environments(room_node), 1)
-	assert_eq(str(room_node.get_meta("visual_quadrant", "")), "night_normal")
-	assert_almost_eq(float(room_node.get_meta("fog_depth_end", 0.0)), 10.0, 0.01)
+	assert_eq(str(room_node.get_meta("visual_quadrant", "")), "day_normal")
+	assert_almost_eq(float(room_node.get_meta("fog_depth_end", 0.0)), 18.0, 0.01)
 
 	assert_true(bool(_main.world_state_manager.travel_to_district("district_6")["ok"]))
+	assert_eq(_main.world_state_manager.get_clock().get_block(), WorldTypes.TimeBlock.DUSK)
 	assert_eq(WorldAtmosphereApplier.count_world_environments(room_node), 1)
 	assert_eq(str(room_node.get_meta("visual_quadrant", "")), "night_corrupted")
 	assert_almost_eq(float(room_node.get_meta("fog_depth_end", 0.0)), 6.0, 0.01)
@@ -99,7 +101,7 @@ func test_transactional_v4_quick_save_and_quick_load_fail_closed() -> void:
 	assert_eq(_main.localization_manager.get_locale(), "fr")
 	assert_eq(_main.world_state_manager.get_active_district_id(), "district_2")
 	assert_eq(_main.world_state_manager.get_district_state("district_2"), WorldTypes.DistrictState.WARNING)
-	assert_eq(_main.world_state_manager.get_clock().get_block(), WorldTypes.TimeBlock.LATE_NIGHT)
+	assert_eq(_main.world_state_manager.get_clock().get_block(), WorldTypes.TimeBlock.DUSK)
 
 	var bad_path: String = _main.save_manager.get_slot_path(MainScene.QUICK_SAVE_SLOT)
 	var file: FileAccess = FileAccess.open(bad_path, FileAccess.WRITE)

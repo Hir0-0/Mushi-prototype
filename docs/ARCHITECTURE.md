@@ -256,6 +256,20 @@ flowchart TD
   - `RetroPostProcessOverlay`: shader `canvas_item` leve (Bayer 4×4 + granulação + vinheta Sanidade + *gore* `#6B1D24` + alívio *yohaku*) 100% compatível com `gl_compatibility` e `--headless --rendering-driver dummy`.
 - **Save `schema_version = 4` mantido sem bump** (tolerando chaves legadas `ap`/`max_ap` em JSONs `v1–v4`).
 
+### Canon Master v4 — Patch 3 (Tempo Híbrido, Motel Hub, Delegacia 3 Rotas, Entrada das Minas & Minigames Comunitários — Issue `#13`)
+
+- **Tempo Híbrido (`systems/world/`):**
+  - `WorldClock`: minutos do dia (`0..1439`, âncoras `MORNING 06:00`, `AFTERNOON 12:00`, `DUSK 18:00`, `LATE_NIGHT 23:00`), `step_realtime(delta, paused)` determinístico (`0.25 min` de jogo por segundo real, fail-closed `INVALID_REALTIME_DELTA` para `delta` não finito/negativo), `get_formatted_time()` (`HH:MM`), `block_to_start_minutes()`/`minutes_to_block()` estáticos; saltos por ação/transição (`advance_blocks`) sincronizam os minutos.
+  - `WorldStateManager`: `step_realtime()` (pausado em diálogos, Caderno, Pausa, cadeado, Minigames e combate pela `MainScene`), `on_minigame_completed(id)` (+1 bloco), **Confiança Comunitária** (`bar_motel`, `clara`, `precinct`, `general_store`; padrão `50`, clamp `0..100`, sinal `community_trust_changed`, fail-closed em chave desconhecida).
+  - Nova campanha inicia em `AFTERNOON` · `17:45` (Cena 1 no Sedã); migração de saves legados `v1–v3` preserva `MORNING`.
+- **Minigames comunitários (`RefCounted` puro + overlays `FOCUS_NONE`):**
+  - `CharcoalFilterMinigame` (Motel, Quarto 4): ordem `Malha → Carvão → Tecido` + 2 grampos, `step(delta)` com `is_finite()`; recompensa `golden_bough_filter` (badge HUD `Filtro "Ramo de Ouro": ATIVO`), `+20 bar_motel`, vira para `DUSK 18:00`.
+  - `GallonTriageMinigame` (Bar, com Clara): triagem sob lanterna, aprovação `≥ 4/5`; recompensa `coop_keys` + `clue_dream_buzz`, `+20 clara`.
+  - Ambos integrados em `_is_any_modal_open`, `_can_capture_cursor`, bloqueio de inputs de combate/esquiva, pausa do relógio, `_close_all_modals`, `ESC` e reset de quick-load (`F6`/`F9`).
+- **Salas (`levels/demo_rooms/`):** `motel_hub_builder.gd` (Recepção + Quarto 4) e `precinct_builder.gd` (Delegacia com Rota A furtiva `shadow_step`, Rota B social `badge_voice`, Rota C força `crowbar` `-5 precinct` + Sala de Evidências com `+4 ammo_38_cartridge` e `clue_precinct_truck_permits`, **zero soft-lock**); `main_street_builder.gd` conecta Sedã/Motel/Delegacia; `hillside_trail_builder.gd` evolui para **Entrada das Minas Abandonadas** (vagonetas, trilhos, arco do túnel, Casulo pulsando → encerramento da demo).
+- **`InteractiveDoor3D.required_deduction_id`:** `door_trail_east` exige estritamente `deduction_mines_origin` via `InvestigationJournal` (`rural_map` mantido no `LootTable` apenas para retrocompatibilidade).
+- **Save `schema_version = 4` mantido:** campos opcionais `minutes_in_day` (`0..1439`) e `community_trust` validados fail-closed em `SaveSchemaMigrator`, com padrões quando ausentes.
+
 ---
 
 ## 5. Convenções de Código

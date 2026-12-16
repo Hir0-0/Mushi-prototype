@@ -37,6 +37,7 @@ var target_spawn_position: Vector3 = Vector3(0.0, 0.1, 2.0)
 var target_spawn_yaw: float = 0.0
 var target_district_id: String = ""
 var required_key_id: String = ""
+var required_deduction_id: String = ""
 var unlock_flag_id: String = ""
 var door_style: String = "wood" # "wood" ou "metal"
 var has_sconce: bool = false
@@ -69,6 +70,7 @@ func configure(config: Dictionary) -> void:
 	target_spawn_yaw = float(config.get("target_spawn_yaw", 0.0))
 	target_district_id = str(config.get("target_district_id", ""))
 	required_key_id = str(config.get("required_key_id", ""))
+	required_deduction_id = str(config.get("required_deduction_id", ""))
 	unlock_flag_id = str(config.get("unlock_flag_id", ""))
 	door_style = str(config.get("door_style", "wood"))
 	has_sconce = bool(config.get("has_sconce", false))
@@ -224,7 +226,8 @@ func get_leaf_mesh() -> MeshInstance3D:
 func evaluate_interaction(
 	inventory: InventoryManager,
 	player_stats: PlayerStats,
-	is_day_period: bool = false
+	is_day_period: bool = false,
+	journal: InvestigationJournal = null
 ) -> Dictionary:
 	if not _interaction_enabled:
 		return {
@@ -293,7 +296,17 @@ func evaluate_interaction(
 				"unlocked_now": false,
 			}
 		DoorState.LOCKED_KEY:
-			if not required_key_id.is_empty() and inventory != null and inventory.has_item(required_key_id, 1):
+			var unlocked_by_deduction: bool = (
+				not required_deduction_id.is_empty()
+				and journal != null
+				and journal.has_deduction(required_deduction_id)
+			)
+			var unlocked_by_key: bool = (
+				not required_key_id.is_empty()
+				and inventory != null
+				and inventory.has_item(required_key_id, 1)
+			)
+			if unlocked_by_deduction or unlocked_by_key:
 				set_door_state(unlocked_state)
 				return {
 					"ok": true,

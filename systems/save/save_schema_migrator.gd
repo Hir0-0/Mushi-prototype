@@ -356,12 +356,42 @@ static func validate_world_state_dict(raw: Variant) -> Dictionary:
 			return _fail("INVALID_WORLD_STATE_PAYLOAD")
 		am_key = src["latest_am_bulletin_key"] as String
 
+	# Campos opcionais do Canon v4 Patch 3 (100% retrocompatível com saves v1–v4 anteriores).
+	var minutes_val: int = WorldClock.block_to_start_minutes(block_val)
+	if src.has("minutes_in_day"):
+		if (
+			not is_integer_number(src["minutes_in_day"])
+			or int(src["minutes_in_day"]) < 0
+			or int(src["minutes_in_day"]) >= WorldClock.MINUTES_PER_DAY
+		):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		minutes_val = int(src["minutes_in_day"])
+
+	var clean_trust: Dictionary = {}
+	for t_key: String in WorldStateManager.COMMUNITY_TRUST_KEYS:
+		clean_trust[t_key] = WorldStateManager.DEFAULT_COMMUNITY_TRUST
+	if src.has("community_trust"):
+		if not (src["community_trust"] is Dictionary):
+			return _fail("INVALID_WORLD_STATE_PAYLOAD")
+		var ct_src: Dictionary = src["community_trust"] as Dictionary
+		for ctk: Variant in ct_src.keys():
+			if not (ctk is String) or not WorldStateManager.COMMUNITY_TRUST_KEYS.has(ctk as String):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			if (
+				not is_integer_number(ct_src[ctk])
+				or int(ct_src[ctk]) < WorldStateManager.MIN_COMMUNITY_TRUST
+				or int(ct_src[ctk]) > WorldStateManager.MAX_COMMUNITY_TRUST
+			):
+				return _fail("INVALID_WORLD_STATE_PAYLOAD")
+			clean_trust[ctk as String] = int(ct_src[ctk])
+
 	return {
 		"ok": true,
 		"error": "",
 		"data": {
 			"day_number": int(src["day_number"]),
 			"time_block": block_val,
+			"minutes_in_day": minutes_val,
 			"night_cycles_elapsed": night_cycles,
 			"act_number": act_val,
 			"active_district_id": src["active_district_id"] as String,
@@ -370,6 +400,7 @@ static func validate_world_state_dict(raw: Variant) -> Dictionary:
 			"district_seeds": clean_seeds,
 			"district_seed_wave": clean_waves,
 			"latest_am_bulletin_key": am_key,
+			"community_trust": clean_trust,
 		},
 	}
 

@@ -76,11 +76,11 @@ func test_main_street_official_four_facades_and_district_portals() -> void:
 	assert_not_null(street.find_child("Facade_MedicalPost", true, false))
 	assert_null(street.find_child("Facade_PoliceStation", true, false))
 
-	# Confirmação 1 + Ajuste 1: door_trail_east exige rural_map e aponta para district_4.
+	# Confirmação 1 (Patch 3) + Ajuste 1: door_trail_east exige dedução manual de 3 pistas deduction_mines_origin e aponta para district_4.
 	var trail_door: InteractiveDoor3D = street.find_child("Door_door_trail_east", true, false) as InteractiveDoor3D
 	assert_not_null(trail_door)
 	assert_eq(trail_door.door_state, InteractiveDoor3D.DoorState.LOCKED_KEY)
-	assert_eq(trail_door.required_key_id, "rural_map")
+	assert_eq(trail_door.required_deduction_id, "deduction_mines_origin")
 	assert_eq(trail_door.target_district_id, "district_4")
 
 

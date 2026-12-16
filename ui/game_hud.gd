@@ -495,14 +495,16 @@ func update_stats_from_dict(snapshot: Dictionary) -> void:
 			_sanity_state_label.modulate = Color("#E6DEC8")
 
 
-## Atualiza a faixa topo-esquerdo de Relógio, Local, Estado de Distrito e Filtro/Hiperoxigenação.
+## Atualiza a faixa topo-esquerdo de Relógio Híbrido (HH:MM), Local, Estado de Distrito e Filtro/Hiperoxigenação.
 func update_world_banner(
 	day_number: int,
 	block_label: String,
 	location_name: String,
 	district_state: int,
 	paused: bool = false,
-	has_filter: bool = false
+	has_filter: bool = false,
+	formatted_time: String = "",
+	is_hyperoxygenated: bool = false
 ) -> void:
 	ensure_ui_built()
 	var state_tag: String = "NORMAL"
@@ -514,16 +516,21 @@ func update_world_banner(
 		state_tag = "CORROMPIDA"
 		tag_color = Color("#9ED9B6")
 
+	var time_part: String = (
+		"%s (%s)" % [formatted_time, block_label]
+		if not formatted_time.is_empty()
+		else block_label
+	)
 	_clock_banner_label.text = "[DIA %d · %s · %s]  %s" % [
-		day_number, block_label, state_tag, location_name
+		day_number, time_part, state_tag, location_name
 	]
 	_clock_banner_label.modulate = tag_color
 	_clock_pause_label.visible = paused
 
-	if district_state == WorldTypes.DistrictState.CORRUPTED or has_filter:
+	if district_state == WorldTypes.DistrictState.CORRUPTED or is_hyperoxygenated or has_filter:
 		_filter_badge_label.visible = true
 		_filter_badge_label.text = (
-			"Filtro Respiratório: ATIVO"
+			"Filtro \"Ramo de Ouro\": ATIVO"
 			if has_filter
 			else "ALERTA: Ar Hiperoxigenado (Sem Filtro)"
 		)

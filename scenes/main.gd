@@ -14,17 +14,22 @@ const DEFAULT_SPAWN_POSITION: Vector3 = Vector3(0.0, 0.1, 3.0)
 const SCENE_TEST_ROOM: String = "test_room"
 const SCENE_SECONDARY_ROOM: String = "secondary_room"
 const SCENE_ASHPINE_MAIN_STREET: String = "ashpine_main_street"
+const SCENE_MOTEL_HUB: String = "motel_hub"
 const SCENE_RUSTY_LANTERN_BAR: String = "rusty_lantern_bar"
+const SCENE_ASHPINE_PRECINCT: String = "ashpine_precinct"
 const SCENE_COOP_ARCHIVE_SHED: String = "coop_archive_shed"
 const SCENE_HILLSIDE_TRAIL: String = "hillside_trail"
 const DEMO_SCENE_IDS: Array[String] = [
 	SCENE_ASHPINE_MAIN_STREET,
+	SCENE_MOTEL_HUB,
 	SCENE_RUSTY_LANTERN_BAR,
+	SCENE_ASHPINE_PRECINCT,
 	SCENE_COOP_ARCHIVE_SHED,
 	SCENE_HILLSIDE_TRAIL,
 ]
 const QUICK_SAVE_SLOT: int = 1
 const DEFAULT_DUNGEON_SEED: int = 4201
+const ACT1_INITIAL_MINUTES_IN_DAY: int = 1065 # 17:45 (AFTERNOON) — Cena 1 no Sedã
 
 @onready var _viewport: Viewport = get_viewport()
 
@@ -59,6 +64,10 @@ var transition_fade: TransitionFadeOverlay = null
 var padlock_overlay: PadlockPuzzleOverlay = null
 var demo_ending_overlay: DemoEndingOverlay = null
 var coop_padlock: CoopPadlockPuzzle = null
+var charcoal_filter_minigame: CharcoalFilterMinigame = null
+var charcoal_filter_overlay: CharcoalFilterMinigameOverlay = null
+var gallon_triage_minigame: GallonTriageMinigame = null
+var gallon_triage_overlay: GallonTriageMinigameOverlay = null
 
 var active_dungeon: Dictionary = {}
 var _dungeon_seed: int = 0
@@ -66,11 +75,6 @@ var _dungeon_step_counter: int = 0
 var _visited_proc_rooms: Array[String] = []
 var _looted_proc_rooms: Array[String] = []
 var _cleared_proc_rooms: Array[String] = []
-var _community_trust: Dictionary = {
-	"bar_motel": 50,
-	"precinct": 35,
-	"general_store": 50,
-}
 
 var _enemy_targets: Dictionary = {}
 var _investigable_nodes: Dictionary = {}
@@ -79,6 +83,7 @@ var _last_interaction_result: Dictionary = {}
 var _last_hud_sanity: int = -1
 var _last_hud_max_sanity: int = -1
 var _is_trail_worker_encounter: bool = false
+var _pending_demo_ending_after_dialogue: bool = false
 
 
 func _ready() -> void:
@@ -117,6 +122,15 @@ func _physics_process(delta: float) -> void:
 	# Ressalva 1: pausa estrita do combate tempo real e holds enquanto PauseMenuOverlay (ESC) está aberto.
 	var paused_by_menu: bool = pause_menu != null and pause_menu.is_pause_open()
 	var modal_open: bool = _is_any_modal_open()
+
+	# Tempo Híbrido (Canon v4 Patch 3): avança minutos apenas em exploração livre (pausado em modais/diálogo/combate).
+	if world_state_manager != null:
+		var clock_paused: bool = (
+			modal_open
+			or _is_combat_ui_open()
+			or (dialogue_engine != null and dialogue_engine.is_active())
+		)
+		world_state_manager.step_realtime(delta, clock_paused)
 
 	if not paused_by_menu and combat_manager != null:
 		# Contagem PTSD [C] 15->0 funciona tanto em exploração quanto em combate ACTIVE (nunca em VICTORY/DEFEAT/modal).
@@ -200,9 +214,17 @@ func _compose_scene_tree() -> void:
 	SampleCaseData.populate_journal_catalog(investigation_journal)
 	Act1DemoData.populate_journal_catalog(investigation_journal)
 	coop_padlock = CoopPadlockPuzzle.new()
+	charcoal_filter_minigame = CharcoalFilterMinigame.new()
+	gallon_triage_minigame = GallonTriageMinigame.new()
 
 	localization_manager = LocalizationManager.new(true)
-	world_state_manager = WorldStateManager.new(1, WorldTypes.TimeBlock.DUSK, 1)
+	# Confirmação 2 (Patch 3): nova campanha abre em AFTERNOON (DIA 1 · 17:45 · NORMAL) para Cena 1 no Sedã.
+	world_state_manager = WorldStateManager.new(
+		1,
+		WorldTypes.TimeBlock.AFTERNOON,
+		1,
+		ACT1_INITIAL_MINUTES_IN_DAY
+	)
 
 	inventory_manager = InventoryManager.new()
 	LootTable.populate_default_catalog(inventory_manager)
@@ -249,7 +271,9 @@ func _compose_scene_tree() -> void:
 	scene_router.name = "SceneRouter"
 	scene_router.configure(world_container)
 	scene_router.register_scene(SCENE_ASHPINE_MAIN_STREET, Callable(MainStreetBuilder, "build_room"))
+	scene_router.register_scene(SCENE_MOTEL_HUB, Callable(MotelHubBuilder, "build_room"))
 	scene_router.register_scene(SCENE_RUSTY_LANTERN_BAR, Callable(BarLocalBuilder, "build_room"))
+	scene_router.register_scene(SCENE_ASHPINE_PRECINCT, Callable(PrecinctBuilder, "build_room"))
 	scene_router.register_scene(SCENE_COOP_ARCHIVE_SHED, Callable(CoopShedBuilder, "build_room"))
 	scene_router.register_scene(SCENE_HILLSIDE_TRAIL, Callable(HillsideTrailBuilder, "build_room"))
 	scene_router.register_scene(SCENE_TEST_ROOM, Callable(TestRoomBuilder, "build_test_room"))
@@ -282,6 +306,12 @@ func _compose_scene_tree() -> void:
 
 	padlock_overlay = PadlockPuzzleOverlay.new()
 	add_child(padlock_overlay)
+
+	charcoal_filter_overlay = CharcoalFilterMinigameOverlay.new()
+	add_child(charcoal_filter_overlay)
+
+	gallon_triage_overlay = GallonTriageMinigameOverlay.new()
+	add_child(gallon_triage_overlay)
 
 	demo_ending_overlay = DemoEndingOverlay.new()
 	add_child(demo_ending_overlay)
@@ -329,6 +359,10 @@ func _connect_signals() -> void:
 
 	padlock_overlay.unlock_requested.connect(_on_padlock_unlock_requested)
 	padlock_overlay.close_requested.connect(_on_padlock_close_requested)
+	charcoal_filter_overlay.minigame_completed.connect(_on_charcoal_filter_completed)
+	charcoal_filter_overlay.closed.connect(_on_minigame_overlay_closed)
+	gallon_triage_overlay.minigame_completed.connect(_on_gallon_triage_completed)
+	gallon_triage_overlay.closed.connect(_on_minigame_overlay_closed)
 	demo_ending_overlay.continue_exploring_requested.connect(_on_demo_ending_continue_requested)
 
 	combat_manager.combat_started.connect(_on_combat_snapshot_updated)
@@ -379,7 +413,9 @@ func _is_any_modal_open() -> bool:
 	var pause_open: bool = pause_menu != null and pause_menu.is_pause_open()
 	var pad_open: bool = padlock_overlay != null and padlock_overlay.is_modal_open()
 	var end_open: bool = demo_ending_overlay != null and demo_ending_overlay.is_modal_open()
-	return dlg_open or nb_open or pause_open or pad_open or end_open
+	var filter_open: bool = charcoal_filter_overlay != null and charcoal_filter_overlay.is_open()
+	var gallon_open: bool = gallon_triage_overlay != null and gallon_triage_overlay.is_open()
+	return dlg_open or nb_open or pause_open or pad_open or end_open or filter_open or gallon_open
 
 
 func _can_capture_cursor() -> bool:
@@ -408,12 +444,22 @@ func _reset_transient_controls_and_fov() -> void:
 		)
 
 
-## ESC: fecha Caderno/Cadeado/Fim se abertos; senão alterna PauseMenuOverlay (pausa estrita em combate).
+## ESC: fecha Caderno/Cadeado/Minigames/Fim se abertos; senão alterna PauseMenuOverlay (pausa estrita em combate).
 func _on_escape_pressed() -> void:
 	if dialogue_engine != null and dialogue_engine.is_active():
 		# Nunca recaptura cursor enquanto diálogo estiver ativo (preserva fix d70522c).
 		if not _is_headless():
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		return
+	if charcoal_filter_overlay != null and charcoal_filter_overlay.is_open():
+		charcoal_filter_overlay.close_minigame()
+		_refresh_world_ui_and_atmosphere()
+		_sync_player_locks_and_cursor()
+		return
+	if gallon_triage_overlay != null and gallon_triage_overlay.is_open():
+		gallon_triage_overlay.close_minigame()
+		_refresh_world_ui_and_atmosphere()
+		_sync_player_locks_and_cursor()
 		return
 	if notebook_ui != null and notebook_ui.is_open():
 		notebook_ui.close_notebook()
@@ -468,10 +514,12 @@ func _is_demo_scene(scene_id: String) -> bool:
 
 
 func _on_switch_room_pressed() -> void:
-	# Ressalva 1: bloqueia Caderno/troca durante combate (ACTIVE/VICTORY/DEFEAT) ou diálogo ativo.
+	# Ressalva 1: bloqueia Caderno/troca durante combate (ACTIVE/VICTORY/DEFEAT), diálogo ou minigame ativo.
 	if _is_combat_ui_open() or (dialogue_engine != null and dialogue_engine.is_active()):
 		return
 	if pause_menu != null and pause_menu.is_pause_open():
+		return
+	if (charcoal_filter_overlay != null and charcoal_filter_overlay.is_open()) or (gallon_triage_overlay != null and gallon_triage_overlay.is_open()):
 		return
 	var current_id: String = scene_router.get_current_scene_id()
 	if _is_demo_scene(current_id):
@@ -982,6 +1030,62 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 			"size": Vector3(0.8, 1.8, 0.6),
 		}, Vector3(-6.2, 0.15, -13.5))
 
+	elif scene_id == SCENE_MOTEL_HUB:
+		_add_investigable({
+			"investigable_id": "npc_martha_motel",
+			"display_name": "Martha Kowalski — Recepção do Motel",
+			"interaction_kind": "dialogue",
+			"dialogue_id": "motel_martha",
+			"billboard_texture_path": DemoRoomAssets.SPR_MARTHA_BAR,
+			"billboard_height": 1.76,
+			"size": Vector3(0.8, 1.75, 0.6),
+		}, Vector3(-4.2, 0.0, -2.5))
+
+		_add_investigable({
+			"investigable_id": "obj_motel_charcoal_filter",
+			"display_name": "Filtro de Carvão do Duto (Minigame 1)",
+			"interaction_kind": "action",
+			"custom_action": "start_charcoal_filter_minigame",
+			"hide_visual_mesh": true,
+			"size": Vector3(1.4, 1.5, 0.9),
+		}, Vector3(-5.8, 0.0, 1.6))
+
+		_add_investigable({
+			"investigable_id": "obj_motel_room4_bed",
+			"display_name": "Cama do Quarto 4 — Descansar",
+			"interaction_kind": "action",
+			"custom_action": "motel_rest",
+			"hide_visual_mesh": true,
+			"size": Vector3(2.2, 0.9, 1.5),
+		}, Vector3(5.1, 0.0, -3.2))
+
+		_add_investigable({
+			"investigable_id": "obj_motel_room4_board",
+			"display_name": "Quadro de Dedução (Quarto 4)",
+			"interaction_kind": "action",
+			"custom_action": "open_deduction_board",
+			"hide_visual_mesh": true,
+			"size": Vector3(0.5, 1.4, 2.0),
+		}, Vector3(6.6, 0.9, -0.2))
+
+		_add_investigable({
+			"investigable_id": "obj_motel_room4_workbench",
+			"display_name": "Bancada de Síntese — Quarto 4 (+1 Bloco)",
+			"interaction_kind": "action",
+			"custom_action": "bar_workbench",
+			"hide_visual_mesh": true,
+			"size": Vector3(2.0, 1.0, 0.9),
+		}, Vector3(5.2, 0.0, 2.8))
+
+		_add_investigable({
+			"investigable_id": "obj_motel_room4_coffee",
+			"display_name": "Cafeteira (2,5 Colheres de Açúcar)",
+			"interaction_kind": "action",
+			"custom_action": "motel_coffee",
+			"color": Color("#3D2B20"),
+			"size": Vector3(0.45, 0.45, 0.45),
+		}, Vector3(2.5, 0.92, -4.1))
+
 	elif scene_id == SCENE_RUSTY_LANTERN_BAR:
 		_add_investigable({
 			"investigable_id": "npc_martha_bar",
@@ -1032,6 +1136,15 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 		}, Vector3(0.9, 1.05, -1.6))
 
 		_add_investigable({
+			"investigable_id": "obj_bar_gallon_triage",
+			"display_name": "Galões de Água — Triagem com Clara (Minigame 2)",
+			"interaction_kind": "action",
+			"custom_action": "start_gallon_triage_minigame",
+			"color": Color("#4A6E62"),
+			"size": Vector3(0.9, 0.7, 0.9),
+		}, Vector3(1.6, 0.0, -2.0))
+
+		_add_investigable({
 			"investigable_id": "obj_bar_workbench",
 			"display_name": "Bancada de Síntese 1 (+1 Bloco)",
 			"interaction_kind": "action",
@@ -1048,6 +1161,44 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 			"hide_visual_mesh": true,
 			"size": Vector3(1.3, 0.9, 2.1),
 		}, Vector3(4.8, 0.0, -1.8))
+
+	elif scene_id == SCENE_ASHPINE_PRECINCT:
+		_add_investigable({
+			"investigable_id": "obj_precinct_stealth_window",
+			"display_name": "Janela Lateral — Rota A Furtiva (Passo Sombrio)",
+			"interaction_kind": "action",
+			"custom_action": "precinct_route_stealth",
+			"hide_visual_mesh": true,
+			"size": Vector3(0.9, 1.5, 1.9),
+		}, Vector3(-7.3, 0.5, -0.2))
+
+		_add_investigable({
+			"investigable_id": "obj_precinct_reception_desk",
+			"display_name": "Balcão da Recepção — Rota B Social (Voz do Distintivo)",
+			"interaction_kind": "action",
+			"custom_action": "precinct_route_social",
+			"billboard_texture_path": DemoRoomAssets.SPR_SHERIFF_GRAVES,
+			"billboard_height": 1.84,
+			"size": Vector3(1.0, 1.8, 0.9),
+		}, Vector3(0.0, 0.0, 0.4))
+
+		_add_investigable({
+			"investigable_id": "obj_precinct_back_door",
+			"display_name": "Porta dos Fundos — Rota C Força (Barra de Ferro)",
+			"interaction_kind": "action",
+			"custom_action": "precinct_route_force",
+			"hide_visual_mesh": true,
+			"size": Vector3(0.8, 2.2, 1.6),
+		}, Vector3(7.4, 0.0, -0.2))
+
+		_add_investigable({
+			"investigable_id": "obj_precinct_evidence_locker",
+			"display_name": "Gaveta de Apreensões — Sala de Evidências",
+			"interaction_kind": "action",
+			"custom_action": "inspect_precinct_evidence",
+			"hide_visual_mesh": true,
+			"size": Vector3(2.9, 1.6, 1.1),
+		}, Vector3(0.0, 0.0, -5.0))
 
 	elif scene_id == SCENE_COOP_ARCHIVE_SHED:
 		_add_investigable({
@@ -1141,6 +1292,16 @@ func _spawn_investigables_for_scene(scene_id: String) -> void:
 				"billboard_height": 1.95,
 				"size": Vector3(1.0, 1.9, 0.8),
 			}, Vector3(HillsideTrailBuilder.sample_center_x_at_z(w_z), HillsideTrailBuilder.sample_elevation_at_z(w_z), w_z))
+
+		var top_x: float = HillsideTrailBuilder.sample_center_x_at_z(HillsideTrailBuilder.TRAIL_END_Z)
+		_add_investigable({
+			"investigable_id": "obj_mine_cocoon",
+			"display_name": "Casulo Bioluminescente — Entrada das Minas",
+			"interaction_kind": "action",
+			"custom_action": "inspect_mine_cocoon",
+			"hide_visual_mesh": true,
+			"size": Vector3(1.8, 2.1, 1.8),
+		}, Vector3(top_x + 1.4, HillsideTrailBuilder.TOTAL_ELEVATION_GAIN, -24.8))
 
 	elif scene_id == SCENE_TEST_ROOM:
 		_add_investigable({
@@ -1253,7 +1414,7 @@ func interact_with_door(door: InteractiveDoor3D) -> Dictionary:
 		return {"ok": false, "error": "TRANSITION_IN_PROGRESS"}
 
 	var is_day: bool = world_state_manager.get_clock().get_period() == WorldTypes.DayPeriod.DAY
-	var eval: Dictionary = door.evaluate_interaction(inventory_manager, player_stats, is_day)
+	var eval: Dictionary = door.evaluate_interaction(inventory_manager, player_stats, is_day, investigation_journal)
 	var sfx_id: String = str(eval.get("sfx_id", ""))
 	if audio_hooks != null and not sfx_id.is_empty():
 		audio_hooks.play_sfx(sfx_id)
@@ -1473,6 +1634,8 @@ func _on_interact_pressed() -> void:
 
 func _start_dialogue_for_investigable(target: InvestigableObject3D) -> void:
 	match target.dialogue_id:
+		"motel_martha":
+			dialogue_engine.start_dialogue(Act1DemoData.build_motel_checkin_dialogue())
 		"bar_martha":
 			if inventory_manager.has_item("missing_persons_files", 1):
 				dialogue_engine.start_dialogue(Act1DemoData.build_bar_post_coop_dialogue())
@@ -1488,9 +1651,68 @@ func _start_dialogue_for_investigable(target: InvestigableObject3D) -> void:
 			var is_day: bool = world_state_manager.get_clock().get_period() == WorldTypes.DayPeriod.DAY
 			dialogue_engine.start_dialogue(Act1DemoData.build_sam_delgado_dialogue(is_day))
 		"john_sedan":
-			dialogue_engine.start_dialogue(Act1DemoData.build_john_sedan_dialogue(inventory_manager.has_item("revolver_38", 1)))
+			if not bool(dialogue_engine.get_flag("car_opening_completed", false)):
+				dialogue_engine.set_flag("car_opening_completed", true)
+				dialogue_engine.start_dialogue(Act1DemoData.build_car_opening_dialogue())
+			else:
+				dialogue_engine.start_dialogue(Act1DemoData.build_john_sedan_dialogue(inventory_manager.has_item("revolver_38", 1)))
 		_:
 			dialogue_engine.start_dialogue(SampleCaseData.build_survivor_dialogue())
+
+
+## Executa uma das 3 rotas da Delegacia (stealth / social / force) com garantia estrita de zero soft-lock.
+## Falhar na Rota A (shadow_step) ou Rota B (badge_voice) nunca trava as demais rotas nem a Rota C (crowbar).
+func attempt_precinct_route(route_id: String, fixed_roll: int = -1) -> Dictionary:
+	if bool(dialogue_engine.get_flag("precinct_evidence_unlocked", false)):
+		return {"ok": true, "already_unlocked": true, "route": route_id}
+
+	match route_id:
+		"stealth":
+			var lantern_off: bool = player != null and not player.is_flashlight_enabled()
+			var difficulty: int = 7 if lantern_off else 9
+			var check: Dictionary = mental_skills.roll_active_check(
+				"shadow_step",
+				difficulty,
+				player_stats.sanity,
+				fixed_roll,
+				player_stats.max_sanity
+			)
+			if bool(check.get("passed", false)):
+				dialogue_engine.set_flag("precinct_evidence_unlocked", true)
+				dialogue_engine.set_flag("precinct_route_used", "stealth")
+				hud.show_toast("Rota A (Passo Sombrio) bem-sucedida! Sala de Evidências destrancada silenciosamente.")
+				return {"ok": true, "unlocked": true, "route": "stealth", "check": check}
+			hud.show_toast("Falhou na janela lateral (Passo Sombrio). Tente a Recepção (Rota B) ou a porta dos fundos com Barra de Ferro (Rota C).")
+			return {"ok": false, "unlocked": false, "route": "stealth", "error": "SKILL_CHECK_FAILED", "check": check}
+
+		"social":
+			var check_b: Dictionary = mental_skills.roll_active_check(
+				"badge_voice",
+				9,
+				player_stats.sanity,
+				fixed_roll,
+				player_stats.max_sanity
+			)
+			if bool(check_b.get("passed", false)):
+				dialogue_engine.set_flag("precinct_evidence_unlocked", true)
+				dialogue_engine.set_flag("precinct_route_used", "social")
+				hud.show_toast("Rota B (Voz do Distintivo) bem-sucedida! Graves autoriza acesso à Sala de Evidências.")
+				return {"ok": true, "unlocked": true, "route": "social", "check": check_b}
+			hud.show_toast("Graves resistiu à pressão (Voz do Distintivo). A janela lateral (Rota A) e a porta dos fundos (Rota C) seguem livres.")
+			return {"ok": false, "unlocked": false, "route": "social", "error": "SKILL_CHECK_FAILED", "check": check_b}
+
+		"force":
+			if not inventory_manager.has_item("crowbar", 1):
+				hud.show_toast("Porta metálica travada. Pegue a Barra de Ferro no Galpão da Cooperativa ou use Rota A/B.")
+				return {"ok": false, "unlocked": false, "route": "force", "error": "MISSING_CROWBAR"}
+			dialogue_engine.set_flag("precinct_evidence_unlocked", true)
+			dialogue_engine.set_flag("precinct_route_used", "force")
+			world_state_manager.adjust_community_trust("precinct", -5)
+			hud.show_toast("Rota C (Barra de Ferro): trava arrombada! (-5 Confiança Delegacia). Sala de Evidências aberta.")
+			return {"ok": true, "unlocked": true, "route": "force"}
+
+		_:
+			return {"ok": false, "unlocked": false, "route": route_id, "error": "UNKNOWN_ROUTE"}
 
 
 func _execute_custom_investigable_action(target: InvestigableObject3D) -> void:
@@ -1502,6 +1724,67 @@ func _execute_custom_investigable_action(target: InvestigableObject3D) -> void:
 			_close_all_modals()
 			padlock_overlay.open_puzzle(coop_padlock, player_stats.sanity, player_stats.max_sanity)
 			_sync_player_locks_and_cursor()
+		"start_charcoal_filter_minigame":
+			if bool(dialogue_engine.get_flag("charcoal_filter_completed", false)):
+				hud.show_toast("O Filtro de Carvão do Pinecrest Motel já foi vedado com Martha.")
+				return
+			_close_all_modals()
+			_reset_transient_controls_and_fov()
+			charcoal_filter_minigame.start()
+			charcoal_filter_overlay.open_minigame(charcoal_filter_minigame)
+			_refresh_world_ui_and_atmosphere()
+			_sync_player_locks_and_cursor()
+		"start_gallon_triage_minigame":
+			if bool(dialogue_engine.get_flag("gallon_triage_completed", false)):
+				hud.show_toast("A triagem de galões de água com Clara já foi concluída.")
+				return
+			_close_all_modals()
+			_reset_transient_controls_and_fov()
+			gallon_triage_minigame.start()
+			gallon_triage_overlay.open_minigame(gallon_triage_minigame)
+			_refresh_world_ui_and_atmosphere()
+			_sync_player_locks_and_cursor()
+		"motel_rest":
+			transition_fade.run_yohaku_cut(InteractiveDoor3D.YOHAKU_INTRA_SECONDS, func() -> void:
+				var rest_res: Dictionary = world_state_manager.rest_at_hub(WorldTypes.REST_LOCATION_MOTEL, player_stats)
+				if bool(rest_res.get("ok", false)):
+					hud.show_toast(
+						"Descanso no Quarto 4 do Pinecrest Motel (+%d HP, +%d STM, +%d Sanidade)." % [
+							int(rest_res["data"]["hp_recovered"]),
+							int(rest_res["data"]["stamina_recovered"]),
+							int(rest_res["data"]["sanity_recovered"]),
+						]
+					)
+				else:
+					hud.show_toast("Descanso indisponível: %s" % str(rest_res.get("error", "")))
+			)
+		"motel_coffee":
+			if not inventory_manager.has_item("coffee_cup", 1):
+				inventory_manager.add_item("coffee_cup", 1)
+				hud.show_toast("Café preparado (2,5 colheres de açúcar) adicionado à pasta.")
+			else:
+				hud.show_toast("Você já tem uma xícara de Café (2,5 colheres) na pasta.")
+		"open_deduction_board":
+			_toggle_notebook_tab(DetectiveNotebookUI.Tab.DEDUCTION)
+		"precinct_route_stealth":
+			attempt_precinct_route("stealth")
+		"precinct_route_social":
+			attempt_precinct_route("social")
+		"precinct_route_force":
+			attempt_precinct_route("force")
+		"inspect_precinct_evidence":
+			if not bool(dialogue_engine.get_flag("precinct_evidence_unlocked", false)):
+				hud.show_toast("Sala de Evidências trancada. Use Rota A (Janela), Rota B (Recepção) ou Rota C (Barra de Ferro).")
+				return
+			if not bool(dialogue_engine.get_flag("precinct_ammo_collected", false)):
+				dialogue_engine.set_flag("precinct_ammo_collected", true)
+				inventory_manager.add_item("ammo_38_cartridge", 4)
+			investigation_journal.add_clue_by_id("clue_precinct_truck_permits")
+			dialogue_engine.start_dialogue(Act1DemoData.build_precinct_evidence_dialogue())
+		"inspect_mine_cocoon":
+			dialogue_engine.set_flag("mine_cocoon_inspected", true)
+			_pending_demo_ending_after_dialogue = true
+			dialogue_engine.start_dialogue(Act1DemoData.build_mines_entrance_dialogue())
 		"bar_rest":
 			transition_fade.run_yohaku_cut(InteractiveDoor3D.YOHAKU_INTRA_SECONDS, func() -> void:
 				var rest_res: Dictionary = world_state_manager.rest_at_hub(WorldTypes.REST_LOCATION_BAR, player_stats)
@@ -1523,6 +1806,40 @@ func _execute_custom_investigable_action(target: InvestigableObject3D) -> void:
 				hud.show_toast("Sessão na Bancada de Síntese 1 (+1 bloco).")
 		"start_trail_worker_combat":
 			start_trail_worker_encounter()
+
+
+func _on_charcoal_filter_completed(succeeded: bool) -> void:
+	if not succeeded:
+		return
+	if not bool(dialogue_engine.get_flag("charcoal_filter_completed", false)):
+		dialogue_engine.set_flag("charcoal_filter_completed", true)
+		world_state_manager.adjust_community_trust("bar_motel", 20)
+		if not inventory_manager.has_item("golden_bough_filter", 1):
+			inventory_manager.add_item("golden_bough_filter", 1)
+		world_state_manager.on_minigame_completed("charcoal_filter")
+		hud.show_toast("Filtro de Carvão vedado! +20 Confiança Motel, Filtro \"Ramo de Ouro\" obtido (+1 bloco).")
+	_refresh_notebook_ui()
+	_refresh_world_ui_and_atmosphere()
+
+
+func _on_gallon_triage_completed(succeeded: bool) -> void:
+	if not succeeded:
+		return
+	if not bool(dialogue_engine.get_flag("gallon_triage_completed", false)):
+		dialogue_engine.set_flag("gallon_triage_completed", true)
+		world_state_manager.adjust_community_trust("clara", 20)
+		if not inventory_manager.has_item("coop_keys", 1):
+			inventory_manager.add_item("coop_keys", 1)
+		investigation_journal.add_clue_by_id("clue_dream_buzz")
+		world_state_manager.on_minigame_completed("gallon_triage")
+		hud.show_toast("Triagem concluída! +20 Confiança Clara, Chaves da Cooperativa obtidas (+1 bloco).")
+	_refresh_notebook_ui()
+	_refresh_world_ui_and_atmosphere()
+
+
+func _on_minigame_overlay_closed() -> void:
+	_refresh_world_ui_and_atmosphere()
+	_sync_player_locks_and_cursor()
 
 
 func _open_notebook_in_workbench() -> void:
@@ -1572,6 +1889,8 @@ func _toggle_notebook_tab(target_tab: int) -> void:
 		return
 	if pause_menu != null and pause_menu.is_pause_open():
 		return
+	if (charcoal_filter_overlay != null and charcoal_filter_overlay.is_open()) or (gallon_triage_overlay != null and gallon_triage_overlay.is_open()):
+		return
 	if notebook_ui.is_open() and notebook_ui.get_active_tab() == target_tab:
 		notebook_ui.close_notebook()
 	else:
@@ -1607,6 +1926,10 @@ func _on_notebook_close_requested() -> void:
 func _close_non_notebook_modals() -> void:
 	if padlock_overlay != null:
 		padlock_overlay.close_modal()
+	if charcoal_filter_overlay != null:
+		charcoal_filter_overlay.close_minigame()
+	if gallon_triage_overlay != null:
+		gallon_triage_overlay.close_minigame()
 	if demo_ending_overlay != null:
 		demo_ending_overlay.close_modal()
 	if pause_menu != null:
@@ -1667,19 +1990,26 @@ func _refresh_world_ui_and_atmosphere() -> void:
 	var snap: Dictionary = world_state_manager.get_snapshot()
 	var active_d: String = str(snap.get("active_district_id", WorldTypes.HUB_DISTRICT_ID))
 	var d_state: int = world_state_manager.get_district_state(active_d)
-	var block_key: String = WorldTypes.time_block_to_csv_key(int(snap.get("time_block", WorldTypes.TimeBlock.DUSK)))
+	var clock_dict: Dictionary = snap.get("clock", {}) as Dictionary
+	var time_block_val: int = int(clock_dict.get("time_block", world_state_manager.get_clock().get_block()))
+	var day_num: int = int(clock_dict.get("day_number", world_state_manager.get_clock().get_day_number()))
+	var formatted_time: String = str(clock_dict.get("formatted_time", world_state_manager.get_clock().get_formatted_time()))
+	var block_key: String = WorldTypes.time_block_to_csv_key(time_block_val)
 	var block_lbl: String = localization_manager.tr_ui(block_key) if localization_manager != null else block_key
 	var cur_scene: String = scene_router.get_current_scene_id() if scene_router != null else ""
 	var loc_name: String = _get_location_display_name(cur_scene, active_d)
 	var has_filter: bool = inventory_manager != null and inventory_manager.has_item("golden_bough_filter", 1)
+	var is_hyperox: bool = cur_scene == SCENE_HILLSIDE_TRAIL
 	if hud != null:
 		hud.update_world_banner(
-			int(snap.get("day_number", 1)),
+			day_num,
 			block_lbl,
 			loc_name,
 			d_state,
 			_is_any_modal_open(),
-			has_filter
+			has_filter,
+			formatted_time,
+			is_hyperox
 		)
 	if notebook_ui != null:
 		notebook_ui.update_world_and_map(
@@ -1689,7 +2019,7 @@ func _refresh_world_ui_and_atmosphere() -> void:
 			cur_scene,
 			_visited_proc_rooms,
 			_cleared_proc_rooms,
-			_community_trust
+			world_state_manager.get_all_community_trust()
 		)
 	if scene_router != null:
 		var room_node: Node = scene_router.get_current_scene_node()
@@ -1757,6 +2087,10 @@ func _on_dialogue_updated(snapshot: Dictionary) -> void:
 		pause_menu.set_pause_visible(false)
 	if padlock_overlay != null:
 		padlock_overlay.close_modal()
+	if charcoal_filter_overlay != null:
+		charcoal_filter_overlay.close_minigame()
+	if gallon_triage_overlay != null:
+		gallon_triage_overlay.close_minigame()
 	if demo_ending_overlay != null:
 		demo_ending_overlay.close_modal()
 	if player != null:
@@ -1773,6 +2107,10 @@ func _on_dialogue_ended(_dialogue_id: String, _flags: Dictionary) -> void:
 	_refresh_notebook_ui()
 	_refresh_world_ui_and_atmosphere()
 	_refresh_sulfur_hud()
+	if _pending_demo_ending_after_dialogue:
+		_pending_demo_ending_after_dialogue = false
+		_show_demo_act1_ending()
+		return
 	_sync_player_locks_and_cursor()
 
 
@@ -1805,6 +2143,7 @@ func _on_deduction_erased(deduction_id: String) -> void:
 
 
 func _close_all_modals() -> void:
+	_pending_demo_ending_after_dialogue = false
 	if dialogue_engine != null and dialogue_engine.is_active():
 		dialogue_engine.end_dialogue()
 	if investigation_hud != null:
@@ -1815,6 +2154,10 @@ func _close_all_modals() -> void:
 		pause_menu.set_pause_visible(false)
 	if padlock_overlay != null:
 		padlock_overlay.close_modal()
+	if charcoal_filter_overlay != null:
+		charcoal_filter_overlay.close_minigame()
+	if gallon_triage_overlay != null:
+		gallon_triage_overlay.close_minigame()
 	if demo_ending_overlay != null:
 		demo_ending_overlay.close_modal()
 	_refresh_world_ui_and_atmosphere()
@@ -1826,7 +2169,7 @@ func _is_combat_ui_open() -> bool:
 
 
 ## Sincroniza travas do PlayerController e cursor:
-## - Qualquer modal aberto (Pausa/Caderno/Diálogo/Cadeado/Fim): trava WASD + câmera + cursor VISÍVEL.
+## - Qualquer modal aberto (Pausa/Caderno/Diálogo/Cadeado/Minigames/Fim): trava WASD + câmera + cursor VISÍVEL.
 ## - Combate ACTIVE (Sulfur): movimentação livre em 1ª pessoa + câmera livre + headbob OFF na mira .38.
 ## - VICTORY / DEFEAT: trava WASD + cursor VISÍVEL para clicar Continuar.
 func _sync_player_locks_and_cursor() -> void:
@@ -1914,7 +2257,7 @@ func _refresh_notebook_ui() -> void:
 		cur_id,
 		_visited_proc_rooms,
 		_cleared_proc_rooms,
-		_community_trust
+		world_state_manager.get_all_community_trust()
 	)
 
 
@@ -2109,6 +2452,10 @@ func _on_combat_ended(victory: bool, snapshot: Dictionary) -> void:
 		notebook_ui.close_notebook()
 	if padlock_overlay != null:
 		padlock_overlay.close_modal()
+	if charcoal_filter_overlay != null:
+		charcoal_filter_overlay.close_minigame()
+	if gallon_triage_overlay != null:
+		gallon_triage_overlay.close_minigame()
 	if victory:
 		var cur_id: String = scene_router.get_current_scene_id()
 		if DungeonTypes.is_procedural_room_id(cur_id) and not _cleared_proc_rooms.has(cur_id):
@@ -2142,8 +2489,12 @@ func _get_default_spawn_for_scene(scene_id: String) -> Vector3:
 	match scene_id:
 		SCENE_ASHPINE_MAIN_STREET:
 			return MainStreetBuilder.DEFAULT_SPAWN
+		SCENE_MOTEL_HUB:
+			return MotelHubBuilder.DEFAULT_SPAWN
 		SCENE_RUSTY_LANTERN_BAR:
 			return BarLocalBuilder.DEFAULT_SPAWN
+		SCENE_ASHPINE_PRECINCT:
+			return PrecinctBuilder.DEFAULT_SPAWN
 		SCENE_COOP_ARCHIVE_SHED:
 			return CoopShedBuilder.DEFAULT_SPAWN
 		SCENE_HILLSIDE_TRAIL:
@@ -2156,12 +2507,16 @@ func _get_location_display_name(scene_id: String, district_id: String) -> String
 	match scene_id:
 		SCENE_ASHPINE_MAIN_STREET:
 			return "Rua Principal de Ashpine"
+		SCENE_MOTEL_HUB:
+			return "Pinecrest Motel (Quarto 4)"
 		SCENE_RUSTY_LANTERN_BAR:
 			return "The Rusty Lantern (Bar)"
+		SCENE_ASHPINE_PRECINCT:
+			return "Delegacia de Ashpine"
 		SCENE_COOP_ARCHIVE_SHED:
 			return "Galpão da Cooperativa"
 		SCENE_HILLSIDE_TRAIL:
-			return "Trilha da Encosta"
+			return "Entrada das Minas Abandonadas"
 		SCENE_TEST_ROOM:
 			return "Sandbox — Sala de Teste"
 		SCENE_SECONDARY_ROOM:

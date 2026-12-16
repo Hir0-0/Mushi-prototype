@@ -125,7 +125,7 @@ static func build_room() -> Node3D:
 		embankment_mat
 	))
 
-	# 4) Nurse Log (tronco caído de cobertura tática no meio da trilha, ~z = 2.0).
+	# 4) Nurse Log + 2 Vagonetas de Mineração (cobertura tática Sulfur para strafe/recarga) + Trilhos.
 	var log_z: float = 2.0
 	var log_y: float = sample_elevation_at_z(log_z)
 	var log_x: float = sample_center_x_at_z(log_z)
@@ -136,6 +136,64 @@ static func build_room() -> Node3D:
 		bark_mat,
 		Vector3(0.0, 14.0, 0.0)
 	))
+
+	var rust_metal_mat: StandardMaterial3D = DemoRoomAssets.make_nearest_material(
+		DemoRoomAssets.ENV_CORRUGATED_METAL_WALL,
+		Color("#4C3830"),
+		Vector3(1.5, 1.5, 1.0),
+		0.88,
+		Color("#8E6B5C")
+	)
+	var cart_a_z: float = -4.5
+	var cart_a_y: float = sample_elevation_at_z(cart_a_z)
+	var cart_a_x: float = sample_center_x_at_z(cart_a_z) + 1.9
+	root.add_child(DemoRoomAssets.create_solid_box(
+		"MinecartCoverA",
+		Vector3(1.3, 1.15, 2.0),
+		Vector3(cart_a_x, cart_a_y + 0.58, cart_a_z),
+		rust_metal_mat,
+		Vector3(0.0, -12.0, 0.0)
+	))
+
+	var cart_b_z: float = -14.5
+	var cart_b_y: float = sample_elevation_at_z(cart_b_z)
+	var cart_b_x: float = sample_center_x_at_z(cart_b_z) - 1.8
+	root.add_child(DemoRoomAssets.create_solid_box(
+		"MinecartCoverB",
+		Vector3(1.3, 1.15, 2.0),
+		Vector3(cart_b_x, cart_b_y + 0.58, cart_b_z),
+		rust_metal_mat,
+		Vector3(0.0, 18.0, 0.0)
+	))
+
+	# Trilhos metálicos na aproximação do túnel superior das Minas.
+	root.add_child(DemoRoomAssets.create_visual_box("MineTrackRailLeft", Vector3(0.12, 0.08, 12.0), Vector3(top_x - 0.65, TOTAL_ELEVATION_GAIN - 0.28, -20.5), rust_metal_mat, Vector3(slope_deg * 0.5, 0.0, 0.0)))
+	root.add_child(DemoRoomAssets.create_visual_box("MineTrackRailRight", Vector3(0.12, 0.08, 12.0), Vector3(top_x + 0.65, TOTAL_ELEVATION_GAIN - 0.28, -20.5), rust_metal_mat, Vector3(slope_deg * 0.5, 0.0, 0.0)))
+
+	# Pórtico escuro da Entrada das Minas + Casulo translúcido bioluminescente pulsando.
+	root.add_child(DemoRoomAssets.create_solid_box("MineTunnelArchLeft", Vector3(0.7, 3.6, 1.2), Vector3(top_x - 2.4, TOTAL_ELEVATION_GAIN + 1.8, -25.4), bark_mat))
+	root.add_child(DemoRoomAssets.create_solid_box("MineTunnelArchRight", Vector3(0.7, 3.6, 1.2), Vector3(top_x + 2.4, TOTAL_ELEVATION_GAIN + 1.8, -25.4), bark_mat))
+	root.add_child(DemoRoomAssets.create_visual_box("MineTunnelHeader", Vector3(5.6, 0.75, 1.4), Vector3(top_x, TOTAL_ELEVATION_GAIN + 3.6, -25.4), bark_mat))
+
+	var cocoon_mat: StandardMaterial3D = DemoRoomAssets.make_nearest_material(
+		"",
+		Color("#7BE3A0"),
+		Vector3.ONE,
+		0.32,
+		Color(0.55, 0.92, 0.68, 0.82),
+		Color("#4AD884"),
+		1.45
+	)
+	cocoon_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var cocoon_mesh: MeshInstance3D = MeshInstance3D.new()
+	cocoon_mesh.name = "MineCocoonMesh"
+	var cocoon_sphere: SphereMesh = SphereMesh.new()
+	cocoon_sphere.radius = 0.78
+	cocoon_sphere.height = 1.95
+	cocoon_mesh.mesh = cocoon_sphere
+	cocoon_mesh.position = Vector3(top_x + 1.4, TOTAL_ELEVATION_GAIN + 1.05, -24.8)
+	cocoon_mesh.material_override = cocoon_mat
+	root.add_child(cocoon_mesh)
 
 	# 5) 14 troncos low-poly de pinheiro (env_bark_pine_moss.png) ao longo dos taludes.
 	for p_idx: int in range(14):
@@ -209,27 +267,28 @@ static func build_room() -> Node3D:
 	door_miasma.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 	door_miasma.configure({
 		"door_id": "door_miasma_barrier",
-		"display_name": "Barreira de Miasma (Topo da Encosta)",
+		"display_name": "Túnel das Minas Abandonadas — Barreira de Miasma",
 		"door_state": InteractiveDoor3D.DoorState.LOCKED_MIASMA,
 		"action_kind": "demo_ending_barrier",
 		"door_style": "metal",
 		"has_sconce": false,
-		"miasma_message": "A Barreira de Miasma queima seus pulmões (-5 Sanidade) e empurra você de volta. Sem um filtro respiratório sintetizado, o caminho além do Ato 1 está selado.",
+		"miasma_message": "A Barreira de Miasma das Minas pulsa com oxigênio denso (-5 Sanidade). O casulo revela a origem da praga — o Ato 1 se encerra diante da descida.",
 	})
 	doors_root.add_child(door_miasma)
 
-	# 8) 4 bolsões SpotLight3D guiando a leitura do corredor sem lavar a floresta.
+	# 8) Bolsões SpotLight3D guiando a leitura do corredor + foco bioluminescente do Casulo.
 	root.add_child(DemoRoomAssets.create_spot_pocket("TrailSpotEntry", Vector3(0.0, 4.6, 23.0), Vector3(-76.0, 0.0, 0.0), Color("#C9A16B"), 3.4, 14.0, 54.0))
 	root.add_child(DemoRoomAssets.create_spot_pocket("TrailSpotNurseLog", Vector3(log_x, log_y + 4.8, log_z + 1.5), Vector3(-78.0, 0.0, 0.0), Color("#B89668"), 3.2, 14.0, 52.0))
 	root.add_child(DemoRoomAssets.create_spot_pocket("TrailSpotUpperSlope", Vector3(sample_center_x_at_z(-12.0), sample_elevation_at_z(-12.0) + 4.6, -12.0), Vector3(-78.0, 0.0, 0.0), Color("#85A894"), 3.0, 13.0, 52.0))
-	root.add_child(DemoRoomAssets.create_spot_pocket("TrailSpotMiasma", Vector3(top_x, TOTAL_ELEVATION_GAIN + 4.2, -24.6), Vector3(-74.0, 0.0, 0.0), Color("#63C982"), 4.0, 12.0, 56.0))
+	root.add_child(DemoRoomAssets.create_spot_pocket("TrailSpotMiasma", Vector3(top_x, TOTAL_ELEVATION_GAIN + 4.2, -24.6), Vector3(-74.0, 0.0, 0.0), Color("#63C982"), 4.2, 12.0, 56.0))
+	root.add_child(DemoRoomAssets.create_spot_pocket("MineCocoonSpot", Vector3(top_x + 1.4, TOTAL_ELEVATION_GAIN + 3.6, -24.4), Vector3(-82.0, 0.0, 0.0), Color("#5CE6A0"), 3.8, 9.0, 48.0))
 
-	# 9) Único WorldEnvironment com AmbientLight baixa (0.18).
+	# 9) Único WorldEnvironment com AmbientLight baixa (0.18) e névoa esverdeada hiperoxigenada.
 	root.add_child(DemoRoomAssets.create_demo_environment(
 		Color("#1D2824"),
 		0.18,
 		Color("#0A100E"),
-		Color("#1B2822"),
+		Color("#1D3025"),
 		10.0
 	))
 

@@ -101,30 +101,39 @@ func test_full_act1_vertical_slice_hub_bar_coop_puzzle_trail_worker_miasma_and_s
 	_main.dialogue_engine.choose_option(0) # Encerra diálogo
 	assert_false(_main.player.is_dialogue_zoom_active())
 
-	# 3) Ajuste 2: Descanso no Bar via rest_at_hub(REST_LOCATION_BAR) vira Noite -> Dia (MORNING).
+	# 3) Descanso no Bar via rest_at_hub(REST_LOCATION_BAR) vira Dia (AFTERNOON) -> Noite (DUSK).
 	_main.player_stats.set_hp(60)
 	var rest_bed: InvestigableObject3D = _main.investigables_container.find_child("Investigable_obj_bar_rest_bed", true, false) as InvestigableObject3D
 	assert_not_null(rest_bed)
 	_main._execute_custom_investigable_action(rest_bed)
-	assert_eq(_main.world_state_manager.get_clock().get_period(), WorldTypes.DayPeriod.DAY)
+	assert_eq(_main.world_state_manager.get_clock().get_period(), WorldTypes.DayPeriod.NIGHT)
 	assert_gt(_main.player_stats.hp, 60)
 
-	# 4) Sai do Bar -> Rua Principal (agora de Dia: Delgado's General Store abre — Ajuste 3!).
+	# 4) Sai do Bar -> Rua Principal -> entra no Pinecrest Motel (motel_hub) -> descansa no Quarto 4 (Noite -> Dia).
 	var exit_bar_door: InteractiveDoor3D = _main.find_door_in_current_room("door_bar_exit")
 	assert_true(bool(_main.interact_with_door(exit_bar_door)["ok"]))
 	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_ASHPINE_MAIN_STREET)
 
+	var motel_door: InteractiveDoor3D = _main.find_door_in_current_room("door_motel")
+	var motel_res: Dictionary = _main.interact_with_door(motel_door)
+	assert_true(bool(motel_res["ok"]))
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_MOTEL_HUB)
+
+	var motel_bed: InvestigableObject3D = _main.investigables_container.find_child("Investigable_obj_motel_room4_bed", true, false) as InvestigableObject3D
+	assert_not_null(motel_bed)
+	_main._execute_custom_investigable_action(motel_bed)
+	assert_eq(_main.world_state_manager.get_clock().get_period(), WorldTypes.DayPeriod.DAY)
+
+	var motel_exit: InteractiveDoor3D = _main.find_door_in_current_room("door_motel_exit")
+	assert_true(bool(_main.interact_with_door(motel_exit)["ok"]))
+	assert_eq(_main.scene_router.get_current_scene_id(), MainScene.SCENE_ASHPINE_MAIN_STREET)
+
+	# De Dia, Delgado's General Store abre (Ajuste 3)!
 	var store_door: InteractiveDoor3D = _main.find_door_in_current_room("door_store")
 	var shop_day_res: Dictionary = _main.interact_with_door(store_door)
 	assert_true(bool(shop_day_res["ok"]), "Delgado's General Store deve abrir durante o Dia (Ajuste 3).")
 	assert_eq(str(shop_day_res["action"]), "day_shop")
 	_main.dialogue_engine.end_dialogue()
-
-	# Ajuste 2: Descanso alternativo no Pinecrest Motel (REST_LOCATION_MOTEL) vira Dia -> Noite (DUSK).
-	var motel_door: InteractiveDoor3D = _main.find_door_in_current_room("door_motel")
-	var motel_res: Dictionary = _main.interact_with_door(motel_door)
-	assert_true(bool(motel_res["ok"]))
-	assert_eq(_main.world_state_manager.get_clock().get_period(), WorldTypes.DayPeriod.NIGHT)
 
 	# 5) Portão da Cooperativa destranca com coop_keys e entra (+1 bloco, district_2, fade 0.45s).
 	var block_before_coop: int = _main.world_state_manager.get_clock().get_block()

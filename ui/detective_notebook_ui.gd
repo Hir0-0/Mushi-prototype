@@ -852,9 +852,10 @@ func _rebuild_districts_and_radio(world_snapshot: Dictionary, localization: Loca
 func _rebuild_community_trust(community_trust: Dictionary) -> void:
 	_clear_container(_trust_vbox)
 	var entries: Array[Array] = [
-		["Motel / Bar (Martha & Clara)", int(community_trust.get("bar_motel", 50))],
-		["Delegacia (Xerife Graves)", int(community_trust.get("precinct", 35))],
-		["Mercearia (Sam Delgado)", int(community_trust.get("general_store", 50))],
+		["Pinecrest Motel / Bar (Martha)", int(community_trust.get("bar_motel", WorldStateManager.DEFAULT_COMMUNITY_TRUST))],
+		["Clara Kowalski (The Rusty Lantern)", int(community_trust.get("clara", WorldStateManager.DEFAULT_COMMUNITY_TRUST))],
+		["Delegacia (Xerife Graves)", int(community_trust.get("precinct", WorldStateManager.DEFAULT_COMMUNITY_TRUST))],
+		["Mercearia (Sam Delgado)", int(community_trust.get("general_store", WorldStateManager.DEFAULT_COMMUNITY_TRUST))],
 	]
 	for entry: Array in entries:
 		var val: int = clampi(int(entry[1]), 0, 100)

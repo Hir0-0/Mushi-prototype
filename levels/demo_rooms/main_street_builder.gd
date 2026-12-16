@@ -156,18 +156,22 @@ static func build_room() -> Node3D:
 	})
 	doors_root.add_child(door_bar)
 
-	# D2: Pinecrest Motel (Ajuste 2: descanso alternativo no Hub via WorldTypes.REST_LOCATION_MOTEL)
+	# D2: Pinecrest Motel (Canon v4 Patch 3: OPEN_INTRA -> motel_hub, Recepção + Quarto 4)
 	var door_motel: InteractiveDoor3D = InteractiveDoor3D.new()
 	door_motel.position = Vector3(-8.45, 0.15, 10.0)
 	door_motel.rotation_degrees = Vector3(0.0, 90.0, 0.0)
 	door_motel.configure({
 		"door_id": "door_motel",
-		"display_name": "Pinecrest Motel (Descansar)",
+		"display_name": "Pinecrest Motel (Recepção & Quarto 4)",
 		"door_state": InteractiveDoor3D.DoorState.OPEN_INTRA,
 		"unlocked_state": InteractiveDoor3D.DoorState.OPEN_INTRA,
-		"action_kind": "rest_motel",
+		"target_scene_id": "motel_hub",
+		"target_spawn_position": Vector3(0.0, 0.1, 3.8),
+		"target_spawn_yaw": 0.0,
+		"target_district_id": "district_1",
 		"door_style": "wood",
 		"has_sconce": true,
+		"open_sfx_id": "door_bar_bell",
 	})
 	doors_root.add_child(door_motel)
 
@@ -200,6 +204,25 @@ static func build_room() -> Node3D:
 	})
 	doors_root.add_child(door_clinic)
 
+	# D5: Delegacia de Ashpine (Canon v4 Patch 3: OPEN_INTER -> ashpine_precinct, Distrito 2)
+	var door_precinct: InteractiveDoor3D = InteractiveDoor3D.new()
+	door_precinct.position = Vector3(8.45, 0.15, -11.5)
+	door_precinct.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	door_precinct.configure({
+		"door_id": "door_precinct",
+		"display_name": "Delegacia de Ashpine (Distrito 2)",
+		"door_state": InteractiveDoor3D.DoorState.OPEN_INTER,
+		"unlocked_state": InteractiveDoor3D.DoorState.OPEN_INTER,
+		"target_scene_id": "ashpine_precinct",
+		"target_spawn_position": Vector3(0.0, 0.1, 4.6),
+		"target_spawn_yaw": 0.0,
+		"target_district_id": "district_2",
+		"door_style": "metal",
+		"has_sconce": true,
+		"open_sfx_id": "door_unlock_key",
+	})
+	doors_root.add_child(door_precinct)
+
 	# Portão Norte: Galpão da Cooperativa (LOCKED_KEY exigindo coop_keys -> OPEN_INTER district_2)
 	var door_coop: InteractiveDoor3D = InteractiveDoor3D.new()
 	door_coop.position = Vector3(0.0, 0.0, -21.75)
@@ -221,31 +244,35 @@ static func build_room() -> Node3D:
 	})
 	doors_root.add_child(door_coop)
 
-	# Passagem Leste: Trilha da Encosta (Confirmação 1: LOCKED_KEY exigindo rural_map -> OPEN_INTER district_4, Ajuste 1!)
+	# Passagem Leste: Entrada das Minas Abandonadas (Confirmação 1: exige dedução manual de 3 pistas deduction_mines_origin)
 	var door_trail: InteractiveDoor3D = InteractiveDoor3D.new()
 	door_trail.position = Vector3(8.55, 0.15, -15.5)
 	door_trail.rotation_degrees = Vector3(0.0, -90.0, 0.0)
 	door_trail.configure({
 		"door_id": "door_trail_east",
-		"display_name": "Trilha da Encosta (Distrito 4)",
+		"display_name": "Entrada das Minas Abandonadas (Distrito 4)",
 		"door_state": InteractiveDoor3D.DoorState.LOCKED_KEY,
 		"unlocked_state": InteractiveDoor3D.DoorState.OPEN_INTER,
 		"target_scene_id": "hillside_trail",
 		"target_spawn_position": Vector3(0.0, 0.15, 25.0),
 		"target_spawn_yaw": 0.0,
 		"target_district_id": "district_4",
-		"required_key_id": "rural_map",
+		"required_deduction_id": "deduction_mines_origin",
 		"unlock_flag_id": "door_trail_east_unlocked",
 		"door_style": "wood",
 		"has_sconce": true,
-		"locked_message": "A mata na encosta é fechada demais na neblina. Você precisa do Mapa Rural (Cooperativa) para localizar a trilha.",
+		"locked_message": "A estrada das Minas está encoberta na neblina. Conecte no Caderno [Tab] as 3 pistas (Carta Amassada + Autorizações da Delegacia + Fichas da Cooperativa) para localizar a entrada.",
 	})
 	doors_root.add_child(door_trail)
 
-	# 4) Props urbanos marcantes: Sedan do John, Trator Abandonado e 3 postes com bolsões SpotLight3D âmbar.
+	# 4) Props urbanos marcantes: Sedan do John, Trator Abandonado, Barreiras Policiais (Atos 2-3) e 3 postes.
 	var sedan_mat: StandardMaterial3D = DemoRoomAssets.make_nearest_material("", Color("#252C34"), Vector3.ONE, 0.55)
 	root.add_child(DemoRoomAssets.create_solid_box("JohnSedan_Body", Vector3(1.9, 0.85, 4.3), Vector3(-4.0, 0.45, 16.0), sedan_mat))
 	root.add_child(DemoRoomAssets.create_visual_box("JohnSedan_Cabin", Vector3(1.6, 0.65, 2.2), Vector3(-4.0, 1.15, 16.2), sedan_mat))
+
+	var barricade_mat: StandardMaterial3D = DemoRoomAssets.make_nearest_material("", Color("#B8893A"), Vector3.ONE, 0.82)
+	root.add_child(DemoRoomAssets.create_solid_box("PoliceBarricadeSouth", Vector3(6.0, 1.05, 0.45), Vector3(0.0, 0.525, 20.4), barricade_mat))
+	root.add_child(DemoRoomAssets.create_solid_box("PoliceBarricadeNorthWest", Vector3(4.2, 1.05, 0.45), Vector3(-4.8, 0.525, -20.5), barricade_mat))
 
 	var tractor_mat: StandardMaterial3D = DemoRoomAssets.make_nearest_material(
 		DemoRoomAssets.ENV_CORRUGATED_METAL_WALL,

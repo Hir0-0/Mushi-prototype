@@ -301,6 +301,15 @@ static func populate_default_catalog(inventory: InventoryManager) -> void:
 		"usable_in_combat": false,
 	}))
 
+	inventory.register_item_definition(ItemData.new({
+		"item_id": "golden_bough_filter",
+		"display_name": "Filtro \"Ramo de Ouro\"",
+		"description": "Filtro respiratório artesanal de malha, carvão mineral e tecido grosso vedado com Martha no Pinecrest Motel. Protege contra hiperoxigenação nas Minas.",
+		"category": DungeonTypes.ItemCategory.KEY_ITEM,
+		"usable_in_world": false,
+		"usable_in_combat": false,
+	}))
+
 	# Receitas Phármakon oficiais + receitas retrocompatíveis do Ciclo 4.
 	inventory.register_combine_recipe({
 		"recipe_id": "craft_corrosive_serum",
